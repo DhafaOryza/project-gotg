@@ -10,13 +10,11 @@ public class SkillNodeSlot : MonoBehaviour
     [SerializeField] private TextMeshProUGUI _costText;
     [SerializeField] private Button _slotButton;
     [SerializeField] private GameObject _lockOverlayObject;
-    [SerializeField] private GameObject _purchasedOverlayObject;
 
     private SkillDataSO _skillData;
     private System.Action<SkillDataSO, SkillNodeSlot> _onSelectedCallback;
 
     public SkillDataSO SkillData => _skillData;
-    public GameObject LockOverlayObject => _lockOverlayObject;
 
     /// <summary>
     /// Sets up the skill slot UI components and visual state.
@@ -39,7 +37,6 @@ public class SkillNodeSlot : MonoBehaviour
             _costText.text = $"{skillData.price}";
 
         UpdateLockVisual(skillData.locked);
-        UpdatePurchasedVisual(skillData.isPurchased);
         RefreshButtonState();
 
         if (_slotButton != null)
@@ -58,36 +55,21 @@ public class SkillNodeSlot : MonoBehaviour
         if (_skillData == null) return;
 
         UpdateLockVisual(_skillData.locked);
-        UpdatePurchasedVisual(_skillData.isPurchased);
         RefreshButtonState();
     }
 
-    /// <summary>Updates the lock overlay based on lock status.</summary>
-    public void UpdateLockVisual(bool isLocked)
+    /// <summary>Shows or hides the lock overlay (visible while the skill is not bought yet).</summary>
+    public void UpdateLockVisual(bool locked)
     {
         if (_lockOverlayObject != null)
-            _lockOverlayObject.SetActive(isLocked);
+            _lockOverlayObject.SetActive(locked);
     }
 
-    /// <summary>Shows or hides the purchased overlay.</summary>
-    public void UpdatePurchasedVisual(bool isPurchased)
-    {
-        if (_purchasedOverlayObject != null)
-            _purchasedOverlayObject.SetActive(isPurchased);
-    }
-
-    /// <summary>
-    /// Disables the button when the skill is already purchased, locked, or the player cannot afford it.
-    /// </summary>
     private void RefreshButtonState()
     {
         if (_slotButton == null || _skillData == null) return;
 
-        var currency = GameManager.Instance?.currencyManager;
-        bool canAfford = currency != null && currency.Money >= _skillData.price;
-
-        _slotButton.interactable = !_skillData.isPurchased
-                                   && !_skillData.locked
-                                   && canAfford;
+        // Selecting a slot only shows its details; affordability is handled by the buy button.
+        _slotButton.interactable = true;
     }
 }
