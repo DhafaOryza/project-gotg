@@ -86,7 +86,6 @@ public class PlayerUI : MonoBehaviour
     {
         if (_playerHUD == null) _playerHUD = FindFirstObjectByType<HUD>();
         if (_pauseMenuUI == null) _pauseMenuUI = FindFirstObjectByType<PauseMenuUI>();
-        if (_pauseMenuUI != null) _pauseMenuUI.Initialize(this);
         if (preparationUI == null) preparationUI = FindFirstObjectByType<PreparationUI>();
         if (conversationUI == null) conversationUI = FindAnyObjectByType<ConversationUI>();
         if (resultUI == null) resultUI = FindFirstObjectByType<ResultUI>();
@@ -94,6 +93,7 @@ public class PlayerUI : MonoBehaviour
         if (shopUI == null) shopUI = FindFirstObjectByType<ShopUI>();
         if (LevelNodeUI == null) LevelNodeUI = FindAnyObjectByType<LevelAndStatsUI>();
 
+        if (_pauseMenuUI != null) _pauseMenuUI.Initialize(this);
         if (_playerHUD != null) _playerHUD.Initialize();
 
         InitializeUINavigation();

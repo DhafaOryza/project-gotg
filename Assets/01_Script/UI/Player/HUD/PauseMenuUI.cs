@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
@@ -12,7 +13,9 @@ public class PauseMenuUI : MonoBehaviour
     [Header("References")]
     [SerializeField] private GameObject _settingsPanel;
     [SerializeField] private Button _pausedButton;
+    [SerializeField] private Button _exitButton;
     [SerializeField] private PlayerUI _playerUI;
+    [SerializeField] private string _mainMenuSceneName = "MainMenu";
 
     private float _previousTimeScale = 1f;
     private bool _isInitialized;
@@ -34,8 +37,11 @@ public class PauseMenuUI : MonoBehaviour
     {
         if (Instance == this) Instance = null;
 
-        if (_isInitialized && _pausedButton != null)
-            _pausedButton.onClick.RemoveListener(OpenSettings);
+        if (_isInitialized)
+        {
+            if (_pausedButton != null) _pausedButton.onClick.RemoveListener(OpenSettings);
+            if (_exitButton != null) _exitButton.onClick.RemoveListener(ExitToMainMenu);
+        }
 
         if (IsOpen) Time.timeScale = _previousTimeScale;
     }
@@ -46,17 +52,19 @@ public class PauseMenuUI : MonoBehaviour
     public void Initialize(PlayerUI playerUI)
     {
         if (_isInitialized) return;
-
+    
         _playerUI = playerUI;
-
+    
         if (_pausedButton == null) _pausedButton = GetComponent<Button>();
         if (_pausedButton == null)
         {
             Debug.LogError("[PauseMenuUI] Pause button is not assigned.", this);
             return;
         }
-
+    
         _pausedButton.onClick.AddListener(OpenSettings);
+        if (_exitButton != null) _exitButton.onClick.AddListener(ExitToMainMenu);
+    
         _isInitialized = true;
     }
 
@@ -99,6 +107,18 @@ public class PauseMenuUI : MonoBehaviour
     public void OnSettingsClosed()
     {
         ResumeGame();
+    }
+
+    /// <summary>
+    /// Saves the run and returns to the MainMenu scene.
+    /// </summary>
+    public void ExitToMainMenu()
+    {
+        SettingsData.Instance?.SaveAllSettings();
+        SaveManager.Instance?.Save();
+
+        Time.timeScale = _previousTimeScale;
+        SceneManager.LoadScene(_mainMenuSceneName);
     }
 
     private void ResumeGame()
