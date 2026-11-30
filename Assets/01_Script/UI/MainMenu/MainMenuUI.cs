@@ -67,7 +67,7 @@ public class MainMenuUI : MonoBehaviour
 
     private void OnCreditClicked()
     {
-        // TODO: buka panel credit
+        SceneManager.LoadScene("Credits");
         Debug.Log("[MainMenuUI] Credit belum diimplementasikan.");
     }
 
