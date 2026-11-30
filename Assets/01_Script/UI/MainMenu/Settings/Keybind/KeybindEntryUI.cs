@@ -30,6 +30,9 @@ public class KeybindEntryUI : MonoBehaviour
     private string _schemeName;
     private string _previousOverridePath;
     private bool _isListening;
+    private static int ActiveRebindCount;
+
+    public static bool IsRebinding => ActiveRebindCount > 0;
 
     private InputActionRebindingExtensions.RebindingOperation _rebindOp;
 
@@ -47,6 +50,12 @@ public class KeybindEntryUI : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (_isListening)
+        {
+            if (ActiveRebindCount > 0) ActiveRebindCount--;
+            _isListening = false;
+        }
+
         if (_rebindButton != null)
             _rebindButton.onClick.RemoveListener(StartRebind);
         _rebindOp?.Dispose();
@@ -79,6 +88,7 @@ public class KeybindEntryUI : MonoBehaviour
 
         _asset?.Disable();
         _isListening = true;
+        ActiveRebindCount++;
         SetListeningVisual(true);
 
         var operation = _action
@@ -103,7 +113,11 @@ public class KeybindEntryUI : MonoBehaviour
     {
         _rebindOp?.Dispose();
         _rebindOp = null;
-        _isListening = false;
+        if (_isListening)
+        {
+            if (ActiveRebindCount > 0) ActiveRebindCount--;
+            _isListening = false;
+        }
         _asset?.Enable();
     
         var reverted = false;
