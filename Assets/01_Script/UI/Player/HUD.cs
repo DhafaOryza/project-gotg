@@ -20,6 +20,9 @@ public class HUD : MonoBehaviour
     [Header("Wave Meter")]
     [SerializeField] private WaveMeterUI waveMeter;
 
+    [Header ("PauseMenu UI")]
+    [SerializeField] private PauseMenuUI pauseMenuUI;
+
     [Header("Notification")]
     [SerializeField] private Notification notification;
 
@@ -115,6 +118,8 @@ public class HUD : MonoBehaviour
     public void ActivateWaveMeter() => waveMeter.gameObject.SetActive(true);
     public void DeactivateWaveMeter() => waveMeter.gameObject.SetActive(false);
 
+    public void ActivatePauseMenuUI() => pauseMenuUI.gameObject.SetActive(true);
+    public void DeactivatePauseMenuUI() => pauseMenuUI.gameObject.SetActive(false);
 
     #region Helper
 

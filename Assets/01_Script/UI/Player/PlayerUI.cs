@@ -12,6 +12,7 @@ public class PlayerUI : MonoBehaviour
 
     [Header("References")]
     [SerializeField] private HUD _playerHUD;
+    [SerializeField] private PauseMenuUI _pauseMenuUI;
     [SerializeField] private PreparationUI preparationUI;
     [SerializeField] private ResultUI resultUI;
     [SerializeField] private DayTransitionUI dayTransition;
@@ -40,6 +41,7 @@ public class PlayerUI : MonoBehaviour
     private InputActionReference previousMiddleClickAction;
     private InputActionReference previousScrollWheelAction;
     private InputActionMap uiActionMap;
+    private InputActionReference _uiNavigateActionReference;
     private InputAction uiSubmitAction;
     private InputAction uiCancelAction;
     private readonly System.Collections.Generic.List<InputActionReference> createdActionReferences =
@@ -48,6 +50,7 @@ public class PlayerUI : MonoBehaviour
     private bool isUIInputActive;
 
     public HUD HUD => _playerHUD;
+    public PauseMenuUI PauseMenu => _pauseMenuUI;
     public bool IsUIInputActive => isUIInputActive;
     public InputAction UINavigateAction => uiActionMap?.FindAction("Navigate", false);
     public PreparationUI Preparation => preparationUI;
@@ -82,6 +85,7 @@ public class PlayerUI : MonoBehaviour
     public void Initialize()
     {
         if (_playerHUD == null) _playerHUD = FindFirstObjectByType<HUD>();
+        if (_pauseMenuUI == null) _pauseMenuUI = FindFirstObjectByType<PauseMenuUI>();
         if (preparationUI == null) preparationUI = FindFirstObjectByType<PreparationUI>();
         if (conversationUI == null) conversationUI = FindAnyObjectByType<ConversationUI>();
         if (resultUI == null) resultUI = FindFirstObjectByType<ResultUI>();
@@ -89,6 +93,7 @@ public class PlayerUI : MonoBehaviour
         if (shopUI == null) shopUI = FindFirstObjectByType<ShopUI>();
         if (LevelNodeUI == null) LevelNodeUI = FindAnyObjectByType<LevelAndStatsUI>();
 
+        if (_pauseMenuUI != null) _pauseMenuUI.Initialize(this);
         if (_playerHUD != null) _playerHUD.Initialize();
 
         InitializeUINavigation();
@@ -360,7 +365,11 @@ public class PlayerUI : MonoBehaviour
         previousScrollWheelAction = uIInputModule.scrollWheel;
 
         uIInputModule.actionsAsset = inputAction;
-        AssignModuleAction(actionMap, "Navigate", action => uIInputModule.move = action);
+        AssignModuleAction(actionMap, "Navigate", action =>
+        {
+            _uiNavigateActionReference = action;
+            uIInputModule.move = action;
+        });
         // Submit dan Cancel ditangani oleh PlayerUI agar tidak dieksekusi dua kali oleh Input Module.
         uIInputModule.submit = null;
         uIInputModule.cancel = null;
@@ -373,7 +382,8 @@ public class PlayerUI : MonoBehaviour
         uiSubmitAction.performed += HandleUISubmit;
         uiCancelAction.performed += HandleUICancel;
 
-        // Semua binding pada asset tetap aktif, termasuk kelompok Controller dan Keyboard.
+        // Keep pointer/click actions alive while gameplay is running so HUD buttons stay clickable.
+        uiActionMap.Enable();
         isNavigationInitialized = true;
     }
 
@@ -428,6 +438,7 @@ public class PlayerUI : MonoBehaviour
 
         if (uiSubmitAction != null) uiSubmitAction.performed -= HandleUISubmit;
         if (uiCancelAction != null) uiCancelAction.performed -= HandleUICancel;
+        uiActionMap?.Disable();
 
         if (uIInputModule != null)
         {
@@ -450,6 +461,7 @@ public class PlayerUI : MonoBehaviour
 
         createdActionReferences.Clear();
         uiActionMap = null;
+        _uiNavigateActionReference = null;
         uiSubmitAction = null;
         uiCancelAction = null;
         isNavigationInitialized = false;
@@ -474,6 +486,15 @@ public class PlayerUI : MonoBehaviour
 
     private void HandleUICancel(InputAction.CallbackContext context)
     {
+        // Escape is consumed by the active keybind rebind operation.
+        if (KeybindEntryUI.IsRebinding) return;
+
+        if (_pauseMenuUI != null && _pauseMenuUI.IsOpen)
+        {
+            _pauseMenuUI.CloseSettings();
+            return;
+        }
+
         if (isUIInputActive)
         {            
             if (preparationUI != null && preparationUI.IsPreparePanelOpen)
@@ -515,13 +536,9 @@ public class PlayerUI : MonoBehaviour
     {
         isUIInputActive = useUIInput;
 
-        if (uiActionMap != null)
-        {
-            if (useUIInput)
-                uiActionMap.Enable();
-            else
-                uiActionMap.Disable();
-        }
+        // Navigation is gated here; Point/Click must remain active for the HUD pause button.
+        if (uIInputModule != null)
+            uIInputModule.move = useUIInput ? _uiNavigateActionReference : null;
 
         var playerController = GameManager.Instance?.playerController;
         if (playerController == null)

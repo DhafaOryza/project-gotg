@@ -18,6 +18,7 @@ public class MainMenuUI : MonoBehaviour
 
     [Header("Main Menu Buttons")]
     [SerializeField] private Button _startButton;
+    [SerializeField] private Button _continueButton;
     [SerializeField] private Button _settingsButton;
     [SerializeField] private Button _creditButton;
     [SerializeField] private Button _quitButton;
@@ -36,16 +37,24 @@ public class MainMenuUI : MonoBehaviour
 
     private void OnDestroy()
     {
+        _startButton?.onClick.RemoveListener(OnStartClicked);
+        _continueButton?.onClick.RemoveListener(OnContinueClicked);
+        _settingsButton?.onClick.RemoveListener(OnSettingsClicked);
+        _creditButton?.onClick.RemoveListener(OnCreditClicked);
+        _quitButton?.onClick.RemoveListener(OnQuitClicked);
+
         if (Instance == this) Instance = null;
     }
 
     private void Start()
     {
         _startButton?.onClick.AddListener(OnStartClicked);
+        _continueButton?.onClick.AddListener(OnContinueClicked);
         _settingsButton?.onClick.AddListener(OnSettingsClicked);
         _creditButton?.onClick.AddListener(OnCreditClicked);
         _quitButton?.onClick.AddListener(OnQuitClicked);
 
+        RefreshContinueButton();
         ShowMainContent(true);
         FocusFirst();
     }
@@ -54,7 +63,29 @@ public class MainMenuUI : MonoBehaviour
 
     private void OnStartClicked()
     {
+        // Continue becomes available only after the player starts a run.
+        SaveManager.Instance?.MarkGameStarted(_gameSceneName);
         SceneManager.LoadScene(_gameSceneName);
+    }
+
+    /// <summary>
+    /// Loads the saved scene from the Continue button.
+    /// </summary>
+    private void OnContinueClicked()
+    {
+        string sceneName = SaveManager.Instance?.LastScene;
+        if (string.IsNullOrWhiteSpace(sceneName)) sceneName = _gameSceneName;
+
+        SceneManager.LoadScene(sceneName);
+    }
+
+    /// <summary>
+    /// Shows Continue only when a started run exists in the save file.
+    /// </summary>
+    private void RefreshContinueButton()
+    {
+        bool hasSave = SaveManager.Instance != null && SaveManager.Instance.HasSave;
+        if (_continueButton != null) _continueButton.gameObject.SetActive(hasSave);
     }
 
     private void OnSettingsClicked()
