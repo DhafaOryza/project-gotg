@@ -11402,7 +11402,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &106084300
 RectTransform:
   m_ObjectHideFlags: 0
@@ -11419,11 +11419,11 @@ RectTransform:
   - {fileID: 1570434314}
   m_Father: {fileID: 1961302053}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 0, y: 0.5}
+  m_AnchoredPosition: {x: 150, y: 0}
   m_SizeDelta: {x: 100, y: 100}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_Pivot: {x: 0, y: 0.5}
 --- !u!225 &106084301
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -106062,7 +106062,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1570434313}
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: 0, y: 0, z: 1, w: -0.00000004371139}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -106071,7 +106071,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 100, y: 0}
+  m_AnchoredPosition: {x: -80, y: 0}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1570434315
@@ -106096,15 +106096,14 @@ MonoBehaviour:
   threatDuration: 3
   targetHeightOffset: 1.5
   onScreenMargin: 0.04
-  edgePadding: 80
+  leftPosition: {x: 80, y: 0}
+  rightPosition: {x: -80, y: 0}
   warningSize: {x: 110, y: 110}
   arrowSize: {x: 34, y: 34}
   arrowOffset: 62
-  followSmoothness: 14
-  fadeSpeed: 6
   pulseSpeed: 7
   pulseScale: 0.1
-  pulseAlphaAmount: 0.12
+  _markerRect: {fileID: 0}
 --- !u!114 &1570434316
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -137728,7 +137727,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1961302053
 RectTransform:
   m_ObjectHideFlags: 0
@@ -137744,10 +137743,10 @@ RectTransform:
   - {fileID: 106084300}
   m_Father: {fileID: 262542925}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 100, y: 100}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1961302054
 MonoBehaviour:
@@ -137771,15 +137770,14 @@ MonoBehaviour:
   threatDuration: 3
   targetHeightOffset: 1.5
   onScreenMargin: 0.04
-  edgePadding: 80
+  leftPosition: {x: 150, y: 0}
+  rightPosition: {x: -200, y: 0}
   warningSize: {x: 110, y: 110}
   arrowSize: {x: 34, y: 34}
-  arrowOffset: 62
-  followSmoothness: 14
-  fadeSpeed: 6
+  arrowOffset: 80
   pulseSpeed: 7
   pulseScale: 0.1
-  pulseAlphaAmount: 0.12
+  _markerRect: {fileID: 106084300}
 --- !u!222 &1961302055
 CanvasRenderer:
   m_ObjectHideFlags: 0
