@@ -31,6 +31,8 @@ public class SkillLoadoutPanel : MonoBehaviour
     private void OnEnable()
     {
         SubscribeToSkillsManager();
+        SkillDataSO.OnPurchased -= HandleSkillPurchased;
+        SkillDataSO.OnPurchased += HandleSkillPurchased;
         Initialize();
     }
 
@@ -47,6 +49,8 @@ public class SkillLoadoutPanel : MonoBehaviour
             StopCoroutine(cardNavigationRoutine);
             cardNavigationRoutine = null;
         }
+
+        SkillDataSO.OnPurchased -= HandleSkillPurchased;
 
         var skillsManager = GameManager.Instance?.skillsManager;
         if (skillsManager != null)
@@ -78,6 +82,7 @@ public class SkillLoadoutPanel : MonoBehaviour
 
         foreach (var skill in skills)
         {
+            // locked == true means "not bought yet", so it must not appear in the loadout.
             if (skill == null || skill.locked) continue;
             if (chosenSkills != null && chosenSkills.Contains(skill)) continue;
 
@@ -334,6 +339,12 @@ public class SkillLoadoutPanel : MonoBehaviour
 
             skillSlot.Initialize(keyBind, skillsManager.GetSkill(i), i);
         }
+    }
+
+    private void HandleSkillPurchased(SkillDataSO purchasedSkill)
+    {
+        // The skill is now owned (locked == false), so it can be shown as a card.
+        GenerateSkillCard();
     }
 
     private void SubscribeToSkillsManager()

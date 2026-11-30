@@ -156,7 +156,11 @@ public class SkillNodeUI : MonoBehaviour
 
         for (int tier = 1; tier <= 4; tier++)
         {
-            var skillsInTier = sessionData.skills.FindAll(s => s != null && s.tier == tier && !s.locked);
+            // Show every skill the player can currently reach, including already bought
+            // ones (their slots display the lock/purchased state and cannot be bought twice).
+            var skillsInTier = sessionData.skills.FindAll(s => s != null
+                                                             && s.tier == tier
+                                                             && s.CanUnlock(sessionData));
             if (skillsInTier.Count == 0) continue;
 
             if (_tierHeaderPrefab != null)
@@ -216,7 +220,7 @@ public class SkillNodeUI : MonoBehaviour
             _detailNextStatText.text = $"Tier: {skill.tier}";
 
         if (_upgradeButtonCostText != null)
-            _upgradeButtonCostText.text = skill.isPurchased ? "PURCHASED" : skill.price.ToString();
+            _upgradeButtonCostText.text = skill.IsPurchased ? "PURCHASED" : skill.price.ToString();
     }
 
     private void RefreshUpgradeButton()
@@ -226,9 +230,8 @@ public class SkillNodeUI : MonoBehaviour
         bool canAfford = _currencyManager != null
                          && _currencyManager.Money >= _selectedSkillData.price;
 
-        _upgradeButton.interactable = !_selectedSkillData.isPurchased
-                                      && !_selectedSkillData.locked
-                                      && canAfford;
+        // locked == true means the skill has not been bought yet.
+        _upgradeButton.interactable = _selectedSkillData.locked && canAfford;
     }
 
     // ── Purchase ──────────────────────────────────────────────────────────
@@ -237,7 +240,7 @@ public class SkillNodeUI : MonoBehaviour
     {
         if (_selectedSkillData == null || _currencyManager == null) return;
 
-        if (_selectedSkillData.isPurchased)
+        if (_selectedSkillData.IsPurchased)
         {
             Debug.Log($"[SkillTreeUI] {_selectedSkillData.displayName} sudah dibeli.");
             return;
@@ -249,25 +252,18 @@ public class SkillNodeUI : MonoBehaviour
             return;
         }
 
-        // Mark as purchased.
-        _selectedSkillData.isPurchased = true;
+        SkillDataSO purchasedSkill = _selectedSkillData;
+        purchasedSkill.MarkAsPurchased(); // locked = false + notifies SkillLoadoutPanel.
 
-        Debug.Log($"[SkillTreeUI] Berhasil membeli: {_selectedSkillData.displayName}");
+        Debug.Log($"[SkillTreeUI] Berhasil membeli: {purchasedSkill.displayName}");
 
-        // Unlock the skill so it can be equipped in the preparation panel.
-        _selectedSkillData.locked = false;
+        // Rebuild so newly reachable tiers appear, then keep the purchased skill selected.
+        GenerateSkillsByTier();
+        var purchasedSlot = _spawnedSlots.Find(s => s != null && s.SkillData == purchasedSkill);
+        if (purchasedSlot != null)
+            OnSkillSelected(purchasedSkill, purchasedSlot);
 
-        UpdateDetailPanel(_selectedSkillData);
-        RefreshUpgradeButton();
-
-        // Refresh the slot that was just purchased.
-        if (_selectedSlot != null)
-        {
-            _selectedSlot.UpdatePurchasedVisual(true);
-            _selectedSlot.Refresh();
-        }
-
-        // Currency change triggers HandleCurrencyChanged, which refreshes all other slots.
+        // Currency change already refreshes the other slots via HandleCurrencyChanged.
     }
 
     // ── Cleanup ───────────────────────────────────────────────────────────

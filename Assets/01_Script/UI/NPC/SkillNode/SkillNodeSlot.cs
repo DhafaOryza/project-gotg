@@ -9,7 +9,7 @@ public class SkillNodeSlot : MonoBehaviour
     [SerializeField] private TextMeshProUGUI _descriptionText;
     [SerializeField] private TextMeshProUGUI _costText;
     [SerializeField] private Button _slotButton;
-    [SerializeField] private GameObject _purchasedOverlayObject;
+    [SerializeField] private GameObject _lockOverlayObject;
 
     private SkillDataSO _skillData;
     private System.Action<SkillDataSO, SkillNodeSlot> _onSelectedCallback;
@@ -36,7 +36,7 @@ public class SkillNodeSlot : MonoBehaviour
         if (_costText != null)
             _costText.text = $"{skillData.price}";
 
-        UpdatePurchasedVisual(skillData.isPurchased);
+        UpdateLockVisual(skillData.locked);
         RefreshButtonState();
 
         if (_slotButton != null)
@@ -54,30 +54,22 @@ public class SkillNodeSlot : MonoBehaviour
     {
         if (_skillData == null) return;
 
-        // UpdateLockVisual(_skillData.locked);
-        UpdatePurchasedVisual(_skillData.isPurchased);
+        UpdateLockVisual(_skillData.locked);
         RefreshButtonState();
     }
 
-    /// <summary>Shows or hides the purchased overlay.</summary>
-    public void UpdatePurchasedVisual(bool isPurchased)
+    /// <summary>Shows or hides the lock overlay (visible while the skill is not bought yet).</summary>
+    public void UpdateLockVisual(bool locked)
     {
-        if (_purchasedOverlayObject != null)
-            _purchasedOverlayObject.SetActive(!isPurchased);
+        if (_lockOverlayObject != null)
+            _lockOverlayObject.SetActive(locked);
     }
 
-    /// <summary>
-    /// Disables the button when the skill is already purchased, locked, or the player cannot afford it.
-    /// </summary>
     private void RefreshButtonState()
     {
         if (_slotButton == null || _skillData == null) return;
 
-        var currency = GameManager.Instance?.currencyManager;
-        bool canAfford = currency != null && currency.Money >= _skillData.price;
-
-        _slotButton.interactable = !_skillData.isPurchased
-                                   && !_skillData.locked
-                                   && canAfford;
+        // Selecting a slot only shows its details; affordability is handled by the buy button.
+        _slotButton.interactable = true;
     }
 }

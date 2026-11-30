@@ -42,8 +42,27 @@ public class SkillDataSO : ScriptableObject
     [Header("UI & Visual")]
     public Sprite icon;
 
+    [Header("Purchase")]
+    public int price = 100;
+
     [Header("Progression Default")]
+    [Tooltip("true = belum dibeli; false = sudah dibeli dan bisa dipakai di Skill Loadout.")]
     public bool locked = true;
+
+    /// <summary>Raised when a skill is bought, so open UI panels can refresh.</summary>
+    public static event System.Action<SkillDataSO> OnPurchased;
+
+    /// <summary>A skill is owned once it is no longer locked.</summary>
+    public bool IsPurchased => !locked;
+
+    /// <summary>Marks this skill as bought and notifies any listening UI.</summary>
+    public void MarkAsPurchased()
+    {
+        if (IsPurchased) return;
+
+        locked = false;
+        OnPurchased?.Invoke(this);
+    }
 
     [Header("Targeting & Cooldown")]
     public SkillTargetType targetType = SkillTargetType.Enemy;
@@ -65,9 +84,7 @@ public class SkillDataSO : ScriptableObject
     [Tooltip("Jarak dorong tambahan ke depan (mengikuti arah hadap/aim horizontal) agar efek tidak terlalu menempel ke player.")]
     public float meleeVfxForwardDistance = 0f;
 
-    [Header("Purchase")]
-    public int price = 100;
-    public bool isPurchased = false;
+    // public bool isPurchased = false;
 
     /// <summary>
     /// Fungsi untuk menaikkan level skill saat tombol Upgrade ditekan di UI.
@@ -205,16 +222,20 @@ public class SkillDataSO : ScriptableObject
     }
     
     /// <summary>
-    /// Checks if this skill can be unlocked based on the previous tier's progress.
+    /// Checks if this skill can appear in the skill tree. Tier 1 is always available;
+    /// higher tiers require at least one purchased skill from the previous tier.
     /// </summary>
     public bool CanUnlock(GameSessionData sessionData)
     {
-        if (tier == 1) return true; // Tier 1 is always unlocked by default
+        if (tier == 1) return true;
 
         int targetTier = tier - 1;
-        // Contoh syarat: minimal ada 1 skill yang terbuka di tier sebelumnya
-        int unlockedPreviousTierCount = sessionData.skills.FindAll(s => s != null && s.tier == targetTier && !s.locked).Count;
+        if (sessionData == null || sessionData.skills == null) return false;
 
-        return unlockedPreviousTierCount >= 1; // Ubah angka sesuai kebutuhan (misal: 10 dari 100)
+        // locked == false means the skill has been bought.
+        int purchasedPreviousTierCount = sessionData.skills.FindAll(
+            s => s != null && s.tier == targetTier && s.IsPurchased).Count;
+
+        return purchasedPreviousTierCount >= 1;
     }
 }
