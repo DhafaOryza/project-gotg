@@ -62,6 +62,7 @@ public class SkillDataSO : ScriptableObject
 
         locked = false;
         OnPurchased?.Invoke(this);
+        SaveDataCollector.CollectAndSave();
     }
 
     [Header("Targeting & Cooldown")]
@@ -95,6 +96,7 @@ public class SkillDataSO : ScriptableObject
         {
             currentLevel++;
             // Anda bisa menambahkan penyesuaian harga atau stat di sini jika diperlukan
+            SaveDataCollector.CollectAndSave();
         }
     }
 

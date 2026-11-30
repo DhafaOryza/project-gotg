@@ -32,6 +32,7 @@ public class CurrencyManager : MonoBehaviour
 
         _money += amount;
         OnChange?.Invoke();
+        SaveDataCollector.CollectAndSave();
     }
 
     /// <summary>Kurangi uang. Return false (tanpa mengubah apa pun) kalau uang tidak cukup.</summary>
@@ -43,6 +44,7 @@ public class CurrencyManager : MonoBehaviour
 
         // Dulu tidak memicu event, jadi UI (teks uang, tombol upgrade) tidak ikut berubah setelah membeli.
         OnChange?.Invoke();
+        SaveDataCollector.CollectAndSave();
         return true;
     }
 

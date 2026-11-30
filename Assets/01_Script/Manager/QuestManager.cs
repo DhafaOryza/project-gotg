@@ -18,6 +18,8 @@ public class QuestManager : MonoBehaviour
     [Header("Active Quests")]
     private List<QuestDataSO> activeQuests = new List<QuestDataSO>();
 
+    public IReadOnlyList<QuestDataSO> ActiveQuests => activeQuests;
+
     public void Initialize()
     {
         if (questInformationUI == null) questInformationUI = FindFirstObjectByType<QuestInformationUI>();
@@ -47,5 +49,7 @@ public class QuestManager : MonoBehaviour
         {
             questListUI.RefreshQuestList(activeQuests);
         }
+
+        SaveDataCollector.CollectAndSave();
     }
 }

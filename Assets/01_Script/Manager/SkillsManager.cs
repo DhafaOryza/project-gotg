@@ -10,6 +10,8 @@ public class SkillsManager : MonoBehaviour
 
     public event Action OnChosenSkillsChanged;
 
+    public IReadOnlyList<SkillDataSO> ChosenSkills => choosenSkills;
+
     public int EquippedCount
     {
         get
@@ -155,5 +157,6 @@ public class SkillsManager : MonoBehaviour
     private void NotifyChanged()
     {
         OnChosenSkillsChanged?.Invoke();
+        SaveDataCollector.CollectAndSave();
     }
 }

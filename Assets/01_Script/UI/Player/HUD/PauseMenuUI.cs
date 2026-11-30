@@ -103,7 +103,7 @@ public class PauseMenuUI : MonoBehaviour
     public void ExitToMainMenu()
     {
         SettingsData.Instance?.SaveAllSettings();
-        SaveManager.Instance?.Save();
+        SaveDataCollector.CollectAndSave();
 
         Time.timeScale = _previousTimeScale;
         SceneManager.LoadScene(_mainMenuSceneName);
