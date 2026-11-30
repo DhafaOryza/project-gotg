@@ -23,6 +23,9 @@ public class HUD : MonoBehaviour
     [Header("Notification")]
     [SerializeField] private Notification notification;
 
+    [Header("Threat Indicator")]
+    [SerializeField] private ThreatIndicator threatIndicator;
+
     private PlayerBaseEntity currentPlayer;
     private GranaryBase currentGranary;
 
@@ -54,6 +57,15 @@ public class HUD : MonoBehaviour
 
         if (playerHealthBar != null) playerHealthBar.Initialize(currentPlayer);
         if (granaryHealthBar != null) granaryHealthBar.Initialize(currentGranary);
+
+        // Indikator dibuat otomatis jika belum di-assign di scene/prefab.
+        if (threatIndicator == null)
+            threatIndicator = GetComponent<ThreatIndicator>();
+
+        if (threatIndicator == null)
+            threatIndicator = gameObject.AddComponent<ThreatIndicator>();
+
+        threatIndicator.Initialize(currentPlayer, currentGranary);
     }
 
     public void ActivateSelf() => gameObject.SetActive(true);
