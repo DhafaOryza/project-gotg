@@ -228,7 +228,11 @@ public class GameManager : MonoBehaviour
     {
         // Naik ke night berikutnya (label "Day N" memakai indeks yang sudah diperbarui).
         if (!nightController.ProceedToNextNight())
-            Debug.Log("[GameManager] Semua night sudah selesai. TODO: tampilan tamat / menu utama.");
+        {
+            // Semua night selesai -> tampilkan credit instead of transisi ke siang.
+            SceneManager.LoadScene("Credits");
+            return;
+        }
 
         RunTransition(
             DayTransitionType.Day,
