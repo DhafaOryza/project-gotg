@@ -5,11 +5,10 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Controls the in-game Settings panel opened from the HUD pause button.
+/// PlayerUI owns this component and connects it through Initialize.
 /// </summary>
 public class PauseMenuUI : MonoBehaviour
 {
-    public static PauseMenuUI Instance { get; private set; }
-
     [Header("References")]
     [SerializeField] private GameObject _settingsPanel;
     [SerializeField] private Button _pausedButton;
@@ -22,21 +21,10 @@ public class PauseMenuUI : MonoBehaviour
 
     public bool IsOpen => _settingsPanel != null && _settingsPanel.activeSelf;
 
-    private void Awake()
-    {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(this);
-            return;
-        }
-
-        Instance = this;
-    }
+    private PlayerUI UI => _playerUI != null ? _playerUI : PlayerUI.Instance;
 
     private void OnDestroy()
     {
-        if (Instance == this) Instance = null;
-
         if (_isInitialized)
         {
             if (_pausedButton != null) _pausedButton.onClick.RemoveListener(OpenSettings);
@@ -52,19 +40,19 @@ public class PauseMenuUI : MonoBehaviour
     public void Initialize(PlayerUI playerUI)
     {
         if (_isInitialized) return;
-    
+
         _playerUI = playerUI;
-    
+
         if (_pausedButton == null) _pausedButton = GetComponent<Button>();
         if (_pausedButton == null)
         {
             Debug.LogError("[PauseMenuUI] Pause button is not assigned.", this);
             return;
         }
-    
+
         _pausedButton.onClick.AddListener(OpenSettings);
         if (_exitButton != null) _exitButton.onClick.AddListener(ExitToMainMenu);
-    
+
         _isInitialized = true;
     }
 
@@ -86,7 +74,7 @@ public class PauseMenuUI : MonoBehaviour
 
         // SettingsUI.OnEnable refreshes values and focuses its first button.
         _settingsPanel.SetActive(true);
-        _playerUI?.SetInputMode(true);
+        UI?.SetInputMode(true);
     }
 
     /// <summary>
@@ -124,10 +112,10 @@ public class PauseMenuUI : MonoBehaviour
     private void ResumeGame()
     {
         Time.timeScale = _previousTimeScale;
-        _playerUI?.SetInputMode(false);
+        UI?.SetInputMode(false);
 
         if (_pausedButton != null)
-            _playerUI?.SetSelectedObject(_pausedButton);
+            UI?.SetSelectedObject(_pausedButton);
         else
             EventSystem.current?.SetSelectedGameObject(null);
     }

@@ -18305,7 +18305,7 @@ MonoBehaviour:
   itemContainer: {fileID: 477767307}
   itemRadialUI: {fileID: 477767308}
   waveMeter: {fileID: 749671074}
-  pauseMenuUI: {fileID: 0}
+  pauseMenuUI: {fileID: 7000000216}
   notification: {fileID: 1920194071}
   threatIndicator: {fileID: 0}
 --- !u!1 &273857368
@@ -160494,7 +160494,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PauseMenuUI
   _settingsPanel: {fileID: 7000000076}
   _pausedButton: {fileID: 116090439}
-  _exitButton: {fileID: 0}
+  _exitButton: {fileID: 7000000505}
   _playerUI: {fileID: 2035140767}
   _mainMenuSceneName: MainMenu
 --- !u!1 &7000000300
@@ -160695,7 +160695,7 @@ GameObject:
   - component: {fileID: 7000000505}
   - component: {fileID: 7000000507}
   m_Layer: 0
-  m_Name: Exit to Main Menu - Button
+  m_Name: Exit - Button
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -160820,7 +160820,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: -499, y: 308.5}
+  m_AnchoredPosition: {x: -670, y: 300}
   m_SizeDelta: {x: 160, y: 80}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &7000000520
