@@ -36,7 +36,7 @@ public class SkillNodeSlot : MonoBehaviour
         if (_costText != null)
             _costText.text = $"{skillData.price}";
 
-        UpdateLockVisual(skillData.locked);
+        UpdateLockVisual(!IsPurchased(skillData));
         RefreshButtonState();
 
         if (_slotButton != null)
@@ -54,7 +54,7 @@ public class SkillNodeSlot : MonoBehaviour
     {
         if (_skillData == null) return;
 
-        UpdateLockVisual(_skillData.locked);
+        UpdateLockVisual(!IsPurchased(_skillData));
         RefreshButtonState();
     }
 
@@ -72,4 +72,16 @@ public class SkillNodeSlot : MonoBehaviour
         // Selecting a slot only shows its details; affordability is handled by the buy button.
         _slotButton.interactable = true;
     }
+
+private bool IsPurchased(SkillDataSO skill)
+    {
+        if (skill == null) return false;
+
+        var session = GameSessionData.Instance;
+        if (session == null) return !skill.locked;
+
+        var runtime = session.GetSkillRuntime(skill);
+        return runtime != null ? runtime.IsPurchased : !skill.locked;
+    }
+
 }

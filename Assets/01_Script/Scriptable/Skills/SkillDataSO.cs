@@ -53,17 +53,29 @@ public class SkillDataSO : ScriptableObject
     public static event System.Action<SkillDataSO> OnPurchased;
 
     /// <summary>A skill is owned once it is no longer locked.</summary>
-    public bool IsPurchased => !locked;
+    public bool IsPurchased
+    {
+        get
+        {
+            var session = GameSessionData.Instance;
+            if (session != null) return session.IsSkillPurchased(this);
+            return !locked;
+        }
+    }
 
     /// <summary>Marks this skill as bought and notifies any listening UI.</summary>
-    public void MarkAsPurchased()
+public void MarkAsPurchased()
     {
-        if (IsPurchased) return;
-
-        locked = false;
-        OnPurchased?.Invoke(this);
-        SaveDataCollector.CollectAndSave();
+        // Config asset is never mutated. Purchase lives in GameSessionData runtime state.
+        var session = GameSessionData.Instance ?? GameSessionData.GetOrCreate();
+        if (session != null) session.Purchase(skillId);
     }
+
+public static void NotifyPurchased(SkillDataSO skill)
+    {
+        if (skill != null) OnPurchased?.Invoke(skill);
+    }
+
 
     [Header("Targeting & Cooldown")]
     public SkillTargetType targetType = SkillTargetType.Enemy;
@@ -90,14 +102,11 @@ public class SkillDataSO : ScriptableObject
     /// <summary>
     /// Fungsi untuk menaikkan level skill saat tombol Upgrade ditekan di UI.
     /// </summary>
-    public void LevelUp()
+public void LevelUp()
     {
-        if (currentLevel < maxLevel)
-        {
-            currentLevel++;
-            // Anda bisa menambahkan penyesuaian harga atau stat di sini jika diperlukan
-            SaveDataCollector.CollectAndSave();
-        }
+        // Config asset is never mutated. Level lives in GameSessionData runtime state.
+        var session = GameSessionData.Instance ?? GameSessionData.GetOrCreate();
+        if (session != null) session.LevelUpSkill(skillId);
     }
 
     public bool Activate(BaseEntity user, Transform attackPoint, Vector2 aimDirection)
@@ -227,16 +236,15 @@ public class SkillDataSO : ScriptableObject
     /// Checks if this skill can appear in the skill tree. Tier 1 is always available;
     /// higher tiers require at least one purchased skill from the previous tier.
     /// </summary>
-    public bool CanUnlock(GameSessionData sessionData)
+public bool CanUnlock(GameSessionData sessionData)
     {
         if (tier == 1) return true;
 
         int targetTier = tier - 1;
         if (sessionData == null || sessionData.skills == null) return false;
 
-        // locked == false means the skill has been bought.
         int purchasedPreviousTierCount = sessionData.skills.FindAll(
-            s => s != null && s.tier == targetTier && s.IsPurchased).Count;
+            s => s != null && s.tier == targetTier && sessionData.IsSkillPurchased(s)).Count;
 
         return purchasedPreviousTierCount >= 1;
     }

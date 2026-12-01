@@ -62,6 +62,10 @@ public class SkillNodeUI : MonoBehaviour
         if (_currencyManager != null)
             _currencyManager.OnChange += HandleCurrencyChanged;
 
+        var skillSession = GameSessionData.GetOrCreate();
+        if (skillSession != null)
+            skillSession.OnSkillRuntimeChanged += HandleSkillRuntimeChanged;
+
         SetupButtons();
         GenerateSkillsByTier();
         RefreshCurrencyText();
@@ -75,6 +79,7 @@ public class SkillNodeUI : MonoBehaviour
     private void OnDisable()
     {
         UnsubscribeCurrency();
+        UnsubscribeSkillRuntime();
     }
 
     private void UnsubscribeCurrency()
@@ -83,12 +88,44 @@ public class SkillNodeUI : MonoBehaviour
             _currencyManager.OnChange -= HandleCurrencyChanged;
     }
 
+private void UnsubscribeSkillRuntime()
+    {
+        var session = GameSessionData.Instance;
+        if (session != null)
+            session.OnSkillRuntimeChanged -= HandleSkillRuntimeChanged;
+    }
+
+
     // Runs every time the player's money changes (purchase, reward, etc.).
     private void HandleCurrencyChanged()
     {
         RefreshCurrencyText();
         RefreshAllSlots();
     }
+
+private void HandleSkillRuntimeChanged(SkillDataSO skill)
+    {
+        RefreshAllSlots();
+
+        if (skill != null && skill == _selectedSkillData)
+        {
+            UpdateDetailPanel(skill);
+            RefreshUpgradeButton();
+        }
+    }
+
+private bool IsPurchased(SkillDataSO skill)
+    {
+        if (skill == null) return false;
+
+        var session = GameSessionData.Instance;
+        if (session == null) return !skill.locked;
+
+        var runtime = session.GetSkillRuntime(skill);
+        return runtime != null ? runtime.IsPurchased : !skill.locked;
+    }
+
+
 
     private void RefreshCurrencyText()
     {
@@ -220,7 +257,7 @@ public class SkillNodeUI : MonoBehaviour
             _detailNextStatText.text = $"Tier: {skill.tier}";
 
         if (_upgradeButtonCostText != null)
-            _upgradeButtonCostText.text = skill.IsPurchased ? "PURCHASED" : skill.price.ToString();
+            _upgradeButtonCostText.text = IsPurchased(skill) ? "PURCHASED" : skill.price.ToString();
     }
 
     private void RefreshUpgradeButton()
@@ -231,7 +268,7 @@ public class SkillNodeUI : MonoBehaviour
                          && _currencyManager.Money >= _selectedSkillData.price;
 
         // locked == true means the skill has not been bought yet.
-        _upgradeButton.interactable = _selectedSkillData.locked && canAfford;
+        _upgradeButton.interactable = !IsPurchased(_selectedSkillData) && canAfford;
     }
 
     // ── Purchase ──────────────────────────────────────────────────────────
@@ -253,7 +290,8 @@ public class SkillNodeUI : MonoBehaviour
         }
 
         SkillDataSO purchasedSkill = _selectedSkillData;
-        purchasedSkill.MarkAsPurchased(); // locked = false + notifies SkillLoadoutPanel.
+        var skillSession = GameSessionData.GetOrCreate();
+        if (skillSession != null) skillSession.Purchase(purchasedSkill.skillId);
 
         Debug.Log($"[SkillTreeUI] Berhasil membeli: {purchasedSkill.displayName}");
 

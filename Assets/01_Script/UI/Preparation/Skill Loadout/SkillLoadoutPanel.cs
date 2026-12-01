@@ -83,7 +83,7 @@ public class SkillLoadoutPanel : MonoBehaviour
         foreach (var skill in skills)
         {
             // locked == true means "not bought yet", so it must not appear in the loadout.
-            if (skill == null || skill.locked) continue;
+            if (skill == null || !session.IsSkillPurchased(skill)) continue;
             if (chosenSkills != null && chosenSkills.Contains(skill)) continue;
 
             SkillCardUI skillCard = Instantiate(skillCardPrefab, skillContainer);

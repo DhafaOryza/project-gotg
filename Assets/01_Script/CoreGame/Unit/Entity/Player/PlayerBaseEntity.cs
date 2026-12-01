@@ -111,11 +111,6 @@ public class PlayerBaseEntity : BaseEntity
     private void Update()
     {
         float deltaTime = Time.deltaTime;
-        foreach (var runtime in skillRuntime)
-        {
-            runtime.UpdateCooldown(deltaTime);
-        }
-
         if (IsKnockDown)
         {
             ClearPendingSkill();
@@ -189,15 +184,24 @@ public class PlayerBaseEntity : BaseEntity
 
     // Satu runtime per slot, termasuk slot kosong (null), supaya indeks skillRuntime
     // selalu sejajar dengan equippedSkills (slot 2 = tombol E walau slot 0 dan 1 kosong).
-    private void InitializeSkillRuntimes()
+private void InitializeSkillRuntimes()
     {
         skillRuntime.Clear();
 
         if (equippedSkills == null) return;
 
+        var session = GameSessionData.GetOrCreate();
+
         foreach (var skill in equippedSkills)
         {
-            skillRuntime.Add(new SkillRuntimeData(skill));
+            if (skill == null)
+            {
+                skillRuntime.Add(null);
+                continue;
+            }
+
+            var runtime = session != null ? session.GetSkillRuntime(skill) : null;
+            skillRuntime.Add(runtime ?? new SkillRuntimeData(skill));
         }
     }
 
@@ -286,7 +290,7 @@ public class PlayerBaseEntity : BaseEntity
         if (slotIndex >= skillRuntime.Count) return false;
 
         var runtime = skillRuntime[slotIndex];
-        if (runtime.isOnCooldown) return false;
+        if (runtime == null || runtime.isOnCooldown) return false;
 
         // Gagal (mis. prefab belum diisi) -> cooldown tidak dimulai.
         if (!skill.Activate(this, attackPoint, aimDirection)) return false;

@@ -70,8 +70,12 @@ public class SkillUI : MonoBehaviour
             if (CooldownImage != null && !CooldownImage.gameObject.activeSelf)
                 CooldownImage.gameObject.SetActive(true);
 
-            if (CooldownImage != null && currentSkillData.cooldown > 0f)
-                CooldownImage.fillAmount = remainingCD / currentSkillData.cooldown;
+            float totalCD = GameSessionData.Instance != null
+                    ? GameSessionData.Instance.GetSkillCooldownTotal(currentSkillData)
+                    : Mathf.Max(0f, currentSkillData.cooldown);
+
+            if (CooldownImage != null && totalCD > 0f)
+                CooldownImage.fillAmount = remainingCD / totalCD;
 
             if (txtCooldownTime != null)
                 txtCooldownTime.text = remainingCD > 1f ? Mathf.CeilToInt(remainingCD).ToString(): remainingCD.ToString("F1");

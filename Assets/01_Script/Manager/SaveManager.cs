@@ -23,15 +23,6 @@ public class SaveManager : MonoBehaviour
     public string SavedAt => _data?.SavedAt;
     public string SavePath => _savePath;
 
-    /// <summary>
-    /// Updates the scene name used by the Continue button.
-    /// </summary>
-    public void SetLastScene(string sceneName)
-    {
-        if (string.IsNullOrWhiteSpace(sceneName)) return;
-        EnsureData().SetLastScene(sceneName);
-    }
-
     public int GameState => _data?.GameState ?? 0;
     public int NightIndex => _data?.NightIndex ?? 0;
     public int WaveIndex => _data?.WaveIndex ?? 0;
@@ -44,6 +35,8 @@ public class SaveManager : MonoBehaviour
     public IReadOnlyList<string> SkillIds => _data?.SkillIds ?? Array.Empty<string>();
     public IReadOnlyList<int> SkillLevels => _data?.SkillLevels ?? Array.Empty<int>();
     public IReadOnlyList<bool> SkillPurchased => _data?.SkillPurchased ?? Array.Empty<bool>();
+    public IReadOnlyList<float> SkillCooldownRemaining => _data?.SkillCooldownRemaining ?? Array.Empty<float>();
+    public IReadOnlyList<float> SkillCooldownTotal => _data?.SkillCooldownTotal ?? Array.Empty<float>();
     public IReadOnlyList<string> EquippedSkillIds => _data?.EquippedSkillIds ?? Array.Empty<string>();
 
     public IReadOnlyList<string> ItemIds => _data?.ItemIds ?? Array.Empty<string>();
@@ -72,6 +65,8 @@ public class SaveManager : MonoBehaviour
         [SerializeField] private string[] _skillIds;
         [SerializeField] private int[] _skillLevels;
         [SerializeField] private bool[] _skillPurchased;
+        [SerializeField] private float[] _skillCooldownRemaining;
+        [SerializeField] private float[] _skillCooldownTotal;
         [SerializeField] private string[] _equippedSkillIds;
 
         [SerializeField] private string[] _itemIds;
@@ -97,6 +92,8 @@ public class SaveManager : MonoBehaviour
         public string[] SkillIds => _skillIds;
         public int[] SkillLevels => _skillLevels;
         public bool[] SkillPurchased => _skillPurchased;
+        public float[] SkillCooldownRemaining => _skillCooldownRemaining;
+        public float[] SkillCooldownTotal => _skillCooldownTotal;
         public string[] EquippedSkillIds => _equippedSkillIds;
 
         public string[] ItemIds => _itemIds;
@@ -149,9 +146,22 @@ public class SaveManager : MonoBehaviour
             IReadOnlyList<bool> purchased,
             IReadOnlyList<string> equippedIds)
         {
+            SetSkills(ids, levels, purchased, null, null, equippedIds);
+        }
+
+        public void SetSkills(
+            IReadOnlyList<string> ids,
+            IReadOnlyList<int> levels,
+            IReadOnlyList<bool> purchased,
+            IReadOnlyList<float> cooldownRemaining,
+            IReadOnlyList<float> cooldownTotal,
+            IReadOnlyList<string> equippedIds)
+        {
             _skillIds = ToArray(ids);
             _skillLevels = ToArray(levels, _skillIds.Length);
             _skillPurchased = ToArray(purchased, _skillIds.Length);
+            _skillCooldownRemaining = ToArray(cooldownRemaining, _skillIds.Length);
+            _skillCooldownTotal = ToArray(cooldownTotal, _skillIds.Length);
             _equippedSkillIds = ToArray(equippedIds);
         }
 
@@ -184,6 +194,8 @@ public class SaveManager : MonoBehaviour
             if (_skillIds == null) _skillIds = Array.Empty<string>();
             if (_skillLevels == null) _skillLevels = Array.Empty<int>();
             if (_skillPurchased == null) _skillPurchased = Array.Empty<bool>();
+            if (_skillCooldownRemaining == null) _skillCooldownRemaining = Array.Empty<float>();
+            if (_skillCooldownTotal == null) _skillCooldownTotal = Array.Empty<float>();
             if (_equippedSkillIds == null) _equippedSkillIds = Array.Empty<string>();
 
             if (_itemIds == null) _itemIds = Array.Empty<string>();
@@ -211,6 +223,8 @@ public class SaveManager : MonoBehaviour
             _skillIds = Array.Empty<string>();
             _skillLevels = Array.Empty<int>();
             _skillPurchased = Array.Empty<bool>();
+            _skillCooldownRemaining = Array.Empty<float>();
+            _skillCooldownTotal = Array.Empty<float>();
             _equippedSkillIds = Array.Empty<string>();
 
             _itemIds = Array.Empty<string>();
@@ -242,10 +256,16 @@ public class SaveManager : MonoBehaviour
 
         private static float[] ToArray(IReadOnlyList<float> source)
         {
-            if (source == null) return Array.Empty<float>();
+            return ToArray(source, source != null ? source.Count : 0);
+        }
 
-            var result = new float[source.Count];
-            for (var i = 0; i < source.Count; i++) result[i] = source[i];
+private static float[] ToArray(IReadOnlyList<float> source, int length)
+        {
+            var result = new float[length];
+            if (source == null) return result;
+
+            var count = Math.Min(source.Count, length);
+            for (var i = 0; i < count; i++) result[i] = source[i];
             return result;
         }
 
@@ -272,6 +292,7 @@ public class SaveManager : MonoBehaviour
         _savePath = Path.Combine(Application.persistentDataPath, SaveFolderName, SaveFileName);
         DontDestroyOnLoad(gameObject);
         Load();
+        ApplySkillStateToRuntime();
     }
 
     private void OnApplicationQuit()
@@ -280,41 +301,38 @@ public class SaveManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Marks that the player entered gameplay from the Start button.
+    /// Start button: reset all progress and put skill runtime back to SO baseline defaults.
     /// </summary>
     public void MarkGameStarted(string sceneName = DefaultSceneName)
     {
+        EnsureData().Reset();
         EnsureData().MarkStarted(sceneName);
+        ApplySkillStateToRuntime(true);
         Save();
     }
 
-    /// <summary>
-    /// Stores night and wave progress in the current save data.
-    /// </summary>
+    public void SetLastScene(string sceneName)
+    {
+        if (string.IsNullOrWhiteSpace(sceneName)) return;
+        EnsureData().SetLastScene(sceneName);
+    }
+
     public void SetProgress(int gameState, int nightIndex, int waveIndex)
     {
         EnsureData().SetProgress(gameState, nightIndex, waveIndex);
     }
 
-    /// <summary>
-    /// Stores player health, level, and world position.
-    /// </summary>
     public void SetPlayer(int health, int level, IReadOnlyList<float> position)
     {
         EnsureData().SetPlayer(health, level, position);
     }
 
-    /// <summary>
-    /// Stores the current money amount.
-    /// </summary>
     public void SetEconomy(int money)
     {
         EnsureData().SetEconomy(money);
     }
 
-    /// <summary>
-    /// Stores skill ids, levels, purchase flags, and equipped skill ids.
-    /// </summary>
+    /// <summary>Backward-compatible signature. Cooldown arrays become empty.</summary>
     public void SetSkills(
         IReadOnlyList<string> ids,
         IReadOnlyList<int> levels,
@@ -324,9 +342,17 @@ public class SaveManager : MonoBehaviour
         EnsureData().SetSkills(ids, levels, purchased, equippedIds);
     }
 
-    /// <summary>
-    /// Stores item ids, stock amounts, and equipped item ids.
-    /// </summary>
+    public void SetSkills(
+        IReadOnlyList<string> ids,
+        IReadOnlyList<int> levels,
+        IReadOnlyList<bool> purchased,
+        IReadOnlyList<float> cooldownRemaining,
+        IReadOnlyList<float> cooldownTotal,
+        IReadOnlyList<string> equippedIds)
+    {
+        EnsureData().SetSkills(ids, levels, purchased, cooldownRemaining, cooldownTotal, equippedIds);
+    }
+
     public void SetItems(
         IReadOnlyList<string> ids,
         IReadOnlyList<int> stock,
@@ -335,36 +361,51 @@ public class SaveManager : MonoBehaviour
         EnsureData().SetItems(ids, stock, equippedIds);
     }
 
-    /// <summary>
-    /// Stores active quest ids.
-    /// </summary>
     public void SetQuests(IReadOnlyList<string> ids)
     {
         EnsureData().SetQuests(ids);
     }
 
-    /// <summary>
-    /// Stores the current granary health.
-    /// </summary>
     public void SetGranary(int health)
     {
         EnsureData().SetGranary(health);
     }
 
-    /// <summary>
-    /// Removes the save file so Continue becomes unavailable again.
-    /// </summary>
+    /// <summary>Removes the save file and resets runtime skill state to baseline.</summary>
     public void ClearSave()
     {
         if (File.Exists(_savePath)) File.Delete(_savePath);
 
         if (_data == null) _data = new SaveData();
         else _data.Reset();
+
+        ApplySkillStateToRuntime(true);
     }
 
     /// <summary>
-    /// Writes the current save data to disk.
+    /// Applies the loaded save data to GameSessionData runtime skill states.
+    /// Called automatically after Load(); pass useDefaults=true for a new game.
     /// </summary>
+    public void ApplySkillStateToRuntime(bool useDefaults = false)
+    {
+        var session = GameSessionData.GetOrCreate();
+        if (session == null) return;
+
+        bool hasSkillSave = HasSave && SkillIds != null && SkillIds.Count > 0;
+        if (useDefaults || !hasSkillSave)
+        {
+            session.ResetSkillStatesToDefault();
+            return;
+        }
+
+        session.ApplySavedSkillState(
+            SkillIds,
+            SkillLevels,
+            SkillPurchased,
+            SkillCooldownRemaining,
+            SkillCooldownTotal);
+    }
+
     public void Save()
     {
         if (_data == null || !_data.HasStartedGame || string.IsNullOrWhiteSpace(_savePath)) return;
@@ -375,9 +416,6 @@ public class SaveManager : MonoBehaviour
         File.WriteAllText(_savePath, JsonUtility.ToJson(_data, true));
     }
 
-    /// <summary>
-    /// Reads the save data from disk and creates an empty save when none exists.
-    /// </summary>
     public void Load()
     {
         if (string.IsNullOrWhiteSpace(_savePath)) return;

@@ -74,17 +74,27 @@ public static class SaveDataCollector
         var skillIds = new List<string>();
         var skillLevels = new List<int>();
         var skillPurchased = new List<bool>();
+        var skillCooldownRemaining = new List<float>();
+        var skillCooldownTotal = new List<float>();
 
-        IReadOnlyList<SkillDataSO> allSkills = GameSessionData.GetOrCreate()?.skills;
+        GameSessionData session = GameSessionData.GetOrCreate();
+        IReadOnlyList<SkillDataSO> allSkills = session != null ? session.skills : null;
+
         if (allSkills != null)
         {
             foreach (var skill in allSkills)
             {
                 if (skill == null) continue;
 
+                var runtime = session.GetSkillRuntime(skill);
+
                 skillIds.Add(GetAssetId(skill));
-                skillLevels.Add(skill.currentLevel);
-                skillPurchased.Add(skill.IsPurchased);
+                skillLevels.Add(runtime != null
+                    ? runtime.CurrentLevel
+                    : Mathf.Clamp(skill.currentLevel, 1, Mathf.Max(1, skill.maxLevel)));
+                skillPurchased.Add(runtime != null ? runtime.IsPurchased : !skill.locked);
+                skillCooldownRemaining.Add(runtime != null ? runtime.RemainingCooldown : 0f);
+                skillCooldownTotal.Add(runtime != null ? runtime.TotalCooldown : Mathf.Max(0f, skill.cooldown));
             }
         }
 
@@ -102,7 +112,13 @@ public static class SaveDataCollector
             }
         }
 
-        saveManager.SetSkills(skillIds, skillLevels, skillPurchased, equippedSkillIds);
+        saveManager.SetSkills(
+            skillIds,
+            skillLevels,
+            skillPurchased,
+            skillCooldownRemaining,
+            skillCooldownTotal,
+            equippedSkillIds);
     }
 
     private static void CollectItems(SaveManager saveManager, GameManager gameManager)
