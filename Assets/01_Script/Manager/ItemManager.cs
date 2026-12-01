@@ -17,6 +17,7 @@ public class ItemManager : MonoBehaviour
     public event Action OnChosenItemsChanged;
 
     public IReadOnlyList<ItemRuntimeData> Inventory => _inventory;
+    public IReadOnlyList<ItemDataSO> ChosenItems => chosenItems;
 
     public int EquippedCount
     {
@@ -228,7 +229,11 @@ public class ItemManager : MonoBehaviour
 
     #endregion
 
-    public void NotifyChanged() => OnChosenItemsChanged?.Invoke();
+    public void NotifyChanged()
+    {
+        OnChosenItemsChanged?.Invoke();
+        SaveDataCollector.CollectAndSave();
+    }
 
     public void EnsureSlotCount()
     {

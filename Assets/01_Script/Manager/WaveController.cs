@@ -83,6 +83,7 @@ public class WaveController : MonoBehaviour
         SubscribeLoseCondition();
 
         nightRoutine = StartCoroutine(NightRoutine());
+        SaveDataCollector.CollectAndSave();
     }
 
     /// <summary>Hentikan night sebelum waktunya (mis. game over).</summary>
@@ -109,6 +110,7 @@ public class WaveController : MonoBehaviour
             // ikut menghentikan wave yang sedang berjalan.
             yield return WaveRoutine(currentWaveIndex);
             currentWaveIndex++;
+            SaveDataCollector.CollectAndSave();
         }
 
         // Waktu semua wave habis. ResultUI BELUM muncul: player harus membersihkan musuh yang tersisa.

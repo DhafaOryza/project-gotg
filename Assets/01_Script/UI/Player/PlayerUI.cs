@@ -517,7 +517,10 @@ public class PlayerUI : MonoBehaviour
         if (anyPanelWasOpen)
         {
             CloseAllRolePanels();
+            return;
         }
+
+        _pauseMenuUI?.OpenFromKeyboard();
     }
 
     /// <summary>

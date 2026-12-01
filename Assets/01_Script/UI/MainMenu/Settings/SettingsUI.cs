@@ -91,7 +91,7 @@ public class SettingsUI : MonoBehaviour
         
         gameObject.SetActive(false);
         MainMenuUI.Instance?.OnSettingsClosed();
-        PauseMenuUI.Instance?.OnSettingsClosed();
+        PlayerUI.Instance?.PauseMenu.OnSettingsClosed();
     }
 
     // ── Tab switching ─────────────────────────────────────────────────────

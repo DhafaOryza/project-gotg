@@ -27,6 +27,9 @@ public class GameManager : MonoBehaviour
     [Tooltip("Setelah kalah: true = mulai lagi dari Night 1, false = ulangi night yang sama.")]
     [SerializeField] private bool restartFromFirstNightOnLose = false;
 
+    [Header("Save")]
+    [SerializeField] private float _autoSaveInterval = 10f;
+
     /// <summary>State saat ini. Ubah lewat SetState() supaya alur yang menyertainya ikut dijalankan.</summary>
     public GameState gameState => currentState;
 
@@ -36,6 +39,7 @@ public class GameManager : MonoBehaviour
     public event System.Action<GameState> OnGameStateChanged;
 
     private bool hasInitialized = false;
+    private float _autoSaveTimer;
 
     void Awake()
     {
@@ -55,6 +59,16 @@ public class GameManager : MonoBehaviour
         SceneManager.sceneLoaded -= OnSceneLoaded;
     }
 
+    private void OnApplicationPause(bool paused)
+    {
+        if (paused) SaveDataCollector.CollectAndSave();
+    }
+
+    private void OnApplicationQuit()
+    {
+        SaveDataCollector.CollectAndSave();
+    }
+
     void Start()
     {
         if (hasInitialized) return;
@@ -65,6 +79,17 @@ public class GameManager : MonoBehaviour
     {
         hasInitialized = false;
         InitilaizeManagers();
+    }
+
+    private void Update()
+    {
+        if (currentState != GameState.Combat || IsTransitioning) return;
+
+        _autoSaveTimer += Time.unscaledDeltaTime;
+        if (_autoSaveTimer < _autoSaveInterval) return;
+
+        _autoSaveTimer = 0f;
+        SaveDataCollector.CollectAndSave();
     }
 
     #region Initialize (GameState.Starting saat pertama kali)
@@ -101,6 +126,8 @@ public class GameManager : MonoBehaviour
         if (trackerBattle != null) trackerBattle.Initialize();
         if (questManager != null) questManager.Initialize();
         if (playerController != null) playerController.Setup();
+
+        SaveDataCollector.CollectAndSave();
     }
 
     #endregion
@@ -147,6 +174,9 @@ public class GameManager : MonoBehaviour
             case GameState.Reset: EnterReset(); break;
             case GameState.Starting: EnterStarting(); break;
         }
+
+        _autoSaveTimer = 0f;
+        SaveDataCollector.CollectAndSave();
 
         return true;
     }

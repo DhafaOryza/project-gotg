@@ -257,6 +257,7 @@ public class PlayerBaseEntity : BaseEntity
         IsKnockDown = true;
         currentReviveTimer = reviveDuration;
         Debug.Log($"[{name}] Player Knockdown! Revive dalam {reviveDuration} detik.");
+        SaveDataCollector.CollectAndSave();
     }
 
     public void Revive()
@@ -269,6 +270,7 @@ public class PlayerBaseEntity : BaseEntity
         int healAmount = Mathf.RoundToInt(maxHealth * reviveHpPercentage);
         Heal(healAmount);
         Debug.Log($"[{name}] Player berhasil Revive dengan {currentHealth} HP ({reviveHpPercentage * 100}% HP)!");
+        SaveDataCollector.CollectAndSave();
     }
 
     public bool TryUseSkill(int slotIndex, Transform attackPoint, Vector2 aimDirection)
