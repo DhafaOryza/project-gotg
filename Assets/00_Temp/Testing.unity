@@ -18263,6 +18263,7 @@ MonoBehaviour:
   itemContainer: {fileID: 477767307}
   itemRadialUI: {fileID: 477767308}
   waveMeter: {fileID: 749671074}
+  pauseMenuUI: {fileID: 0}
   notification: {fileID: 1920194071}
   threatIndicator: {fileID: 1961302054}
 --- !u!1 &273857368
@@ -23873,6 +23874,7 @@ MonoBehaviour:
   cameraEffectsManager: {fileID: 660435082}
   currentState: 0
   restartFromFirstNightOnLose: 0
+  _autoSaveInterval: 10
 --- !u!4 &329945953
 Transform:
   m_ObjectHideFlags: 0
@@ -139246,6 +139248,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerUI
   _playerHUD: {fileID: 262542926}
+  _pauseMenuUI: {fileID: 0}
   preparationUI: {fileID: 68443352}
   resultUI: {fileID: 1625419241}
   dayTransition: {fileID: 755990534}
