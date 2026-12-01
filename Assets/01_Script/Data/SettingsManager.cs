@@ -5,9 +5,9 @@ using UnityEngine.Audio;
 /// Manages all game settings with logarithmic volume conversion
 /// and PlayerPrefs persistence.
 /// </summary>
-public class SettingsData : MonoBehaviour
+public class SettingsManager : MonoBehaviour
 {
-    public static SettingsData Instance { get; private set; }
+    public static SettingsManager Instance { get; private set; }
 
     [Header("UI")]
     [SerializeField] private Canvas _settingsCanvas;

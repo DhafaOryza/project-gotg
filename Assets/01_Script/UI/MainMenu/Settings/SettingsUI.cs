@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Drives the Settings screen: tab switching, control binding to SettingsData,
+/// Drives the Settings screen: tab switching, control binding to SettingsManager,
 /// and Save/Back button wiring.
 /// Attach to the root Settings panel GameObject.
 /// </summary>
@@ -69,25 +69,25 @@ public class SettingsUI : MonoBehaviour
         }
     }
 
-    // ── Controls → SettingsData ───────────────────────────────────────────
+    // ── Controls → SettingsManager ───────────────────────────────────────────
 
     private void OnMusicChanged(float value)
-        => SettingsData.Instance?.SetMusicVolume(value);
+        => SettingsManager.Instance?.SetMusicVolume(value);
 
     private void OnSFXChanged(float value)
-        => SettingsData.Instance?.SetSFXVolume(value);
+        => SettingsManager.Instance?.SetSFXVolume(value);
 
     private void OnFullscreenChanged(int index)
         // Dropdown: 0 = Full-Screen, 1 = Windowed
-        => SettingsData.Instance?.SetFullscreen(index == 0);
+        => SettingsManager.Instance?.SetFullscreen(index == 0);
 
     private void OnShakeChanged(bool value)
-        => SettingsData.Instance?.SetShake(value);
+        => SettingsManager.Instance?.SetShake(value);
 
     private void OnBackClicked()
     {
         // Flush all pending PlayerPrefs writes to disk
-        SettingsData.Instance?.SaveAllSettings();
+        SettingsManager.Instance?.SaveAllSettings();
         
         gameObject.SetActive(false);
         MainMenuUI.Instance?.OnSettingsClosed();
@@ -112,7 +112,7 @@ public class SettingsUI : MonoBehaviour
 
     private void RefreshFromData()
     {
-        var data = SettingsData.Instance;
+        var data = SettingsManager.Instance;
         if (data == null) return;
 
         if (_musicSlider != null) _musicSlider.SetValueWithoutNotify(data.MusicVolume);

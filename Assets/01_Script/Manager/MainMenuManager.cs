@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// Root manager for the Main Menu scene.
-/// Persists across scene loads to keep AudioManager and SettingsData alive.
+/// Persists across scene loads to keep AudioManager and SettingsManager alive.
 /// </summary>
 public class MainMenuManager : MonoBehaviour
 {
@@ -10,7 +10,7 @@ public class MainMenuManager : MonoBehaviour
 
     [Header("Components")]
     [SerializeField] private AudioManager _audioManager;
-    [SerializeField] private SettingsData _settingsData;
+    [SerializeField] private SettingsManager _SettingsManager;
 
     /// <summary>
     /// Provides access to the AudioManager instance.
@@ -18,9 +18,9 @@ public class MainMenuManager : MonoBehaviour
     public AudioManager AudioManager => _audioManager;
 
     /// <summary>
-    /// Provides access to the SettingsData instance.
+    /// Provides access to the SettingsManager instance.
     /// </summary>
-    public SettingsData SettingsData => _settingsData;
+    public SettingsManager SettingsManager => _SettingsManager;
 
     private void Awake()
     {

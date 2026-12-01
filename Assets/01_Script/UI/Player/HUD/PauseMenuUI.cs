@@ -93,7 +93,7 @@ public class PauseMenuUI : MonoBehaviour
     {
         if (!IsOpen) return;
 
-        SettingsData.Instance?.SaveAllSettings();
+        SettingsManager.Instance?.SaveAllSettings();
         _settingsPanel.SetActive(false);
         ResumeGame();
     }
@@ -111,7 +111,7 @@ public class PauseMenuUI : MonoBehaviour
     /// </summary>
     public void ExitToMainMenu()
     {
-        SettingsData.Instance?.SaveAllSettings();
+        SettingsManager.Instance?.SaveAllSettings();
         SaveDataCollector.CollectAndSave();
 
         Time.timeScale = _previousTimeScale;

@@ -29,9 +29,9 @@ public class CameraEffectsManager : MonoBehaviour
         _shake = GetComponent<CameraShake>();
         _freeze = GetComponent<CameraFreeze>();
 
-        if (SettingsData.Instance != null)
+        if (SettingsManager.Instance != null)
         {
-            SetShakeEnabled(SettingsData.Instance.ShakeEnabled);
+            SetShakeEnabled(SettingsManager.Instance.ShakeEnabled);
         }
     }
 
@@ -41,7 +41,7 @@ public class CameraEffectsManager : MonoBehaviour
             Instance = null;
     }
 
-    /// <summary>Called by SettingsData when the shake preference changes.</summary>
+    /// <summary>Called by SettingsManager when the shake preference changes.</summary>
     public void SetShakeEnabled(bool enabled)
     {
         _enableShake = enabled;

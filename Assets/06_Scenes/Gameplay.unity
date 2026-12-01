@@ -73795,6 +73795,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1455669870267574800, guid: 0aca9b6e4a33eaf4bbbe228a58ca08d0, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1472231295192526281, guid: 0aca9b6e4a33eaf4bbbe228a58ca08d0, type: 3}
       propertyPath: m_LocalPosition.x
       value: 864.1612
@@ -74027,6 +74031,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4789211979496803460, guid: 0aca9b6e4a33eaf4bbbe228a58ca08d0, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4943372181105180083, guid: 0aca9b6e4a33eaf4bbbe228a58ca08d0, type: 3}
       propertyPath: m_AnchorMax.y
       value: 1
@@ -74147,6 +74155,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: -25
       objectReference: {fileID: 0}
+    - target: {fileID: 6480726043341263301, guid: 0aca9b6e4a33eaf4bbbe228a58ca08d0, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6563238748474941324, guid: 0aca9b6e4a33eaf4bbbe228a58ca08d0, type: 3}
       propertyPath: m_Name
       value: SettingsManager
@@ -74219,6 +74231,10 @@ PrefabInstance:
       propertyPath: m_SizeDelta.x
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6934191629452759288, guid: 0aca9b6e4a33eaf4bbbe228a58ca08d0, type: 3}
+      propertyPath: _settingsCanvas
+      value: 
+      objectReference: {fileID: 1446554887}
     - target: {fileID: 7014902445161500491, guid: 0aca9b6e4a33eaf4bbbe228a58ca08d0, type: 3}
       propertyPath: m_AnchorMax.y
       value: 1
@@ -99698,6 +99714,16 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1446271542}
   m_CullTransparentMesh: 1
+--- !u!1 &1446554883 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2979422809555529221, guid: 0aca9b6e4a33eaf4bbbe228a58ca08d0, type: 3}
+  m_PrefabInstance: {fileID: 1101777276}
+  m_PrefabAsset: {fileID: 0}
+--- !u!223 &1446554887 stripped
+Canvas:
+  m_CorrespondingSourceObject: {fileID: 5138477008179656631, guid: 0aca9b6e4a33eaf4bbbe228a58ca08d0, type: 3}
+  m_PrefabInstance: {fileID: 1101777276}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1451542003
 GameObject:
   m_ObjectHideFlags: 0
@@ -106205,6 +106231,17 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!114 &1518733978 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 702489059546202498, guid: 0aca9b6e4a33eaf4bbbe228a58ca08d0, type: 3}
+  m_PrefabInstance: {fileID: 1101777276}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!1 &1518811038
 GameObject:
   m_ObjectHideFlags: 0
@@ -156047,9 +156084,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a15d61b406584258b751678ad0644df0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PauseMenuUI
-  _settingsPanel: {fileID: 0}
+  _settingsPanel: {fileID: 1446554883}
   _pausedButton: {fileID: 116090439}
-  _exitButton: {fileID: 0}
+  _exitButton: {fileID: 1518733978}
   _playerUI: {fileID: 2035140767}
   _mainMenuSceneName: MainMenu
 --- !u!1 &7000000520
