@@ -4782,7 +4782,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 9ce5c0acfebbcbe42a85096820ff7c62, type: 2}
+  - {fileID: 2100000, guid: 5aeeba9857be78442960f2fbe63e1ab0, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -4928,3 +4928,4 @@ MonoBehaviour:
   speed: 8
   lifetime: 3
   piercing: 0
+  spinSpeed: 0

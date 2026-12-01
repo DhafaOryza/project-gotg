@@ -26,6 +26,7 @@ MonoBehaviour:
   isProjectile: 0
   executionType: 0
   icon: {fileID: 0}
+  price: 100
   locked: 1
   targetType: 0
   cooldown: 2
@@ -35,8 +36,6 @@ MonoBehaviour:
   skillPrefab: {fileID: 8946592561061051195, guid: b2fcb1da6d2d2684f9c1caf10eb674e5, type: 3}
   ghostPreviewPrefab: {fileID: 1145289087756962324, guid: 0adc392940707c14ebfabbbd2b0f2591, type: 3}
   damageTextPrefab: {fileID: 8646505233883929273, guid: dc73de2b050e0fc439ff4a7d651a424e, type: 3}
-  meleeVfxPrefab: {fileID: 1527040604417744607, guid: 302e58157dc14d94d9c4901b09fdeab6, type: 3}
+  meleeVfxPrefab: {fileID: 5903968000362949909, guid: f5d9949fa94dd184f9fae77d610efb3a, type: 3}
   meleeVfxSpawnOffset: {x: 0, y: -1, z: 0}
   meleeVfxForwardDistance: 1
-  price: 100
-  isPurchased: 0
