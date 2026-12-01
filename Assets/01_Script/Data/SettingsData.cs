@@ -9,6 +9,9 @@ public class SettingsData : MonoBehaviour
 {
     public static SettingsData Instance { get; private set; }
 
+    [Header("UI")]
+    [SerializeField] private Canvas _settingsCanvas;
+
     [Header("Audio Mixer")]
     [SerializeField] private AudioMixer _audioMixer;
     [SerializeField] private string _musicVolumeParam = "MusicVolume";

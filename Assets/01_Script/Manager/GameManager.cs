@@ -248,7 +248,6 @@ public class GameManager : MonoBehaviour
             playerUI.HUD.ActivateSkillHUD();
             playerUI.HUD.ActivateItemsHUD();
             playerUI.HUD.ActivateWaveMeter();
-            playerUI.HUD.DeactivatePauseMenuUI();
         }
 
         levelSpawnerManager.DespawnAllNPC();
