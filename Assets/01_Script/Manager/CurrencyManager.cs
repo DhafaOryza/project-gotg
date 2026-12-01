@@ -48,6 +48,13 @@ public class CurrencyManager : MonoBehaviour
         return true;
     }
 
+    /// <summary>Set uang langsung dari save, TANPA trigger event/auto-save.</summary>
+    public void LoadMoney(int amount)
+    {
+        _money = Mathf.Max(0, amount);
+        // TIDAK panggil OnChange, TIDAK panggil SaveDataCollector.CollectAndSave()
+    }
+
     #region Battle Reward
 
     /// <summary>

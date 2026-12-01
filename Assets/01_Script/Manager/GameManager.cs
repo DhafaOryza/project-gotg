@@ -119,6 +119,12 @@ public class GameManager : MonoBehaviour
         if (trackerBattle == null) trackerBattle = Object.FindAnyObjectByType<TrackerBattle>();
         if (cameraEffectsManager == null) cameraEffectsManager = Object.FindAnyObjectByType<CameraEffectsManager>();
 
+        // Load saved money into CurrencyManager BEFORE any auto-save can overwrite it
+        if (currencyManager != null && SaveManager.Instance != null && SaveManager.Instance.HasSave)
+        {
+            currencyManager.LoadMoney(SaveManager.Instance.Money);
+        }
+
         // Initliaze The Manager; (spawn player, lumbung, dan NPC dengan HP penuh)
         if (poolManager != null) poolManager.Initialize();
         if (levelSpawnerManager != null) levelSpawnerManager.Initialize();
@@ -127,7 +133,8 @@ public class GameManager : MonoBehaviour
         if (questManager != null) questManager.Initialize();
         if (playerController != null) playerController.Setup();
 
-        SaveDataCollector.CollectAndSave();
+        // Do NOT auto-save here; it would overwrite loaded progress with defaults.
+        // SaveDataCollector.CollectAndSave();
     }
 
     #endregion
