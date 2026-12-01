@@ -3,8 +3,9 @@ using UnityEngine;
 public class EntityParticleEffect : MonoBehaviour
 {
     [Header("Particle Settings")]
-    [SerializeField] private ParticleSystem hitParticlePrefab;
+    [SerializeField] private GameObject hitEffectPrefab;
     [SerializeField] private Vector3 spawnOffset = new Vector3(0f, 0.5f, 0f);
+    [SerializeField] private float effectLifetime = 2f;
 
     private BaseEntity baseEntity;
 
@@ -34,17 +35,12 @@ public class EntityParticleEffect : MonoBehaviour
     /// </summary>
     private void PlayHitParticle(int damageAmount)
     {
-        if (hitParticlePrefab == null) return;
+        if (hitEffectPrefab == null) return;
 
         Vector3 spawnPosition = transform.position + spawnOffset;
-        
-        // Instansiasi prefab partikel pada posisi entity
-        ParticleSystem particleInstance = Instantiate(hitParticlePrefab, spawnPosition, Quaternion.identity);
-        particleInstance.Play();
 
-        // Hancurkan objek partikel secara otomatis setelah durasinya selesai
-        var mainModule = particleInstance.main;
-        float totalDuration = mainModule.duration + mainModule.startLifetime.constantMax;
-        Destroy(particleInstance.gameObject, totalDuration);
+        GameObject effectInstance = Instantiate(hitEffectPrefab, spawnPosition, Quaternion.identity);
+
+        Destroy(effectInstance, effectLifetime);
     }
 }

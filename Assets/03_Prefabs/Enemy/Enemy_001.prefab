@@ -396,8 +396,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 594cfcc727dd330588722d91dda32c10, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EntityParticleEffect
-  hitParticlePrefab: {fileID: 9193078134681196990, guid: 7a20e5b5ecc991b8888f2f8f5e260834, type: 3}
+  hitEffectPrefab: {fileID: 263893044928996358, guid: ab82cf289e930eb46b2cae0e4753d32b, type: 3}
   spawnOffset: {x: 0.5, y: 1, z: 0}
+  effectLifetime: 2
 --- !u!114 &5730777342712347909
 MonoBehaviour:
   m_ObjectHideFlags: 0
