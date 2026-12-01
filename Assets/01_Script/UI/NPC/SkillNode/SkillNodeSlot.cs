@@ -1,7 +1,6 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using TMPro;
-using Unity.VisualScripting;
 
 public class SkillNodeSlot : MonoBehaviour
 {
@@ -15,32 +14,30 @@ public class SkillNodeSlot : MonoBehaviour
     private SkillDataSO _skillData;
     private System.Action<SkillDataSO, SkillNodeSlot> _onSelectedCallback;
 
-    // Public properties using lambda syntax
     public SkillDataSO SkillData => _skillData;
-    public GameObject LockOverlayObject => _lockOverlayObject;
 
     /// <summary>
-    /// Sets up the skill slot UI components and lock visual state.
+    /// Sets up the skill slot UI components and visual state.
     /// </summary>
     public void SetupSlot(SkillDataSO skillData, System.Action<SkillDataSO, SkillNodeSlot> onSelected)
     {
         _skillData = skillData;
         _onSelectedCallback = onSelected;
 
-        if (_iconImage != null) 
+        if (_iconImage != null)
             _iconImage.sprite = skillData.icon;
 
-        if (_nameText != null) 
+        if (_nameText != null)
             _nameText.text = skillData.displayName;
 
-        if (_nameText != null) 
-            _nameText.text = skillData.description;
+        if (_descriptionText != null)
+            _descriptionText.text = skillData.description;
 
-        if (_costText != null) 
-            _costText.text = skillData.baseValue.ToString();
+        if (_costText != null)
+            _costText.text = $"{skillData.price}";
 
-        // Update lock visual overlay
         UpdateLockVisual(skillData.locked);
+        RefreshButtonState();
 
         if (_slotButton != null)
         {
@@ -50,13 +47,29 @@ public class SkillNodeSlot : MonoBehaviour
     }
 
     /// <summary>
-    /// Updates the visibility of the lock overlay based on lock status.
+    /// Refreshes the button interactability and purchased overlay based on current state.
+    /// Call this after a purchase or currency change.
     /// </summary>
-    public void UpdateLockVisual(bool isLocked)
+    public void Refresh()
+    {
+        if (_skillData == null) return;
+
+        UpdateLockVisual(_skillData.locked);
+        RefreshButtonState();
+    }
+
+    /// <summary>Shows or hides the lock overlay (visible while the skill is not bought yet).</summary>
+    public void UpdateLockVisual(bool locked)
     {
         if (_lockOverlayObject != null)
-        {
-            _lockOverlayObject.SetActive(isLocked);
-        }
+            _lockOverlayObject.SetActive(locked);
+    }
+
+    private void RefreshButtonState()
+    {
+        if (_slotButton == null || _skillData == null) return;
+
+        // Selecting a slot only shows its details; affordability is handled by the buy button.
+        _slotButton.interactable = true;
     }
 }

@@ -133,6 +133,11 @@ public class GameManager : MonoBehaviour
 
         var previous = currentState;
         currentState = next;
+
+        // Batalkan cast skill yang sedang berjalan saat keluar dari malam (Combat).
+        if (previous == GameState.Combat && next != GameState.Combat)
+            playerController?.CancelSkillCast();
+
         Debug.Log($"[GameManager] State: {previous} -> {next}");
         OnGameStateChanged?.Invoke(next);
 
@@ -206,6 +211,7 @@ public class GameManager : MonoBehaviour
             playerUI.HUD.ActivateSkillHUD();
             playerUI.HUD.ActivateItemsHUD();
             playerUI.HUD.ActivateWaveMeter();
+            playerUI.HUD.DeactivatePauseMenuUI();
         }
 
         levelSpawnerManager.DespawnAllNPC();
@@ -222,7 +228,11 @@ public class GameManager : MonoBehaviour
     {
         // Naik ke night berikutnya (label "Day N" memakai indeks yang sudah diperbarui).
         if (!nightController.ProceedToNextNight())
-            Debug.Log("[GameManager] Semua night sudah selesai. TODO: tampilan tamat / menu utama.");
+        {
+            // Semua night selesai -> tampilkan credit instead of transisi ke siang.
+            SceneManager.LoadScene("Credits");
+            return;
+        }
 
         RunTransition(
             DayTransitionType.Day,
@@ -238,6 +248,7 @@ public class GameManager : MonoBehaviour
             playerUI.HUD.DeactivateSkillHUD();
             playerUI.HUD.DeactivateItemsHUD();
             playerUI.HUD.DeactivateWaveMeter();
+            playerUI.HUD.ActivatePauseMenuUI();
         }
 
         levelSpawnerManager.DespawnAllEnemy();
@@ -275,6 +286,7 @@ public class GameManager : MonoBehaviour
             playerUI.HUD.DeactivateSkillHUD();
             playerUI.HUD.DeactivateItemsHUD();
             playerUI.HUD.DeactivateWaveMeter();
+            playerUI.HUD.ActivatePauseMenuUI();
         }
 
         levelSpawnerManager.DespawnAllEnemy();

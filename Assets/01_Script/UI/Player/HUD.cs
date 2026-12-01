@@ -20,8 +20,14 @@ public class HUD : MonoBehaviour
     [Header("Wave Meter")]
     [SerializeField] private WaveMeterUI waveMeter;
 
+    [Header ("PauseMenu UI")]
+    [SerializeField] private PauseMenuUI pauseMenuUI;
+
     [Header("Notification")]
     [SerializeField] private Notification notification;
+
+    [Header("Threat Indicator")]
+    [SerializeField] private ThreatIndicator threatIndicator;
 
     private PlayerBaseEntity currentPlayer;
     private GranaryBase currentGranary;
@@ -45,7 +51,8 @@ public class HUD : MonoBehaviour
             itemContainer == null ||
             itemRadialUI == null ||
             waveMeter == null ||
-            notification == null
+            notification == null ||
+            threatIndicator == null
         )
         {
             Debug.LogError("[HUD] Something References is Null!");
@@ -54,6 +61,18 @@ public class HUD : MonoBehaviour
 
         if (playerHealthBar != null) playerHealthBar.Initialize(currentPlayer);
         if (granaryHealthBar != null) granaryHealthBar.Initialize(currentGranary);
+
+        // Indikator dibuat otomatis jika belum di-assign di scene/prefab.
+        if (threatIndicator == null)
+            threatIndicator = GetComponent<ThreatIndicator>();
+
+        if (threatIndicator == null)
+            threatIndicator = gameObject.AddComponent<ThreatIndicator>();
+
+        if (threatIndicator != null)
+            threatIndicator.gameObject.SetActive(true);
+
+        threatIndicator.Initialize(currentPlayer, currentGranary);
     }
 
     public void ActivateSelf() => gameObject.SetActive(true);
@@ -99,6 +118,8 @@ public class HUD : MonoBehaviour
     public void ActivateWaveMeter() => waveMeter.gameObject.SetActive(true);
     public void DeactivateWaveMeter() => waveMeter.gameObject.SetActive(false);
 
+    public void ActivatePauseMenuUI() => pauseMenuUI.gameObject.SetActive(true);
+    public void DeactivatePauseMenuUI() => pauseMenuUI.gameObject.SetActive(false);
 
     #region Helper
 

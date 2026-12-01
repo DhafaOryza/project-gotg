@@ -36,6 +36,9 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float interactRange = 2f;
     [SerializeField] private LayerMask interactLayers = ~0;
 
+    [Header("Aim Settings")]
+    [SerializeField, Min(0f)] private float _safeZoneRadius = 0.5f;
+
     private const int SkillSlotCount = 4;
 
     private InputActionAsset runtimeInputActions;
@@ -65,6 +68,7 @@ public class PlayerController : MonoBehaviour
     private bool isAiming = false;
     private int activeAimSlot = -1;
     private Vector2 currentAimDirection = Vector2.right;
+    private Vector2 _mouseWorldPosition;
 
     public bool IsMoving => hasTarget;
     public bool IsAiming => isAiming;
@@ -377,6 +381,7 @@ public class PlayerController : MonoBehaviour
     private void HandleSkillStarted(InputAction.CallbackContext context)
     {
         if (playerEntity == null || !playerEntity.CanAct || playerEntity.HasPendingSkill) return;
+        if (!IsNightCombatActive()) return;
 
         int slot = GetActionSlot(context.action.name, "Skill ");
         if (slot < 0 || slot >= SkillSlotCount) return;
@@ -398,6 +403,12 @@ public class PlayerController : MonoBehaviour
 
     private void HandleSkillCanceled(InputAction.CallbackContext context)
     {
+        if (!IsNightCombatActive())
+        {
+            CancelAiming();
+            return;
+        }
+
         if (!isAiming || playerEntity == null ||
             activeAimSlot != GetActionSlot(context.action.name, "Skill ") || playerEntity.HasPendingSkill)
             return;
@@ -431,53 +442,101 @@ public class PlayerController : MonoBehaviour
     }
 
 #region  Aiming System
+
     private void StartAiming(int slotIndex)
     {
         Stop();
-        currentAimDirection = GetFacingAimDirection();
+
         isAiming = true;
         activeAimSlot = slotIndex;
+        currentAimDirection = GetFacingAimDirection();
 
         Time.timeScale = slowMoScale;
         Time.fixedDeltaTime = 0.02f * Time.timeScale;
 
-        var skilldata = playerEntity.GetEquippedSkillData(slotIndex);
-        if (skilldata != null)
-            SpawnGhost(skilldata);
+        CalculateAimDirection();
+
+        var skillData = playerEntity.GetEquippedSkillData(slotIndex);
+        if (skillData != null)
+            SpawnGhost(skillData);
     }
 
     private void CalculateAimDirection()
     {
-        if (moveAction == null || playerEntity == null || playerRb == null) return;
+        if (playerEntity == null || playerRb == null) return;
+        Camera mainCamera = Camera.main;
+        if (mainCamera == null) return;
+        Vector3 origin = attackPoint != null ? attackPoint.position : playerRb.position;
 
-        Vector2 stickDirection = moveAction.ReadValue<Vector2>();
-        if (stickDirection.sqrMagnitude < movementDeadzone * movementDeadzone) return;
+        Vector2 screenMousePos;
+        if (IsUsingController && virtualCursorAction != null)
+            screenMousePos = virtualCursorAction.ReadValue<Vector2>();
+        else if (Mouse.current != null)
+            screenMousePos = Mouse.current.position.ReadValue();
+        else
+            screenMousePos = Input.mousePosition;
 
-        SkillDataSO skillData = playerEntity.GetEquippedSkillData(activeAimSlot);
-        if (skillData == null) return;
+        Plane playerPlane = new Plane(Vector3.forward, new Vector3(0, 0, origin.z));
+        Ray ray = mainCamera.ScreenPointToRay(screenMousePos);
+        if (playerPlane.Raycast(ray, out float enter))
+        {
+            _mouseWorldPosition = ray.GetPoint(enter);
+        }
+        else
+        {
+            float distanceToPlane = Mathf.Abs(mainCamera.transform.position.z - origin.z);
+            Vector3 mouseWithZ = new Vector3(screenMousePos.x, screenMousePos.y, distanceToPlane);
+            _mouseWorldPosition = mainCamera.ScreenToWorldPoint(mouseWithZ);
+        }
 
-        currentAimDirection = stickDirection.normalized;
-        SetFacingDirection(stickDirection.x);
+        // Pusat player tidak ikut pindah saat sprite membalik.
+        Vector2 playerCenter = playerRb.position;
+        Vector2 rawDirection = (Vector2)_mouseWorldPosition - playerCenter;
+
+        float attackReach = 0f;
+        if (attackPoint != null && playerObject != null)
+            attackReach = Mathf.Abs(attackPoint.localPosition.x) * Mathf.Abs(playerObject.transform.lossyScale.x);
+
+        float safeRadius = Mathf.Max(_safeZoneRadius, attackReach);
+        if (rawDirection.sqrMagnitude < safeRadius * safeRadius)
+        {
+            PlaceAimGhost(origin);
+            return;
+        }
+
+        if (rawDirection.y < 0f)
+            rawDirection.y = 0f;
+
+        if (rawDirection.sqrMagnitude < 0.0001f)
+        {
+            PlaceAimGhost(origin);
+            return;
+        }
+
+        currentAimDirection = rawDirection.normalized;
+        SetFacingDirection(currentAimDirection.x);
+
         if (attackPoint != null && attackPoint != playerObject.transform)
         {
-            Vector3 localpos = attackPoint.localPosition;
-            float absX = Mathf.Abs(localpos.x);
+            Vector3 localPos = attackPoint.localPosition;
+            float absX = Mathf.Abs(localPos.x);
             float scaleDirection = Mathf.Sign(playerObject.transform.lossyScale.x);
-
-            localpos.x = facingDirection * scaleDirection >= 0f ? absX : -absX;
-            attackPoint.localPosition = localpos;
+            localPos.x = facingDirection * scaleDirection >= 0f ? absX : -absX;
+            attackPoint.localPosition = localPos;
         }
 
-        Vector3 origin = attackPoint != null ? attackPoint.position : playerRb.position;
+        PlaceAimGhost(attackPoint != null ? attackPoint.position : origin);
+    }
+
+    private void PlaceAimGhost(Vector3 origin)
+    {
+        if (currentGhost == null) return;
+
         float angle = Mathf.Atan2(currentAimDirection.y, currentAimDirection.x) * Mathf.Rad2Deg;
-
-        if (currentGhost != null)
-        {
-            Vector3 ghostPosition = origin + (Vector3)currentAimDirection;
-            Quaternion ghostRotation = Quaternion.Euler(0f, 0f, angle);
-
-            currentGhost.SetPositionandRotation(ghostPosition, ghostRotation);
-        }
+        float ghostDistance = 1.5f;
+        Vector3 ghostPosition = origin + (Vector3)(currentAimDirection * ghostDistance);
+        ghostPosition.z = origin.z;
+        currentGhost.SetPositionandRotation(ghostPosition, Quaternion.Euler(0f, 0f, angle));
     }
 
     private Vector2 GetFacingAimDirection()
@@ -522,6 +581,19 @@ public class PlayerController : MonoBehaviour
         ResetTimeScale();
         isAiming = false;
         activeAimSlot = -1;
+    }
+
+    /// <summary>Batalkan cast skill yang sedang berjalan (aiming / pending animation).</summary>
+    public void CancelSkillCast()
+    {
+        CancelAiming();
+        playerEntity?.CancelPendingSkill();
+    }
+
+    private static bool IsNightCombatActive()
+    {
+        var gameManager = GameManager.Instance;
+        return gameManager != null && gameManager.gameState == GameState.Combat && !gameManager.IsTransitioning;
     }
 
     private void SpawnGhost(SkillDataSO data)
