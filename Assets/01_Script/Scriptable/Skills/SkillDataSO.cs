@@ -138,28 +138,33 @@ public void LevelUp()
             return true;
         }
 
-        // Melee VFX: sekali pakai, mengikuti rotasi arah serang, lalu hancur sendiri.
-        // meleeVfxSpawnOffset dipakai dalam world-space sehingga tidak ikut berputar saat aim miring/atas/bawah.
-        // meleeVfxForwardDistance mendorong efek lebih jauh ke depan sesuai arah hadap player.
         if (meleeVfxPrefab != null)
         {
             Vector3 fxPos = spawnPos + meleeVfxSpawnOffset;
-            if (meleeVfxForwardDistance != 0f)
+            float dirX;
+            if (user != null)
             {
-                // Arah hadap diambil dari posisi attackPoint relatif ke player (selalu benar, tidak peduli konfigurasi flip sprite).
-                float dirX;
-                if (user != null)
-                {
-                    float dx = attackPoint != null ? attackPoint.position.x - user.transform.position.x : aimDirection.x;
-                    dirX = Mathf.Abs(dx) > 0.001f ? Mathf.Sign(dx) : (Mathf.Abs(aimDirection.x) > 0.01f ? Mathf.Sign(aimDirection.x) : 1f);
-                }
-                else
-                {
-                    dirX = Mathf.Abs(aimDirection.x) > 0.01f ? Mathf.Sign(aimDirection.x) : 1f;
-                }
-                fxPos.x += dirX * meleeVfxForwardDistance;
+                float dx = attackPoint != null ? attackPoint.position.x - user.transform.position.x : aimDirection.x;
+                dirX = Mathf.Abs(dx) > 0.001f ? Mathf.Sign(dx) : (Mathf.Abs(aimDirection.x) > 0.01f ? Mathf.Sign(aimDirection.x) : 1f);
             }
-            GameObject fx = Instantiate(meleeVfxPrefab, fxPos, rotation);
+            else
+            {
+                dirX = Mathf.Abs(aimDirection.x) > 0.01f ? Mathf.Sign(aimDirection.x) : 1f;
+            }
+        
+            if (meleeVfxForwardDistance != 0f)
+                fxPos.x += dirX * meleeVfxForwardDistance;
+        
+            GameObject fx = Instantiate(meleeVfxPrefab, fxPos, Quaternion.identity);
+        
+            // Mirror for left-facing attacks (no Z rotation, so no vertical flip).
+            if (dirX < 0f)
+            {
+                Vector3 scale = fx.transform.localScale;
+                scale.x = -Mathf.Abs(scale.x);
+                fx.transform.localScale = scale;
+            }
+        
             Destroy(fx, 2f);
         }
 
