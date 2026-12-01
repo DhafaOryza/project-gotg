@@ -51,7 +51,8 @@ public class HUD : MonoBehaviour
             itemContainer == null ||
             itemRadialUI == null ||
             waveMeter == null ||
-            notification == null
+            notification == null ||
+            threatIndicator == null
         )
         {
             Debug.LogError("[HUD] Something References is Null!");
@@ -67,6 +68,9 @@ public class HUD : MonoBehaviour
 
         if (threatIndicator == null)
             threatIndicator = gameObject.AddComponent<ThreatIndicator>();
+
+        if (threatIndicator != null)
+            threatIndicator.gameObject.SetActive(true);
 
         threatIndicator.Initialize(currentPlayer, currentGranary);
     }

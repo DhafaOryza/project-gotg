@@ -27,19 +27,19 @@ public class ThreatIndicator : MonoBehaviour
     [SerializeField] private float onScreenMargin = 0.04f;
 
     [Header("Layout")]
-    [SerializeField] private float edgePadding = 80f;
+    [Tooltip("AnchoredPosition Marker saat berada di sisi kiri (anchor 0, 0.5).")]
+    [SerializeField] private Vector2 leftPosition = new Vector2(80f, 0f);
+    [Tooltip("AnchoredPosition Marker saat berada di sisi kanan (anchor 1, 0.5).")]
+    [SerializeField] private Vector2 rightPosition = new Vector2(-80f, 0f);
     [SerializeField] private Vector2 warningSize = new Vector2(110f, 110f);
     [SerializeField] private Vector2 arrowSize = new Vector2(34f, 34f);
     [SerializeField] private float arrowOffset = 62f;
-    [SerializeField] private float followSmoothness = 14f;
 
     [Header("Animation")]
-    [SerializeField] private float fadeSpeed = 6f;
     [SerializeField] private float pulseSpeed = 7f;
     [SerializeField] private float pulseScale = 0.10f;
-    [SerializeField] private float pulseAlphaAmount = 0.12f;
 
-    private RectTransform _markerRect;
+    [SerializeField] private RectTransform _markerRect;
     private PlayerBaseEntity _player;
     private GranaryBase _granary;
     private Camera _cachedCamera;
@@ -48,6 +48,20 @@ public class ThreatIndicator : MonoBehaviour
     private void Awake()
     {
         EnsureVisuals();
+    }
+
+    // Di editor, root UI sengaja dipastikan nonaktif. Aktif hanya lewat Initialize()
+    // saat game dimulai, lalu diatur lagi tiap frame sesuai kondisi.
+    private void OnValidate()
+    {
+#if UNITY_EDITOR
+        if (UnityEditor.EditorApplication.isPlaying) return;
+#endif
+        if (rootRect != null)
+            rootRect.gameObject.SetActive(false);
+
+        // Pastikan Marker tidak pernah damping di Vector2.zero saat diedit.
+        SetMarkerAlignment(true);
     }
 
     private void OnDestroy()
@@ -74,6 +88,11 @@ public class ThreatIndicator : MonoBehaviour
         }
 
         EnsureVisuals();
+
+        // Game dimulai -> root diaktifkan otomatis. Visibilitas diatur lewat alpha.
+        if (rootRect != null)
+            rootRect.gameObject.SetActive(true);
+
         HideImmediate();
     }
 
@@ -82,18 +101,17 @@ public class ThreatIndicator : MonoBehaviour
         if (canvasGroup == null || warningImage == null || arrowImage == null || _markerRect == null)
             return;
 
-        bool shouldShow = TryGetTargetPosition(out Vector2 edgePosition, out float arrowAngle);
+        bool shouldShow = TryGetTargetPosition(out bool alignLeft);
 
         if (shouldShow)
-            ApplyPosition(edgePosition, arrowAngle);
+            ApplyPosition(alignLeft);
 
         UpdateVisualState(shouldShow);
     }
 
-    private bool TryGetTargetPosition(out Vector2 edgePosition, out float arrowAngle)
+    private bool TryGetTargetPosition(out bool alignLeft)
     {
-        edgePosition = Vector2.zero;
-        arrowAngle = 0f;
+        alignLeft = false;
 
         if (_player == null || _granary == null || _granary.IsDestroy)
             return false;
@@ -125,57 +143,53 @@ public class ThreatIndicator : MonoBehaviour
             return false;
         }
 
-        Rect rect = rootRect.rect;
-        Vector2 direction = new Vector2(
-            (viewport.x - 0.5f) * rect.width,
-            (viewport.y - 0.5f) * rect.height);
-
-        // WorldToViewportPoint membalik x/y untuk objek di belakang kamera.
-        if (viewport.z < 0f)
-            direction = -direction;
-
-        if (direction.sqrMagnitude < 0.0001f)
-            direction = Vector2.right;
-
-        float halfWidth = Mathf.Max(1f, rect.width * 0.5f - edgePadding);
-        float halfHeight = Mathf.Max(1f, rect.height * 0.5f - edgePadding);
-
-        float scale = Mathf.Min(
-            halfWidth / Mathf.Max(Mathf.Abs(direction.x), 0.0001f),
-            halfHeight / Mathf.Max(Mathf.Abs(direction.y), 0.0001f));
-
-        edgePosition = new Vector2(
-            Mathf.Clamp(direction.x * scale, -halfWidth, halfWidth),
-            Mathf.Clamp(direction.y * scale, -halfHeight, halfHeight));
-
-        arrowAngle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+        // Posisi UI tidak mengikuti proyeksi continous, tapi di-lock ke dua sisi:
+        // player di kanan granary -> indicator Middle Left, dan sebaliknya.
+        float granaryDeltaX = _granary.transform.position.x - _player.transform.position.x;
+        alignLeft = granaryDeltaX < 0f;
         return true;
     }
 
-    private void ApplyPosition(Vector2 edgePosition, float arrowAngle)
+    private void ApplyPosition(bool alignLeft)
     {
-        float t = 1f - Mathf.Exp(-followSmoothness * Time.deltaTime);
+        SetMarkerAlignment(alignLeft);
+    }
 
-        _markerRect.anchoredPosition = Vector2.Lerp(_markerRect.anchoredPosition, edgePosition, t);
+    /// <summary>
+    /// Tempel Marker ke sisi kiri atau kanan layar (sumbu Y tetap tengah).
+    /// Dipakai saat setup, OnValidate, dan saat runtime berganti arah.
+    /// </summary>
+    private void SetMarkerAlignment(bool alignLeft)
+    {
+        if (_markerRect == null)
+            return;
 
-        // Panah menghadap granary, tapi sprite warning tetap tegak.
+        float angle = alignLeft ? 180f : 0f;
+
+        _markerRect.anchorMin = new Vector2(alignLeft ? 0f : 1f, 0.5f);
+        _markerRect.anchorMax = _markerRect.anchorMin;
+        _markerRect.anchoredPosition = alignLeft ? leftPosition : rightPosition;
+
+        if (arrowImage == null)
+            return;
+
         RectTransform arrowRect = arrowImage.rectTransform;
-        arrowRect.localRotation = Quaternion.Euler(0f, 0f, arrowAngle);
-
-        Vector2 outward = new Vector2(
-            Mathf.Cos(arrowAngle * Mathf.Deg2Rad),
-            Mathf.Sin(arrowAngle * Mathf.Deg2Rad)).normalized * arrowOffset;
-        arrowRect.anchoredPosition = Vector2.Lerp(arrowRect.anchoredPosition, outward, t);
+        arrowRect.localRotation = Quaternion.Euler(0f, 0f, angle);
+        arrowRect.anchoredPosition = new Vector2(alignLeft ? -arrowOffset : arrowOffset, 0f);
     }
 
     private void UpdateVisualState(bool shouldShow)
     {
+        if (canvasGroup == null || warningImage == null)
+            return;
+
+        // Saat granary tidak terlihat kamera: alpha langsung 1, tidak ada transparansi.
+        canvasGroup.alpha = shouldShow ? 1f : 0f;
+
+        // Pulse hanya pada scale, bukan alpha.
         float wave = (Mathf.Sin(Time.time * pulseSpeed) + 1f) * 0.5f;
         float scale = 1f + (wave - 0.5f) * 2f * pulseScale;
-        float targetAlpha = shouldShow ? 1f - pulseAlphaAmount + wave * pulseAlphaAmount : 0f;
-
         warningImage.rectTransform.localScale = Vector3.one * scale;
-        canvasGroup.alpha = Mathf.MoveTowards(canvasGroup.alpha, targetAlpha, fadeSpeed * Time.deltaTime);
     }
 
     private void HideImmediate()
@@ -234,6 +248,7 @@ public class ThreatIndicator : MonoBehaviour
             rootRect.offsetMax = Vector2.zero;
 
             rootRect.SetAsLastSibling();
+            rootRect.gameObject.SetActive(false);
         }
 
         if (canvasGroup == null)
@@ -245,16 +260,16 @@ public class ThreatIndicator : MonoBehaviour
         canvasGroup.blocksRaycasts = false;
         canvasGroup.interactable = false;
 
+        // Jangan ikut transparansi CanvasGroup induk (misalnya HUD/overlay lain).
+        canvasGroup.ignoreParentGroups = true;
+
         if (_markerRect == null)
         {
             var marker = new GameObject("Marker", typeof(RectTransform));
             marker.transform.SetParent(rootRect, false);
 
             _markerRect = marker.GetComponent<RectTransform>();
-            _markerRect.anchorMin = new Vector2(0.5f, 0.5f);
-            _markerRect.anchorMax = new Vector2(0.5f, 0.5f);
             _markerRect.sizeDelta = Vector2.zero;
-            _markerRect.anchoredPosition = Vector2.zero;
         }
 
         if (warningImage == null)
@@ -267,6 +282,7 @@ public class ThreatIndicator : MonoBehaviour
             warningSprite = CreateFallbackWarningSprite();
 
         warningImage.sprite = warningSprite;
+        warningImage.color = Color.white;
         warningImage.preserveAspect = true;
         warningImage.rectTransform.localRotation = Quaternion.identity;
 
@@ -277,7 +293,11 @@ public class ThreatIndicator : MonoBehaviour
             arrowSprite = CreateArrowSprite();
 
         arrowImage.sprite = arrowSprite;
+        arrowImage.color = Color.white;
         arrowImage.preserveAspect = false;
+
+        // Default editor: Marker sudah menempel di sisi kiri, bukan Vector2.zero.
+        SetMarkerAlignment(true);
     }
 
     private static Image CreateImage(string name, RectTransform parent, Vector2 size, Vector2 position)
