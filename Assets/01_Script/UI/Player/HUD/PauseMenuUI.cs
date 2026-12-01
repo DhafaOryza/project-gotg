@@ -56,6 +56,15 @@ public class PauseMenuUI : MonoBehaviour
         _isInitialized = true;
     }
 
+    public void OpenFromKeyboard()
+    {
+        if (IsOpen || _settingsPanel == null) return;
+        if (_playerUI != null && (_playerUI.IsUIInputActive || _playerUI.IsAnyRolePanelOpen()))
+            return;
+    
+        OpenSettings();
+    }
+
     /// <summary>
     /// Opens the Settings panel and switches input to UI mode.
     /// </summary>
