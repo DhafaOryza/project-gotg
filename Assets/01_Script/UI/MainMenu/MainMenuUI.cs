@@ -29,6 +29,22 @@ public class MainMenuUI : MonoBehaviour
     [Header("First Selected")]
     [SerializeField] private Selectable _firstSelected;
 
+    /// <summary>
+    /// Resolves the settings panel from the persistent SettingsManager first so
+    /// it keeps working after this scene reloads and its duplicate manager is removed.
+    /// </summary>
+    private GameObject SettingsPanel
+    {
+        get
+        {
+            SettingsManager manager = SettingsManager.Instance;
+            if (manager != null && manager.SettingsPanel != null)
+                return manager.SettingsPanel;
+
+            return _settingsPanel;
+        }
+    }
+
     private void Awake()
     {
         if (Instance != null && Instance != this) { Destroy(gameObject); return; }
@@ -55,6 +71,12 @@ public class MainMenuUI : MonoBehaviour
         _quitButton?.onClick.AddListener(OnQuitClicked);
 
         RefreshContinueButton();
+
+        // The settings panel persists through SettingsManager, so make sure it
+        // does not stay visible after returning from another scene.
+        GameObject panel = SettingsPanel;
+        if (panel != null) panel.SetActive(false);
+
         ShowMainContent(true);
         FocusFirst();
     }
@@ -90,10 +112,11 @@ public class MainMenuUI : MonoBehaviour
 
     private void OnSettingsClicked()
     {
-        ShowMainContent(false);
+        GameObject panel = SettingsPanel;
+        if (panel == null) return;
 
-        if (_settingsPanel != null)
-            _settingsPanel.SetActive(true);
+        ShowMainContent(false);
+        panel.SetActive(true);
     }
 
     private void OnCreditClicked()

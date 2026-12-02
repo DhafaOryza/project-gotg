@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
@@ -12,23 +11,36 @@ public class PauseMenuUI : MonoBehaviour
     [Header("References")]
     [SerializeField] private GameObject _settingsPanel;
     [SerializeField] private Button _pausedButton;
-    [SerializeField] private Button _exitButton;
     [SerializeField] private PlayerUI _playerUI;
-    [SerializeField] private string _mainMenuSceneName = "MainMenu";
 
     private float _previousTimeScale = 1f;
     private bool _isInitialized;
 
-    public bool IsOpen => _settingsPanel != null && _settingsPanel.activeSelf;
+    public bool IsOpen => SettingsPanel != null && SettingsPanel.activeInHierarchy;
 
     private PlayerUI UI => _playerUI != null ? _playerUI : PlayerUI.Instance;
+
+    /// <summary>
+    /// Resolves the settings panel from the persistent SettingsManager first so
+    /// the reference stays valid when this scene's duplicate manager is destroyed.
+    /// </summary>
+    private GameObject SettingsPanel
+    {
+        get
+        {
+            SettingsManager manager = SettingsManager.Instance;
+            if (manager != null && manager.SettingsPanel != null)
+                return manager.SettingsPanel;
+
+            return _settingsPanel;
+        }
+    }
 
     private void OnDestroy()
     {
         if (_isInitialized)
         {
             if (_pausedButton != null) _pausedButton.onClick.RemoveListener(OpenSettings);
-            if (_exitButton != null) _exitButton.onClick.RemoveListener(ExitToMainMenu);
         }
 
         if (IsOpen) Time.timeScale = _previousTimeScale;
@@ -51,14 +63,13 @@ public class PauseMenuUI : MonoBehaviour
         }
 
         _pausedButton.onClick.AddListener(OpenSettings);
-        if (_exitButton != null) _exitButton.onClick.AddListener(ExitToMainMenu);
 
         _isInitialized = true;
     }
 
     public void OpenFromKeyboard()
     {
-        if (IsOpen || _settingsPanel == null) return;
+        if (IsOpen || SettingsPanel == null) return;
         if (_playerUI != null && (_playerUI.IsUIInputActive || _playerUI.IsAnyRolePanelOpen()))
             return;
     
@@ -70,19 +81,25 @@ public class PauseMenuUI : MonoBehaviour
     /// </summary>
     public void OpenSettings()
     {
-        if (_settingsPanel == null)
+        GameObject panel = SettingsPanel;
+        if (panel == null)
         {
-            Debug.LogWarning("[PauseMenuUI] Settings panel is not assigned.", this);
+            Debug.LogWarning("[PauseMenuUI] Settings panel could not be resolved.", this);
             return;
         }
 
-        if (IsOpen) return;
+        if (panel.activeInHierarchy) return;
 
-        _previousTimeScale = Time.timeScale;
+        _previousTimeScale = Time.timeScale == 0f ? 1f : Time.timeScale;
         Time.timeScale = 0f;
 
+        // The panel can live under a canvas that started inactive in this scene.
+        Canvas canvas = SettingsManager.Instance?.SettingsCanvas;
+        if (canvas != null && !canvas.gameObject.activeSelf)
+            canvas.gameObject.SetActive(true);
+
         // SettingsUI.OnEnable refreshes values and focuses its first button.
-        _settingsPanel.SetActive(true);
+        if (!panel.activeSelf) panel.SetActive(true);
         UI?.SetInputMode(true);
     }
 
@@ -91,10 +108,12 @@ public class PauseMenuUI : MonoBehaviour
     /// </summary>
     public void CloseSettings()
     {
-        if (!IsOpen) return;
-
         SettingsManager.Instance?.SaveAllSettings();
-        _settingsPanel.SetActive(false);
+
+        GameObject panel = SettingsPanel;
+        if (panel != null && panel.activeSelf)
+            panel.SetActive(false);
+
         ResumeGame();
     }
 
@@ -106,21 +125,9 @@ public class PauseMenuUI : MonoBehaviour
         ResumeGame();
     }
 
-    /// <summary>
-    /// Saves the run and returns to the MainMenu scene.
-    /// </summary>
-    public void ExitToMainMenu()
-    {
-        SettingsManager.Instance?.SaveAllSettings();
-        SaveDataCollector.CollectAndSave();
-
-        Time.timeScale = _previousTimeScale;
-        SceneManager.LoadScene(_mainMenuSceneName);
-    }
-
     private void ResumeGame()
     {
-        Time.timeScale = _previousTimeScale;
+        Time.timeScale = 1f;
         UI?.SetInputMode(false);
 
         if (_pausedButton != null)

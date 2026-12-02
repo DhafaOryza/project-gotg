@@ -61,6 +61,8 @@ public class SettingsUI : MonoBehaviour
     {
         RefreshFromData();
         ShowTab(0);
+        SettingsManager.Instance?.RefreshMenuButtonVisibility();
+        SettingsManager.Instance?.BringSettingsToFront();
 
         if (_firstSelected != null)
         {

@@ -1,5 +1,7 @@
 using UnityEngine;
 using UnityEngine.Audio;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 /// <summary>
 /// Manages all game settings with logarithmic volume conversion
@@ -11,6 +13,9 @@ public class SettingsManager : MonoBehaviour
 
     [Header("UI")]
     [SerializeField] private Canvas _settingsCanvas;
+    [SerializeField] private Button _mainMenuButton;
+    [SerializeField] private GameObject _menuButtonSection;
+    [SerializeField] private string _mainMenuSceneName = "MainMenu";
 
     [Header("Audio Mixer")]
     [SerializeField] private AudioMixer _audioMixer;
@@ -28,11 +33,48 @@ public class SettingsManager : MonoBehaviour
     private const bool DefaultFullscreen = true;
     private const bool DefaultShake = true;
 
+    // Keep the persistent settings UI above scene-local gameplay canvases.
+    private const int SettingsSortingOrder = 100;
+
     // Current values
     public float MusicVolume { get; private set; }
     public float SFXVolume { get; private set; }
     public bool IsFullscreen { get; private set; }
     public bool ShakeEnabled { get; private set; }
+
+    /// <summary>
+    /// Canvas that hosts the persistent settings UI.
+    /// Falls back to a child Canvas when the serialized reference is missing.
+    /// </summary>
+    public Canvas SettingsCanvas =>
+        _settingsCanvas != null ? _settingsCanvas : GetComponentInChildren<Canvas>(true);
+
+    /// <summary>
+    /// Root GameObject of the persistent settings UI.
+    /// Kept alive with this manager so every scene uses the same panel.
+    /// </summary>
+    public GameObject SettingsPanel
+    {
+        get
+        {
+            SettingsUI settingsUI = GetComponentInChildren<SettingsUI>(true);
+            return settingsUI != null ? settingsUI.gameObject : null;
+        }
+    }
+
+    /// <summary>
+    /// Keeps the persistent settings UI above scene-local canvases.
+    /// Overlay canvases with the same sorting order are drawn in creation order,
+    /// so the canvas created in MainMenu ends up behind the Gameplay UI.
+    /// </summary>
+    public void BringSettingsToFront()
+    {
+        Canvas canvas = SettingsCanvas;
+        if (canvas == null) return;
+
+        canvas.overrideSorting = true;
+        canvas.sortingOrder = SettingsSortingOrder;
+    }
 
     private void Awake()
     {
@@ -44,6 +86,15 @@ public class SettingsManager : MonoBehaviour
 
         Instance = this;
         DontDestroyOnLoad(gameObject);
+        BringSettingsToFront();
+
+        if (_mainMenuButton != null) _mainMenuButton.onClick.AddListener(ExitToMainMenu);
+    }
+
+    private void OnDestroy()
+    {
+        if (_mainMenuButton != null) _mainMenuButton.onClick.RemoveListener(ExitToMainMenu);
+        if (Instance == this) Instance = null;
     }
 
     private void Start()
@@ -57,6 +108,34 @@ public class SettingsManager : MonoBehaviour
         {
             SetDefaultSettings();
         }
+    }
+
+    /// <summary>
+    /// Shows the "Menu Button" only while the settings panel is opened from gameplay.
+    /// It stays hidden in the MainMenu scene because it is redundant there.
+    /// </summary>
+    public void RefreshMenuButtonVisibility()
+    {
+        if (_menuButtonSection == null) return;
+
+        bool isMainMenu = SceneManager.GetActiveScene().name == _mainMenuSceneName;
+        _menuButtonSection.SetActive(!isMainMenu);
+    }
+
+    /// <summary>
+    /// Saves the run and returns to the MainMenu scene.
+    /// </summary>
+    public void ExitToMainMenu()
+    {
+        SaveAllSettings();
+        SaveDataCollector.CollectAndSave();
+
+        GameObject panel = SettingsPanel;
+        if (panel != null && panel.activeSelf)
+            panel.SetActive(false);
+
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(_mainMenuSceneName);
     }
 
     /// <summary>
