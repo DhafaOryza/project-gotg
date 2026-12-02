@@ -78,6 +78,15 @@ public class TrackerBattle : MonoBehaviour
     }
 
     /// <summary>
+    /// Stops the current battle without producing a report.
+    /// Used when a night is aborted instead of won or lost.
+    /// </summary>
+    public void CancelBattle()
+    {
+        ResetBattle();
+    }
+
+    /// <summary>
     /// Called by EnemyBaseEntity when it spawns.
     /// </summary>
     public void RegisterEnemySpawned()

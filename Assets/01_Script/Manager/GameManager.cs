@@ -40,6 +40,7 @@ public class GameManager : MonoBehaviour
 
     private bool hasInitialized = false;
     private float _autoSaveTimer;
+    private bool _isAbortingNight;
 
     void Awake()
     {
@@ -183,7 +184,10 @@ public class GameManager : MonoBehaviour
         }
 
         _autoSaveTimer = 0f;
-        SaveDataCollector.CollectAndSave();
+
+        // Abort menyimpan sekali setelah dunia kembali ke siang, bukan di tengah transisi.
+        if (!_isAbortingNight)
+            SaveDataCollector.CollectAndSave();
 
         return true;
     }
@@ -214,6 +218,21 @@ public class GameManager : MonoBehaviour
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// Aborts the running night and returns to the day phase without leaving the run.
+    /// The current night index is kept so the player can retry the same night.
+    /// </summary>
+    public bool AbortNight()
+    {
+        if (currentState != GameState.Combat || IsTransitioning) return false;
+
+        _isAbortingNight = true;
+        bool moved = SetState(GameState.Starting);
+        _isAbortingNight = false;
+
+        return moved;
     }
 
     #endregion
@@ -299,19 +318,32 @@ public class GameManager : MonoBehaviour
 
     #region Starting (setelah kalah)
 
-    // Dipanggil saat kembali ke Starting setelah kalah (saat pertama kali, Starting ditangani InitilaizeManagers).
+    // Dipanggil saat kembali ke Starting setelah kalah atau saat night di-abort.
+    // Saat pertama kali, Starting ditangani InitilaizeManagers.
     private void EnterStarting()
     {
-        if (restartFromFirstNightOnLose)
+        bool aborting = _isAbortingNight;
+
+        // Abort tidak boleh menghapus progres night, walaupun restartFromFirstNightOnLose aktif.
+        if (!aborting && restartFromFirstNightOnLose)
             nightController.ResetProgress();
 
         // Pastikan wave benar-benar berhenti (biasanya sudah berhenti saat lumbung hancur).
         waveController?.StopWave();
 
+        // Abort tidak menghasilkan reward, jadi tracker dihentikan tanpa report.
+        if (aborting) trackerBattle?.CancelBattle();
+
         RunTransition(
             DayTransitionType.Day,
             $"Day {nightController.CurrentNightIndex + 1}",
-            onMidpoint: RestartWorld,
+            onMidpoint: () =>
+            {
+                RestartWorld();
+
+                // Simpan setelah dunia kembali ke siang supaya HP player/lumbung yang tersimpan sudah pulih.
+                if (aborting) SaveDataCollector.CollectAndSave();
+            },
             onComplete: UnlockInteractions);
     }
 

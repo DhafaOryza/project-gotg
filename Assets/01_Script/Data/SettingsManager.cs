@@ -14,6 +14,7 @@ public class SettingsManager : MonoBehaviour
     [Header("UI")]
     [SerializeField] private Canvas _settingsCanvas;
     [SerializeField] private Button _mainMenuButton;
+    [SerializeField] private Button _exitButton;
     [SerializeField] private GameObject _menuButtonSection;
     [SerializeField] private string _mainMenuSceneName = "MainMenu";
 
@@ -89,11 +90,13 @@ public class SettingsManager : MonoBehaviour
         BringSettingsToFront();
 
         if (_mainMenuButton != null) _mainMenuButton.onClick.AddListener(ExitToMainMenu);
+        if (_exitButton != null) _exitButton.onClick.AddListener(AbortNight);
     }
 
     private void OnDestroy()
     {
         if (_mainMenuButton != null) _mainMenuButton.onClick.RemoveListener(ExitToMainMenu);
+        if (_exitButton != null) _exitButton.onClick.RemoveListener(AbortNight);
         if (Instance == this) Instance = null;
     }
 
@@ -111,15 +114,46 @@ public class SettingsManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Shows the "Menu Button" only while the settings panel is opened from gameplay.
-    /// It stays hidden in the MainMenu scene because it is redundant there.
+    /// Shows the "Menu Button" section only while the settings panel is opened from gameplay.
+    /// Inside gameplay, the Main Menu button is used during the day and the Exit button
+    /// is used while a night is running.
     /// </summary>
     public void RefreshMenuButtonVisibility()
     {
-        if (_menuButtonSection == null) return;
-
         bool isMainMenu = SceneManager.GetActiveScene().name == _mainMenuSceneName;
-        _menuButtonSection.SetActive(!isMainMenu);
+
+        if (_menuButtonSection != null)
+            _menuButtonSection.SetActive(!isMainMenu);
+
+        if (isMainMenu) return;
+
+        bool isNight = GameManager.Instance != null &&
+                       GameManager.Instance.gameState == GameState.Combat;
+
+        if (_exitButton != null)
+            _exitButton.gameObject.SetActive(isNight);
+
+        if (_mainMenuButton != null)
+            _mainMenuButton.gameObject.SetActive(!isNight);
+    }
+
+    /// <summary>
+    /// Closes the settings panel and aborts the running night.
+    /// The player returns to the day phase of the same run instead of the MainMenu scene.
+    /// </summary>
+    public void AbortNight()
+    {
+        SaveAllSettings();
+
+        GameObject panel = SettingsPanel;
+        if (panel != null && panel.activeSelf)
+            panel.SetActive(false);
+
+        Time.timeScale = 1f;
+        MainMenuUI.Instance?.OnSettingsClosed();
+        PlayerUI.Instance?.PauseMenu?.OnSettingsClosed();
+
+        GameManager.Instance?.AbortNight();
     }
 
     /// <summary>
