@@ -306,7 +306,8 @@ private void InitializeSkillRuntimes()
         if (!CanAct || pendingSkillSlot >= 0 || slotIndex < 0 || slotIndex >= equippedSkills.Count)
             return false;
 
-        if (equippedSkills[slotIndex] == null || GetSkillCooldownRemaining(slotIndex) > 0f)
+        var skillData = equippedSkills[slotIndex];
+        if (skillData == null || GetSkillCooldownRemaining(slotIndex) > 0f)
             return false;
 
         pendingSkillSlot = slotIndex;
@@ -314,7 +315,19 @@ private void InitializeSkillRuntimes()
         pendingSkillDirection = aimDirection.sqrMagnitude > 0f ? aimDirection.normalized : Vector2.right;
         pendingSkillTimer = attackEventFallbackTime;
 
-        if (playerAnimation == null || !playerAnimation.PlayAttack())
+        int variant = skillData.attackVariant;
+        bool animStarted = false;
+
+        if (skillData.animationType == AnimationType.Skill)
+        {
+            animStarted = playerAnimation != null && playerAnimation.PlaySkill(variant);
+        }
+        else
+        {
+            animStarted = playerAnimation != null && playerAnimation.PlayAttack(variant);
+        }
+
+        if (!animStarted)
             ExecutePendingSkillFromAnimationEvent();
 
         return true;

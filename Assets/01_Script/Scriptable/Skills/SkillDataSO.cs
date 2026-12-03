@@ -14,6 +14,12 @@ public enum SkillExecutionType
     Passive
 }
 
+public enum AnimationType
+{
+    Attack,
+    Skill
+}
+
 [CreateAssetMenu(fileName = "NewSkillData", menuName = "Data/Skill/Skill Data")]
 public class SkillDataSO : ScriptableObject
 {
@@ -38,6 +44,14 @@ public class SkillDataSO : ScriptableObject
 
     [Header ("Execution Mode")]
     public SkillExecutionType executionType = SkillExecutionType.Active;
+
+    [Header("Attack Animation")]
+    [Tooltip("Jenis animasi: Attack (pakai parameter Attack/Attack Variant) atau Skill (pakai parameter Skill/Skill Variant).")]
+    public AnimationType animationType = AnimationType.Attack;
+
+    [Tooltip("Nomor varian pada Base_Player_Controller. Jika AnimationType=Attack → pakai \"Attack Variant\" (1=Attack_001). Jika Skill → pakai \"Skill Variant\" (1=Skill_001).")]
+    [Min(1)]
+    public int attackVariant = 1;
 
     [Header("UI & Visual")]
     public Sprite icon;
@@ -96,8 +110,6 @@ public static void NotifyPurchased(SkillDataSO skill)
     public Vector3 meleeVfxSpawnOffset = Vector3.zero;
     [Tooltip("Jarak dorong tambahan ke depan (mengikuti arah hadap/aim horizontal) agar efek tidak terlalu menempel ke player.")]
     public float meleeVfxForwardDistance = 0f;
-
-    // public bool isPurchased = false;
 
     /// <summary>
     /// Fungsi untuk menaikkan level skill saat tombol Upgrade ditekan di UI.

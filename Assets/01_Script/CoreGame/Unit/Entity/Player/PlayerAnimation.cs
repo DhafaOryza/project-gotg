@@ -6,6 +6,9 @@ public class PlayerAnimation : MonoBehaviour
     private static readonly int IsWalkingHash = Animator.StringToHash("IsWalking");
     private static readonly int IsKnockDownHash = Animator.StringToHash("IsKnockDown");
     private static readonly int AttackHash = Animator.StringToHash("Attack");
+    private static readonly int AttackVariantHash = Animator.StringToHash("Attack Variant");
+    private static readonly int SkillHash = Animator.StringToHash("Skill");
+    private static readonly int SkillVariantHash = Animator.StringToHash("Skill Variant");
     private static readonly int HurtHash = Animator.StringToHash("Hurt");
 
     [SerializeField] private Animator _animator;
@@ -17,6 +20,7 @@ public class PlayerAnimation : MonoBehaviour
     private bool _hasWalkingParameter;
     private bool _hasKnockDownParameter;
     private bool _hasAttackParameter;
+    private bool _hasSkillParameter;
     private bool _hasHurtParameter;
 
     public Animator Animator => _animator;
@@ -75,13 +79,30 @@ public class PlayerAnimation : MonoBehaviour
     /// Starts the attack animation. Returns false if there is no Attack trigger,
     /// so the caller can run the skill right away instead.
     /// </summary>
-    public bool PlayAttack()
+    /// <param name="attackVariant">Attack Variant index (1-based). Uses animator's "Attack Variant" Int parameter.</param>
+    public bool PlayAttack(int attackVariant = 1)
     {
         if (_animator == null || !_hasAttackParameter)
             return false;
 
+        _animator.SetInteger(AttackVariantHash, Mathf.Max(1, attackVariant));
         _animator.ResetTrigger(AttackHash);
         _animator.SetTrigger(AttackHash);
+        return true;
+    }
+
+    /// <summary>
+    /// Starts the skill animation. Uses "Skill" trigger and "Skill Variant" int parameter.
+    /// </summary>
+    /// <param name="skillVariant">Skill Variant index (1-based).</param>
+    public bool PlaySkill(int skillVariant = 1)
+    {
+        if (_animator == null || !_hasSkillParameter)
+            return false;
+
+        _animator.SetInteger(SkillVariantHash, Mathf.Max(1, skillVariant));
+        _animator.ResetTrigger(SkillHash);
+        _animator.SetTrigger(SkillHash);
         return true;
     }
 
@@ -142,6 +163,9 @@ public class PlayerAnimation : MonoBehaviour
 
             if (parameter.nameHash == AttackHash && parameter.type == AnimatorControllerParameterType.Trigger)
                 _hasAttackParameter = true;
+
+            if (parameter.nameHash == SkillHash && parameter.type == AnimatorControllerParameterType.Trigger)
+                _hasSkillParameter = true;
 
             if (parameter.nameHash == HurtHash && parameter.type == AnimatorControllerParameterType.Trigger)
                 _hasHurtParameter = true;
