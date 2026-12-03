@@ -38,7 +38,9 @@ public class NPCBaseEntity : BaseEntity, IInteractable
     protected override void Awake()
     {
         base.Awake();
-        _npcMovement = GetComponent<NPCMovement>();
+        if (_npcMovement == null)
+            _npcMovement = GetComponent<NPCMovement>();
+
     }
 
     void Start()

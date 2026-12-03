@@ -9,8 +9,11 @@ public class NPCAnimation : MonoBehaviour
 
     private void Awake()
     {
-        _animator = GetComponentInChildren<Animator>();
-        _npcMovement = GetComponent<NPCMovement>();
+        if (_animator == null)
+            _animator = GetComponentInChildren<Animator>();
+            
+        if (_npcMovement == null)
+            _npcMovement = GetComponent<NPCMovement>();
 
         if (_npcMovement == null || _animator == null)
         {

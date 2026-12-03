@@ -13,6 +13,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 9100000, guid: 2f61fdd6a0f566e48bbc2cb2f828c996, type: 2}
     - target: {fileID: -731901283733307319, guid: 6aabe1aaf132b6aebb81a9c66c781932, type: 3}
+      propertyPath: _visualRoot
+      value: 
+      objectReference: {fileID: 3335460747056785731}
+    - target: {fileID: -731901283733307319, guid: 6aabe1aaf132b6aebb81a9c66c781932, type: 3}
       propertyPath: _movementType
       value: 1
       objectReference: {fileID: 0}
@@ -156,6 +160,11 @@ MonoBehaviour:
   _txtCharacterName: {fileID: 3709344368322618830}
   _interactionRadius: 2
   isInteractable: 1
+--- !u!4 &3335460747056785731 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 860633582614469276, guid: 6aabe1aaf132b6aebb81a9c66c781932, type: 3}
+  m_PrefabInstance: {fileID: 2718056852206515167}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &3709344368322618830 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 1639951566001853969, guid: 6aabe1aaf132b6aebb81a9c66c781932, type: 3}

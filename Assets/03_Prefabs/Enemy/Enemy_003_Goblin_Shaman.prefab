@@ -34,7 +34,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2977259333405695452, guid: a86df694257b8494199cc1f563abdc20, type: 3}
       propertyPath: m_Name
-      value: Enemy_003
+      value: Enemy_003_Goblin_Shaman
       objectReference: {fileID: 0}
     - target: {fileID: 3033933179832952179, guid: a86df694257b8494199cc1f563abdc20, type: 3}
       propertyPath: m_LocalPosition.x
@@ -225,7 +225,7 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 2977259333405695452, guid: a86df694257b8494199cc1f563abdc20, type: 3}
-      insertIndex: -1
+      insertIndex: 3
       addedObject: {fileID: -1637283783749389368}
   m_SourcePrefab: {fileID: 100100000, guid: a86df694257b8494199cc1f563abdc20, type: 3}
 --- !u!4 &2772511917450294283 stripped
