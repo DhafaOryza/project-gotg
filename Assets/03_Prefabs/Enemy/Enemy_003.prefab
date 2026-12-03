@@ -12,6 +12,10 @@ PrefabInstance:
       propertyPath: _enemyBaseEntity
       value: 
       objectReference: {fileID: -1637283783749389368}
+    - target: {fileID: 1032511689452503265, guid: a86df694257b8494199cc1f563abdc20, type: 3}
+      propertyPath: _enemyBaseEntity
+      value: 
+      objectReference: {fileID: -1637283783749389368}
     - target: {fileID: 1883820450727451705, guid: a86df694257b8494199cc1f563abdc20, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -158,12 +162,24 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6695799739565963735, guid: a86df694257b8494199cc1f563abdc20, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7473091176134137094, guid: a86df694257b8494199cc1f563abdc20, type: 3}
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 7523830989162676582, guid: a86df694257b8494199cc1f563abdc20, type: 3}
+      propertyPath: m_Name
+      value: Spine Mecanim (Raider_03)
+      objectReference: {fileID: 0}
+    - target: {fileID: 7877246307222921274, guid: a86df694257b8494199cc1f563abdc20, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 7908113287184283871, guid: a86df694257b8494199cc1f563abdc20, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 22100000, guid: cdca944225ea0664d80f9453925a4ece, type: 2}
     - target: {fileID: 7964102564184165663, guid: a86df694257b8494199cc1f563abdc20, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -179,6 +195,10 @@ PrefabInstance:
     - target: {fileID: 7964102564184165663, guid: a86df694257b8494199cc1f563abdc20, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8501607144072377288, guid: a86df694257b8494199cc1f563abdc20, type: 3}
+      propertyPath: initialSkinName
+      value: goblin_shaman
       objectReference: {fileID: 0}
     - target: {fileID: 8796990977677232706, guid: a86df694257b8494199cc1f563abdc20, type: 3}
       propertyPath: m_AnchorMax.y
@@ -201,15 +221,16 @@ PrefabInstance:
     m_RemovedGameObjects:
     - {fileID: 7473091176134137094, guid: a86df694257b8494199cc1f563abdc20, type: 3}
     - {fileID: 582889687542503145, guid: a86df694257b8494199cc1f563abdc20, type: 3}
+    - {fileID: 6695799739565963735, guid: a86df694257b8494199cc1f563abdc20, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 2977259333405695452, guid: a86df694257b8494199cc1f563abdc20, type: 3}
       insertIndex: -1
       addedObject: {fileID: -1637283783749389368}
   m_SourcePrefab: {fileID: 100100000, guid: a86df694257b8494199cc1f563abdc20, type: 3}
---- !u!4 &2116037893122779245 stripped
+--- !u!4 &2772511917450294283 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: 6085547132985784735, guid: a86df694257b8494199cc1f563abdc20, type: 3}
+  m_CorrespondingSourceObject: {fileID: 8021026905101936121, guid: a86df694257b8494199cc1f563abdc20, type: 3}
   m_PrefabInstance: {fileID: 5271913748391186930}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &6951517172829391918 stripped
@@ -233,9 +254,14 @@ MonoBehaviour:
   bonusMaxHP: 0
   currentHealth: 0
   defaultKnockbackDuration: 0.2
-  attackPoint: {fileID: 2116037893122779245}
+  attackPoint: {fileID: 2772511917450294283}
   _attackEventFallbackTime: 1.5
   _deathDespawnDelay: 0.5
-  _visualRoot: {fileID: 0}
+  _visualRoot: {fileID: 8581663427841902502}
   _spriteFacesRight: 0
   _facingDeadZone: 0.05
+--- !u!4 &8581663427841902502 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4481548873711523412, guid: a86df694257b8494199cc1f563abdc20, type: 3}
+  m_PrefabInstance: {fileID: 5271913748391186930}
+  m_PrefabAsset: {fileID: 0}

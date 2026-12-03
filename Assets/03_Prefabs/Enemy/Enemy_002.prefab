@@ -152,6 +152,18 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 7523830989162676582, guid: a86df694257b8494199cc1f563abdc20, type: 3}
+      propertyPath: m_Name
+      value: Spine Mecanim (Raider_02)
+      objectReference: {fileID: 0}
+    - target: {fileID: 7877246307222921274, guid: a86df694257b8494199cc1f563abdc20, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 7908113287184283871, guid: a86df694257b8494199cc1f563abdc20, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 22100000, guid: 59143ba9e887a984098d77247132c888, type: 2}
     - target: {fileID: 7964102564184165663, guid: a86df694257b8494199cc1f563abdc20, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -167,6 +179,10 @@ PrefabInstance:
     - target: {fileID: 7964102564184165663, guid: a86df694257b8494199cc1f563abdc20, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8501607144072377288, guid: a86df694257b8494199cc1f563abdc20, type: 3}
+      propertyPath: initialSkinName
+      value: goblin_rider2
       objectReference: {fileID: 0}
     - target: {fileID: 8796990977677232706, guid: a86df694257b8494199cc1f563abdc20, type: 3}
       propertyPath: m_AnchorMax.y

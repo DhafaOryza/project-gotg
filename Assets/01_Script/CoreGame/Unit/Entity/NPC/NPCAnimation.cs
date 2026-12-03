@@ -2,10 +2,10 @@ using UnityEngine;
 
 public class NPCAnimation : MonoBehaviour
 {
+    private static readonly int IsWalkingHash = Animator.StringToHash("IsWalking");
+
     [SerializeField] private Animator _animator;
     [SerializeField] private NPCMovement _npcMovement;
-
-    private const string IsWalkingParam = "IsWalking";
 
     private void Awake()
     {
@@ -31,6 +31,6 @@ public class NPCAnimation : MonoBehaviour
         if (_animator == null || _npcMovement == null) return;
 
         bool isWalking = _npcMovement.IsMoving;
-        _animator.SetBool(IsWalkingParam, isWalking);
+        _animator.SetBool(IsWalkingHash, isWalking);
     }
 }

@@ -1,0 +1,15 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: NPC_Pastor_Controller
+  m_Controller: {fileID: 9100000, guid: f6b5e0dd86ae99e40a4d518b613fa8e3, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: c6d8c4fe65ed8eb4ba0da16063720ec6, type: 2}
+    m_OverrideClip: {fileID: 4028584660997283387, guid: 0fa127cc4dbc0fc4db4210ef0fa11ba3, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 2f3e8b221685fae4497873684e20145c, type: 2}
+    m_OverrideClip: {fileID: -25056692304962025, guid: 0fa127cc4dbc0fc4db4210ef0fa11ba3, type: 2}
