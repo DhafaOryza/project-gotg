@@ -9,7 +9,7 @@ public class PlayerAnimation : MonoBehaviour
     private static readonly int AttackVariantHash = Animator.StringToHash("Attack Variant");
     private static readonly int SkillHash = Animator.StringToHash("Skill");
     private static readonly int SkillVariantHash = Animator.StringToHash("Skill Variant");
-    private static readonly int HurtHash = Animator.StringToHash("Hurt");
+    private static readonly int HitHash = Animator.StringToHash("Hit");
 
     [SerializeField] private Animator _animator;
     [SerializeField] private PlayerBaseEntity _playerBaseEntity;
@@ -118,8 +118,8 @@ public class PlayerAnimation : MonoBehaviour
         if (_playerBaseEntity != null && _playerBaseEntity.HasPendingSkill)
             return false;
 
-        _animator.ResetTrigger(HurtHash);
-        _animator.SetTrigger(HurtHash);
+        _animator.ResetTrigger(HitHash);
+        _animator.SetTrigger(HitHash);
         return true;
     }
 
@@ -145,7 +145,7 @@ public class PlayerAnimation : MonoBehaviour
     private void ClearTriggers()
     {
         if (_hasAttackParameter) _animator.ResetTrigger(AttackHash);
-        if (_hasHurtParameter) _animator.ResetTrigger(HurtHash);
+        if (_hasHurtParameter) _animator.ResetTrigger(HitHash);
     }
 
     // Animator.parameters creates a new array on every call, so it is read once here.
@@ -167,7 +167,7 @@ public class PlayerAnimation : MonoBehaviour
             if (parameter.nameHash == SkillHash && parameter.type == AnimatorControllerParameterType.Trigger)
                 _hasSkillParameter = true;
 
-            if (parameter.nameHash == HurtHash && parameter.type == AnimatorControllerParameterType.Trigger)
+            if (parameter.nameHash == HitHash && parameter.type == AnimatorControllerParameterType.Trigger)
                 _hasHurtParameter = true;
         }
     }

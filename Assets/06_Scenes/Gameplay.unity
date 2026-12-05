@@ -43057,7 +43057,7 @@ GameObject:
   - component: {fileID: 527809798}
   - component: {fileID: 527809801}
   - component: {fileID: 527809800}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Ground Mesh
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -43574,7 +43574,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 539070233}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Ground
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -51282,8 +51282,6 @@ GameObject:
   - component: {fileID: 660435077}
   - component: {fileID: 660435076}
   - component: {fileID: 660435079}
-  - component: {fileID: 660435080}
-  - component: {fileID: 660435081}
   - component: {fileID: 660435082}
   m_Layer: 0
   m_Name: CinemachineCamera
@@ -51398,35 +51396,6 @@ MonoBehaviour:
   AmplitudeGain: 0
   FrequencyGain: 0
   m_NoiseOffsets: {x: 0, y: 0, z: 0}
---- !u!114 &660435080
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 660435075}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b03b20eecea1e7fc38ebcd1d671a75cc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CameraFreeze
-  _defaultDuration: 0.05
-  _freezeTimeScale: 0
---- !u!114 &660435081
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 660435075}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f9a05a140d34a03e2b8cc6c08ab9ee5d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CameraShake
-  _defaultAmplitude: 1.5
-  _defaultFrequency: 2
-  _defaultDuration: 0.2
 --- !u!114 &660435082
 MonoBehaviour:
   m_ObjectHideFlags: 0

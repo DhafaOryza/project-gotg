@@ -3,9 +3,9 @@ using UnityEngine;
 
 public enum SkillTargetType
 {
-    Enemy,      
-    Self,   
-    Any     
+    Enemy,
+    Self,
+    Any
 }
 
 public enum SkillExecutionType
@@ -42,7 +42,7 @@ public class SkillDataSO : ScriptableObject
     public TargetMode targetMode;
     public bool isProjectile = false;
 
-    [Header ("Execution Mode")]
+    [Header("Execution Mode")]
     public SkillExecutionType executionType = SkillExecutionType.Active;
 
     [Header("Attack Animation")]
@@ -78,14 +78,14 @@ public class SkillDataSO : ScriptableObject
     }
 
     /// <summary>Marks this skill as bought and notifies any listening UI.</summary>
-public void MarkAsPurchased()
+    public void MarkAsPurchased()
     {
         // Config asset is never mutated. Purchase lives in GameSessionData runtime state.
         var session = GameSessionData.Instance ?? GameSessionData.GetOrCreate();
         if (session != null) session.Purchase(skillId);
     }
 
-public static void NotifyPurchased(SkillDataSO skill)
+    public static void NotifyPurchased(SkillDataSO skill)
     {
         if (skill != null) OnPurchased?.Invoke(skill);
     }
@@ -114,7 +114,7 @@ public static void NotifyPurchased(SkillDataSO skill)
     /// <summary>
     /// Fungsi untuk menaikkan level skill saat tombol Upgrade ditekan di UI.
     /// </summary>
-public void LevelUp()
+    public void LevelUp()
     {
         // Config asset is never mutated. Level lives in GameSessionData runtime state.
         var session = GameSessionData.Instance ?? GameSessionData.GetOrCreate();
@@ -126,7 +126,7 @@ public void LevelUp()
         Vector3 spawnPos = attackPoint != null ? attackPoint.position : user.transform.position;
         float angle = Mathf.Atan2(aimDirection.y, aimDirection.x) * Mathf.Rad2Deg;
         Quaternion rotation = Quaternion.Euler(0f, 0f, angle);
-        
+
         bool isLucky = false;
         int finalDamage = baseValue;
 
@@ -163,12 +163,12 @@ public void LevelUp()
             {
                 dirX = Mathf.Abs(aimDirection.x) > 0.01f ? Mathf.Sign(aimDirection.x) : 1f;
             }
-        
+
             if (meleeVfxForwardDistance != 0f)
                 fxPos.x += dirX * meleeVfxForwardDistance;
-        
+
             GameObject fx = Instantiate(meleeVfxPrefab, fxPos, Quaternion.identity);
-        
+
             // Mirror for left-facing attacks (no Z rotation, so no vertical flip).
             if (dirX < 0f)
             {
@@ -176,13 +176,13 @@ public void LevelUp()
                 scale.x = -Mathf.Abs(scale.x);
                 fx.transform.localScale = scale;
             }
-        
+
             Destroy(fx, 2f);
         }
 
         Vector3 boxCenter = spawnPos + (Vector3)(aimDirection.normalized * (maxRange * 0.5f));
         Collider[] hits = Physics.OverlapBox(boxCenter, HitboxSize * 0.5f, rotation);
-        
+
         if (targetMode == TargetMode.SINGLE_TARGET)
         {
             BaseEntity closestTarget = null;
@@ -207,14 +207,14 @@ public void LevelUp()
                 closestTarget?.TakeDamage(finalDamage);
                 closestTarget?.ApplyKnockback(spawnPos, force: 8f);
                 ShowDamageText(closestTarget.transform.position, finalDamage, isLucky);
-                
+
                 if ((closestTarget.currentHealth <= 0 || closestTarget.IsDead) && user is PlayerBaseEntity playeruser)
                 {
                     // Debug.Log("<color=green>[KILL DETECTED] Single target musuh tewas!</color>");
                     playeruser.OnEnemyKilledByPlayer();
                 }
             }
-            
+
         }
         else
         {
@@ -235,7 +235,7 @@ public void LevelUp()
                 }
             }
         }
-    
+
         return true;
     }
 
@@ -248,12 +248,12 @@ public void LevelUp()
         if (textGO.TryGetComponent(out FloatingDamageText floatText))
             floatText.Setup(damage, isLucky);
     }
-    
+
     /// <summary>
     /// Checks if this skill can appear in the skill tree. Tier 1 is always available;
     /// higher tiers require at least one purchased skill from the previous tier.
     /// </summary>
-public bool CanUnlock(GameSessionData sessionData)
+    public bool CanUnlock(GameSessionData sessionData)
     {
         if (tier == 1) return true;
 

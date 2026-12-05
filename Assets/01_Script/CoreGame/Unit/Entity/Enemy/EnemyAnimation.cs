@@ -17,6 +17,7 @@ public class EnemyAnimation : MonoBehaviour
     private Rigidbody _enemyRigidbody;
     private bool _hasWalkingParameter;
     private bool _hasAttackParameter;
+    private bool _hasHitParameter;
     private bool _hasDeathParameter;
 
     private void Awake()
@@ -31,6 +32,18 @@ public class EnemyAnimation : MonoBehaviour
             _enemyRigidbody = _enemyBaseEntity.GetComponent<Rigidbody>();
 
         CacheParameters();
+    }
+
+    private void OnEnable()
+    {
+        if (_enemyBaseEntity != null)
+            _enemyBaseEntity.OnDamaged += HandleDamaged;
+    }
+
+    private void OnDisable()
+    {
+        if (_enemyBaseEntity != null)
+            _enemyBaseEntity.OnDamaged -= HandleDamaged;
     }
 
     private void Update()
@@ -57,6 +70,19 @@ public class EnemyAnimation : MonoBehaviour
 
         _animator.ResetTrigger(AttackHash);
         _animator.SetTrigger(AttackHash);
+        return true;
+    }
+
+    /// <summary>
+    /// Starts the hit reaction animation. Returns false if the Animator has no Hit trigger.
+    /// </summary>
+    public bool PlayHit()
+    {
+        if (_animator == null || !_hasHitParameter)
+            return false;
+
+        _animator.ResetTrigger(HitHash);
+        _animator.SetTrigger(HitHash);
         return true;
     }
 
@@ -140,8 +166,17 @@ public class EnemyAnimation : MonoBehaviour
         if (_animator == null) return;
 
         if (_hasAttackParameter) _animator.ResetTrigger(AttackHash);
+        if (_hasHitParameter) _animator.ResetTrigger(HitHash);
         if (_hasDeathParameter) _animator.ResetTrigger(DeathHash);
         if (_hasWalkingParameter) _animator.SetBool(IsWalkingHash, false);
+    }
+
+    private void HandleDamaged(int amount)
+    {
+        if (_enemyBaseEntity == null || _enemyBaseEntity.IsDead || _enemyBaseEntity.CurrentHealth <= 0)
+            return;
+
+        PlayHit();
     }
 
     /// <summary>
@@ -168,6 +203,9 @@ public class EnemyAnimation : MonoBehaviour
 
             if (parameter.nameHash == AttackHash && parameter.type == AnimatorControllerParameterType.Trigger)
                 _hasAttackParameter = true;
+
+            if (parameter.nameHash == HitHash && parameter.type == AnimatorControllerParameterType.Trigger)
+                _hasHitParameter = true;
 
             if (parameter.nameHash == DeathHash && parameter.type == AnimatorControllerParameterType.Trigger)
                 _hasDeathParameter = true;

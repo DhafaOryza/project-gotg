@@ -13,9 +13,13 @@ public class VFXScript : MonoBehaviour
     [Tooltip("Jeda antar pengulangan (detik) saat Loop aktif. Satu putaran efek berdurasi sekitar 2.5 detik.")]
     [SerializeField] private float loopInterval = 2.4f;
 
+    [Tooltip("Hancurkan GameObject setelah VFX Graph dan semua ParticleSystem selesai.")]
+    [SerializeField] private bool destroyWhenFinished = true;
+
     private VisualEffect vfx;
     private ParticleSystem[] particleSystems;
     private float timer;
+    private Coroutine destroyRoutine;
 
     private void Awake()
     {
@@ -53,13 +57,54 @@ public class VFXScript : MonoBehaviour
             vfx.Play();
         }
 
-        if (particleSystems == null) return;
-
-        foreach (var ps in particleSystems)
+        if (particleSystems != null)
         {
-            if (ps == null) continue;
-            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            ps.Play(true);
+            foreach (var ps in particleSystems)
+            {
+                if (ps == null) continue;
+                ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+                ps.Play(true);
+            }
         }
+
+        if (destroyRoutine != null)
+        {
+            StopCoroutine(destroyRoutine);
+            destroyRoutine = null;
+        }
+
+        if (destroyWhenFinished && !loop)
+            destroyRoutine = StartCoroutine(DestroyWhenEffectsFinish());
+    }
+
+    private System.Collections.IEnumerator DestroyWhenEffectsFinish()
+    {
+        // VisualEffect.aliveParticleCount is refreshed asynchronously by Unity.
+        if (vfx != null)
+            yield return new WaitForSecondsRealtime(1.1f);
+        else
+            yield return null;
+
+        while (AreEffectsAlive())
+            yield return null;
+
+        Destroy(gameObject);
+    }
+
+    private bool AreEffectsAlive()
+    {
+        if (vfx != null && vfx.aliveParticleCount > 0)
+            return true;
+
+        if (particleSystems != null)
+        {
+            foreach (ParticleSystem ps in particleSystems)
+            {
+                if (ps != null && ps.IsAlive(true))
+                    return true;
+            }
+        }
+
+        return false;
     }
 }

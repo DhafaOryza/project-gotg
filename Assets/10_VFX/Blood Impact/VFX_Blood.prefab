@@ -48,6 +48,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VFXScript
   loop: 0
   loopInterval: 2.4
+  destroyWhenFinished: 1
 --- !u!114 &5467858825007482567
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -63,7 +64,7 @@ MonoBehaviour:
   _visualEffect: {fileID: 1455240680192489500}
   _groundLayer:
     serializedVersion: 2
-    m_Bits: 1088
+    m_Bits: 64
   _rayOriginHeight: 0
   _maxRayDistance: 100
   _triggerInteraction: 1

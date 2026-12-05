@@ -14,8 +14,6 @@ GameObject:
   - component: {fileID: 7932791369395194012}
   - component: {fileID: 2793046601936813404}
   - component: {fileID: 4179606040825472333}
-  - component: {fileID: 7108756995283052637}
-  - component: {fileID: 3688438563394778929}
   m_Layer: 12
   m_Name: Player_001
   m_TagString: Untagged
@@ -155,35 +153,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerPassiveController
   healVfxPrefab: {fileID: 8741029974788037966, guid: 8116d8741f96e9c43b145f40a5d87c7d, type: 3}
---- !u!114 &7108756995283052637
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 992265127889532007}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cc7323113dbffa6abb057fea7e091cf0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EntityFlashEffect
-  flashColor: {r: 1, g: 1, b: 1, a: 1}
-  flashDuration: 0.1
---- !u!114 &3688438563394778929
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 992265127889532007}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 594cfcc727dd330588722d91dda32c10, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EntityParticleEffect
-  hitEffectPrefab: {fileID: 263893044928996358, guid: ab82cf289e930eb46b2cae0e4753d32b, type: 3}
-  spawnOffset: {x: 0.5, y: 1, z: 0}
-  effectLifetime: 2
 --- !u!1 &3685134623162153791
 GameObject:
   m_ObjectHideFlags: 0
@@ -198,6 +167,8 @@ GameObject:
   - component: {fileID: 3982140572332087266}
   - component: {fileID: 8602824775358415993}
   - component: {fileID: 6333797601607159330}
+  - component: {fileID: 5593212722021777799}
+  - component: {fileID: 773283678214980389}
   m_Layer: 0
   m_Name: Spine Mecanim (Farmer_char)
   m_TagString: Untagged
@@ -358,6 +329,74 @@ MonoBehaviour:
   _animator: {fileID: 3982140572332087266}
   _playerBaseEntity: {fileID: 2793046601936813404}
   _movementThreshold: 0.1
+--- !u!114 &5593212722021777799
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3685134623162153791}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55006158015ff014cbfd0d329ac3fd30, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HitEffectHook
+  effects:
+  - type: 1
+    hitStopDuration: 0.1
+    cameraEffectsManager: {fileID: 0}
+    currentMeshRenderer: {fileID: 0}
+    hitFlashDuration: 0.1
+    prefab: {fileID: 0}
+    spawnPoint: {x: 0, y: 0, z: 0}
+    delay: 0
+  - type: 2
+    hitStopDuration: 0.05
+    cameraEffectsManager: {fileID: 0}
+    currentMeshRenderer: {fileID: 0}
+    hitFlashDuration: 0.1
+    prefab: {fileID: 0}
+    spawnPoint: {x: 0, y: 0, z: 0}
+    delay: 0
+  - type: 3
+    hitStopDuration: 0.05
+    cameraEffectsManager: {fileID: 0}
+    currentMeshRenderer: {fileID: 674901697635408466}
+    hitFlashDuration: 0.1
+    prefab: {fileID: 2722464007582503660, guid: abb4f38ab3456824389decfed180f3e6, type: 3}
+    spawnPoint: {x: 0, y: 1, z: 0}
+    delay: 0
+  - type: 4
+    hitStopDuration: 0.05
+    cameraEffectsManager: {fileID: 0}
+    currentMeshRenderer: {fileID: 0}
+    hitFlashDuration: 0.1
+    prefab: {fileID: 2722464007582503660, guid: abb4f38ab3456824389decfed180f3e6, type: 3}
+    spawnPoint: {x: 0, y: 8, z: 0}
+    delay: 0
+  - type: 4
+    hitStopDuration: 0.05
+    cameraEffectsManager: {fileID: 0}
+    currentMeshRenderer: {fileID: 0}
+    hitFlashDuration: 0.1
+    prefab: {fileID: 263893044928996358, guid: ab82cf289e930eb46b2cae0e4753d32b, type: 3}
+    spawnPoint: {x: 0, y: 8, z: 0}
+    delay: 0
+--- !u!114 &773283678214980389
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3685134623162153791}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a2befff6db19e2445a1ee243d144dc43, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeathEffectHook
+  effects:
+  - VFXPrefab: {fileID: 263893044928996358, guid: ab82cf289e930eb46b2cae0e4753d32b, type: 3}
+    spawnPoint: {x: 0, y: 8, z: 0}
 --- !u!1 &5180262458530048171
 GameObject:
   m_ObjectHideFlags: 0
