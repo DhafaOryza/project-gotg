@@ -1,8 +1,19 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
-using UnityEngine.UI;
+using Spine.Unity;
+
+[System.Serializable]
+public class NPCPortrait
+{
+    public string npcId;
+    [SpineSkin(dataField: "skeletonDataAsset", defaultAsEmptyString: true)]
+    public string initialSkinName;
+    [SpineAnimation(dataField: "skeletonDataAsset")]
+    public string startingAnimation;
+}
 
 public class ConversationUI : MonoBehaviour
 {
@@ -10,7 +21,9 @@ public class ConversationUI : MonoBehaviour
     [SerializeField] private GameObject _dialogPanel;
     [SerializeField] private TextMeshProUGUI _nameText;
     [SerializeField] private TextMeshProUGUI _dialogueText;
-    [SerializeField] private Image _portraitImage;
+    [SerializeField] private SkeletonGraphic _skeletonGraphic;
+
+    [SerializeField] private List<NPCPortrait> _npcPortraits = new List<NPCPortrait>();
 
     [Header("Typewriter Settings")]
     [SerializeField] private float _typingSpeed = 0.03f;
@@ -31,10 +44,13 @@ public class ConversationUI : MonoBehaviour
         }
     }
 
-    public void StartDialog(string speakerName, Sprite speakerPortrait, string[] lines, Action onComplete = null)
+    public void StartDialog(NPCDataSO npcData, Action onComplete = null)
     {
+        if (npcData == null) return;
+
         if (!gameObject.activeSelf) gameObject.SetActive(true);
 
+        string[] lines = npcData.DialogueLines;
         if (lines == null || lines.Length == 0)
         {
             onComplete?.Invoke();
@@ -45,14 +61,9 @@ public class ConversationUI : MonoBehaviour
         _currentLineIndex = 0;
         _onDialogCompletedCallback = onComplete;
 
-        if (_nameText != null) _nameText.text = speakerName;
+        if (_nameText != null) _nameText.text = npcData.NpcName;
 
-        if (_portraitImage != null)
-        {
-            _portraitImage.gameObject.SetActive(speakerPortrait != null);
-            if (speakerPortrait != null) _portraitImage.sprite = speakerPortrait;
-        }
-
+        UpdateNpcPortrait(npcData);
         if (_dialogPanel != null) _dialogPanel.SetActive(true);
 
         ShowCurrentLine();
@@ -61,7 +72,77 @@ public class ConversationUI : MonoBehaviour
     public void StartNPCDialog(NPCDataSO npcData, Action onComplete = null)
     {
         if (npcData == null) return;
-        StartDialog(npcData.NpcName, npcData.NpcPortrait, npcData.DialogueLines, onComplete);
+        StartDialog(npcData, onComplete);
+    }
+
+    private void UpdateNpcPortrait(NPCDataSO npcData)
+    {
+        if (_npcPortraits == null)
+        {
+            Debug.LogWarning("[ConversationUI] Daftar NPC portraits belum diatur.", this);
+            return;
+        }
+
+        NPCPortrait portrait = _npcPortraits.Find(entry =>
+            entry != null && string.Equals(entry.npcId, npcData.NpcId, StringComparison.Ordinal));
+
+        if (portrait == null)
+        {
+            Debug.LogWarning($"[ConversationUI] Portrait untuk NPC ID '{npcData.NpcId}' tidak ditemukan.", this);
+            return;
+        }
+
+        if (_skeletonGraphic == null)
+        {
+            Debug.LogWarning("[ConversationUI] SkeletonGraphic untuk portrait belum diatur.", this);
+            return;
+        }
+
+        if (!_skeletonGraphic.IsValid)
+            _skeletonGraphic.Initialize(false);
+
+        if (!_skeletonGraphic.IsValid)
+        {
+            Debug.LogWarning("[ConversationUI] SkeletonGraphic belum berhasil diinisialisasi.", _skeletonGraphic);
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(portrait.initialSkinName))
+        {
+            _skeletonGraphic.Skeleton.SetSkin((Spine.Skin)null);
+        }
+        else
+        {
+            Spine.Skin skin = _skeletonGraphic.Skeleton.Data.FindSkin(portrait.initialSkinName);
+            if (skin == null)
+            {
+                Debug.LogWarning(
+                    $"[ConversationUI] Skin '{portrait.initialSkinName}' tidak ditemukan untuk NPC ID '{npcData.NpcId}'.",
+                    _skeletonGraphic);
+            }
+            else
+            {
+                _skeletonGraphic.Skeleton.SetSkin(skin);
+            }
+        }
+
+        _skeletonGraphic.Skeleton.SetSlotsToSetupPose();
+        _skeletonGraphic.AnimationState.ClearTracks();
+        _skeletonGraphic.Skeleton.SetToSetupPose();
+
+        if (string.IsNullOrWhiteSpace(portrait.startingAnimation))
+            return;
+
+        Spine.Animation animation = _skeletonGraphic.Skeleton.Data.FindAnimation(portrait.startingAnimation);
+        if (animation == null)
+        {
+            Debug.LogWarning(
+                $"[ConversationUI] Animation '{portrait.startingAnimation}' tidak ditemukan untuk NPC ID '{npcData.NpcId}'.",
+                _skeletonGraphic);
+            return;
+        }
+
+        _skeletonGraphic.AnimationState.SetAnimation(0, animation, true);
     }
 
     private void ShowCurrentLine()

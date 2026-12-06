@@ -1,5 +1,6 @@
 using System.Threading;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public enum SkillTargetType
 {
@@ -104,8 +105,9 @@ public class SkillDataSO : ScriptableObject
     public GameObject skillPrefab;
     public GameObject ghostPreviewPrefab;
     public GameObject damageTextPrefab;
-    [Tooltip("Di-spawn sekali pakai di attack point untuk skill melee (bukan projectile).")]
-    public GameObject meleeVfxPrefab;
+    [FormerlySerializedAs("meleeVfxPrefab")]
+    [Tooltip("VFX untuk skill. Jika projectile, VFX akan menjadi child dari projectile.")]
+    public GameObject vfxPrefab;
     [Tooltip("Offset world-space (tidak ikut rotasi aim) untuk posisi spawn VFX melee. Pakai Y negatif untuk efek yang menempel ke tanah (mis. Hammer Smash).")]
     public Vector3 meleeVfxSpawnOffset = Vector3.zero;
     [Tooltip("Jarak dorong tambahan ke depan (mengikuti arah hadap/aim horizontal) agar efek tidak terlalu menempel ke player.")]
@@ -147,10 +149,12 @@ public class SkillDataSO : ScriptableObject
                 bool isAOE = (targetMode == TargetMode.AOE_TARGET);
                 projectile.Setup(user, finalDamage, maxRange, isAOE, isLucky, damageTextPrefab);
             }
+
+            SpawnProjectileVfx(spawned);
             return true;
         }
 
-        if (meleeVfxPrefab != null)
+        if (vfxPrefab != null)
         {
             Vector3 fxPos = spawnPos + meleeVfxSpawnOffset;
             float dirX;
@@ -167,7 +171,7 @@ public class SkillDataSO : ScriptableObject
             if (meleeVfxForwardDistance != 0f)
                 fxPos.x += dirX * meleeVfxForwardDistance;
 
-            GameObject fx = Instantiate(meleeVfxPrefab, fxPos, Quaternion.identity);
+            GameObject fx = Instantiate(vfxPrefab, fxPos, Quaternion.identity);
 
             // Mirror for left-facing attacks (no Z rotation, so no vertical flip).
             if (dirX < 0f)
@@ -237,6 +241,13 @@ public class SkillDataSO : ScriptableObject
         }
 
         return true;
+    }
+
+    private void SpawnProjectileVfx(GameObject projectile)
+    {
+        if (vfxPrefab == null || projectile == null) return;
+
+        Instantiate(vfxPrefab, projectile.transform.position, projectile.transform.rotation, projectile.transform);
     }
 
     public void ShowDamageText(Vector3 targetPos, int damage, bool isLucky)

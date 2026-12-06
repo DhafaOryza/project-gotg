@@ -9,7 +9,7 @@ using UnityEngine;
 /// tanpa harus membuka asset skill satu per satu.
 ///
 /// Field yang dipetakan:
-/// - meleeVfxPrefab : VFX yang di-spawn saat skill melee dipakai.
+/// - vfxPrefab      : VFX yang di-spawn saat skill digunakan.
 /// - skillPrefab    : prefab gameplay skill (projectile / wrapper hitbox).
 ///
 /// Perubahan ditulis langsung ke asset SkillDataSO lewat SerializedObject,
@@ -33,7 +33,7 @@ public class SkillVfxMappingWindow : EditorWindow
 
     private static readonly GUIContent VfxFieldLabel = new GUIContent(
         "VFX Prefab",
-        "VFX GameObject yang di-spawn saat skill melee dipakai (SkillDataSO.meleeVfxPrefab). " +
+        "VFX GameObject yang di-spawn saat skill dipakai (SkillDataSO.vfxPrefab). " +
         "Drag prefab dari folder Assets/10_VFX ke field ini.");
 
     private static readonly GUIContent SkillPrefabLabel = new GUIContent(
@@ -213,7 +213,7 @@ public class SkillVfxMappingWindow : EditorWindow
         SerializedObject serializedSkill = GetSerializedSkill(skill);
         serializedSkill.Update();
 
-        SerializedProperty vfxProperty = serializedSkill.FindProperty("meleeVfxPrefab");
+        SerializedProperty vfxProperty = serializedSkill.FindProperty("vfxPrefab");
         SerializedProperty skillPrefabProperty = serializedSkill.FindProperty("skillPrefab");
         SerializedProperty offsetProperty = serializedSkill.FindProperty("meleeVfxSpawnOffset");
         SerializedProperty forwardProperty = serializedSkill.FindProperty("meleeVfxForwardDistance");
@@ -275,8 +275,8 @@ public class SkillVfxMappingWindow : EditorWindow
 
                 EditorGUILayout.BeginVertical(GUILayout.Width(54));
                 {
-                    UnityEngine.Object pingTarget = skill.meleeVfxPrefab != null
-                        ? (UnityEngine.Object)skill.meleeVfxPrefab
+                    UnityEngine.Object pingTarget = skill.vfxPrefab != null
+                        ? (UnityEngine.Object)skill.vfxPrefab
                         : skill;
 
                     if (GUILayout.Button(new GUIContent("Ping", "Ping VFX prefab (atau asset skill bila VFX kosong)."), EditorStyles.miniButton))
@@ -370,21 +370,20 @@ public class SkillVfxMappingWindow : EditorWindow
     {
         if (bulkVfx == null) return;
 
-        List<SkillDataSO> targets = filteredSkills.Where(skill => !skill.isProjectile).ToList();
+        List<SkillDataSO> targets = filteredSkills;
 
         if (targets.Count == 0)
         {
             EditorUtility.DisplayDialog(
                 "Bulk Assign VFX",
-                "Semua skill yang tampil adalah projectile. Bulk assign hanya mengisi meleeVfxPrefab untuk skill melee.",
+                "Tidak ada skill yang cocok dengan filter saat ini.",
                 "OK");
             return;
         }
 
         bool confirm = EditorUtility.DisplayDialog(
             "Bulk Assign VFX",
-            $"Terapkan VFX \"{bulkVfx.name}\" ke {targets.Count} skill melee yang sedang tampil?\n\n" +
-            "Skill projectile akan dilewati.",
+            $"Terapkan VFX \"{bulkVfx.name}\" ke {targets.Count} skill yang sedang tampil?",
             "Apply",
             "Cancel");
 
@@ -393,7 +392,7 @@ public class SkillVfxMappingWindow : EditorWindow
         foreach (SkillDataSO skill in targets)
         {
             Undo.RecordObject(skill, "Bulk Assign Skill VFX");
-            skill.meleeVfxPrefab = bulkVfx;
+            skill.vfxPrefab = bulkVfx;
             EditorUtility.SetDirty(skill);
         }
 
@@ -441,7 +440,7 @@ public class SkillVfxMappingWindow : EditorWindow
     private static bool HasMapping(SkillDataSO skill)
     {
         // Projectile memakai skillPrefab; skill melee memakai VFX prefab.
-        return skill.isProjectile ? skill.skillPrefab != null : skill.meleeVfxPrefab != null;
+        return skill.vfxPrefab != null;
     }
 
     private static void PingObject(UnityEngine.Object target)
