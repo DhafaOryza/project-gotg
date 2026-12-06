@@ -58,7 +58,7 @@ public class ItemDataSO : ScriptableObject
 
                 if (healVfxPrefab != null)
                 {
-                    GameObject fx = Instantiate(healVfxPrefab, user.transform.position + Vector3.up * 0.9f, Quaternion.identity);
+                    GameObject fx = Instantiate(healVfxPrefab, user.transform.position, Quaternion.identity);
                     fx.transform.SetParent(user.transform, true);
                     Destroy(fx, 2.5f);
                 }

@@ -21,11 +21,14 @@ MonoBehaviour:
   upgradeCost: 500
   tier: 1
   typeRange: 0
-  skillType: 0
+  skillType: 9
   targetMode: 0
   isProjectile: 0
   executionType: 1
+  animationType: 0
+  attackVariant: 1
   icon: {fileID: 0}
+  price: 100
   locked: 1
   targetType: 0
   cooldown: 3
@@ -35,6 +38,9 @@ MonoBehaviour:
   skillPrefab: {fileID: 0}
   ghostPreviewPrefab: {fileID: 0}
   damageTextPrefab: {fileID: 0}
+  meleeVfxPrefab: {fileID: 0}
+  meleeVfxSpawnOffset: {x: 0, y: 0, z: 0}
+  meleeVfxForwardDistance: 0
   triggerType: 1
   triggerChance: 100
   duration: 5

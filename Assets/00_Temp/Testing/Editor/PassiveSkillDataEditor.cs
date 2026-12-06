@@ -10,7 +10,6 @@ public class PassiveSkillDataEditor : Editor
         serializedObject.Update();
 
         // 1. TAMPILKAN INFO UTAMA
-        EditorGUILayout.LabelField("General Info", EditorStyles.boldLabel);
         EditorGUILayout.PropertyField(serializedObject.FindProperty("skillId"));
         EditorGUILayout.PropertyField(serializedObject.FindProperty("displayName"));
         EditorGUILayout.PropertyField(serializedObject.FindProperty("description"));

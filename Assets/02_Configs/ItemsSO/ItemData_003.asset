@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f8092fa851a93d45a960cef1ae4a67b, type: 3}
+  m_Name: ItemData_003
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDataSO
+  itemId: 002
+  displayName: Item_002
+  icon: {fileID: 1202832845, guid: 652eea19542958447b3419418b99c0fa, type: 3}
+  description: Set a bear trap to temporarily immobilize the enemy
+  maxStack: 5
+  category: 0
+  ItemPrefabs: {fileID: 6022617772541275176, guid: a7ff16326b2bee8a6abf7d8fbc7548a3, type: 3}
+  itemType: 2
+  price: 250
+  stack: 5
+  baseValue: 0
+  healVfxPrefab: {fileID: 8741029974788037966, guid: 8116d8741f96e9c43b145f40a5d87c7d, type: 3}

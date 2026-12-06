@@ -8,5 +8,6 @@ public enum SkillType
     SUMMON,
     BUFF,
     TRAP,
-    RECOVERY
+    RECOVERY,
+    PASSIVE
 }

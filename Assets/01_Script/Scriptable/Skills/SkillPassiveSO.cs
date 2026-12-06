@@ -6,6 +6,7 @@ public enum PassiveTriggerType
     OnKillEnemy,    
     ConstantBuff    
 }
+
 [CreateAssetMenu(fileName = "NewPassiveSkill", menuName = "Data/Skill/Passive Skill Data")]
 public class SkillPassiveSO : SkillDataSO
 {

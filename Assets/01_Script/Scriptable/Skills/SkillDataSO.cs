@@ -50,7 +50,7 @@ public class SkillDataSO : ScriptableObject
     public AnimationType animationType = AnimationType.Attack;
 
     [Tooltip("Nomor varian pada Base_Player_Controller. Jika AnimationType=Attack → pakai \"Attack Variant\" (1=Attack_001). Jika Skill → pakai \"Skill Variant\" (1=Skill_001).")]
-    [Min(1)]
+    [Min(0)]
     public int attackVariant = 1;
 
     [Header("UI & Visual")]

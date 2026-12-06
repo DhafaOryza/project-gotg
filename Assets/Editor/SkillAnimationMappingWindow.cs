@@ -84,7 +84,7 @@ public class SkillAnimationMappingWindow : EditorWindow
             EditorGUILayout.LabelField("Type:", EditorStyles.toolbarButton, GUILayout.Width(40));
             
             // Handle "All" option (null) - use a special first item
-            var options = new List<SkillType> { SkillType.PHYSICAL, SkillType.MAGIC, SkillType.NATURE, SkillType.SUPPORT, SkillType.DEFENSE, SkillType.SUMMON, SkillType.BUFF, SkillType.TRAP, SkillType.RECOVERY };
+            var options = new List<SkillType> { SkillType.PHYSICAL, SkillType.MAGIC, SkillType.NATURE, SkillType.SUPPORT, SkillType.DEFENSE, SkillType.SUMMON, SkillType.BUFF, SkillType.TRAP, SkillType.RECOVERY, SkillType.PASSIVE };
             int selectedIndex = skillTypeFilter.HasValue ? options.IndexOf(skillTypeFilter.Value) + 1 : 0;
             
             // Use a popup with "All" as first option
