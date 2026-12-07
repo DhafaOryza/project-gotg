@@ -149,7 +149,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainMenuManager
   _audioManager: {fileID: 1994234261}
-  _SettingsManager: {fileID: 0}
+  _SettingsManager: {fileID: 6934191629032510097}
 --- !u!4 &45614378
 Transform:
   m_ObjectHideFlags: 0
@@ -7791,7 +7791,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SettingsData
   _settingsCanvas: {fileID: 5138477008563729886}
   _mainMenuButton: {fileID: 694463566700675334}
-  _exitButton: {fileID: 0}
+  _exitButton: {fileID: 702489058359968747}
   _menuButtonSection: {fileID: 6062898687929350004}
   _mainMenuSceneName: MainMenu
   _audioMixer: {fileID: 24100000, guid: 3c0e8fb645554c7a385efaac479573d7, type: 2}
