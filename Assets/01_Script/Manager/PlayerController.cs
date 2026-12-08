@@ -296,10 +296,15 @@ public class PlayerController : MonoBehaviour
 
     public string GetInteractBindingPath()
     {
-        if (interactAction == null)
+        return GetBindingPath(interactAction);
+    }
+
+    private string GetBindingPath(InputAction action)
+    {
+        if (action == null)
             return string.Empty;
 
-        foreach (InputBinding binding in interactAction.bindings)
+        foreach (InputBinding binding in action.bindings)
         {
             if (binding.isComposite || binding.isPartOfComposite)
                 continue;
@@ -340,9 +345,32 @@ public class PlayerController : MonoBehaviour
 
     public KeyCode GetInteractKeyCode()
     {
-        string bindingPath = GetInteractBindingPath();
+        return GetKeyCodeFromBindingPath(GetInteractBindingPath(), interact);
+    }
+
+    public KeyCode GetSkillKeyCode(int slot)
+    {
+        if (slot < 0 || slot >= SkillSlotCount)
+            return KeyCode.None;
+
+        InputAction skillAction = skillActions[slot];
+        string bindingPath = GetBindingPath(skillAction);
+        return GetKeyCodeFromBindingPath(bindingPath, GetSkillKey(slot));
+    }
+
+    public KeyCode GetItemKeyCode(int slot)
+    {
+        if (slot < 0 || slot >= SkillSlotCount)
+            return KeyCode.None;
+
+        string bindingPath = GetBindingPath(itemActions[slot]);
+        return GetKeyCodeFromBindingPath(bindingPath, KeyCode.None);
+    }
+
+    private KeyCode GetKeyCodeFromBindingPath(string bindingPath, KeyCode keyboardFallback)
+    {
         if (string.IsNullOrEmpty(bindingPath))
-            return IsUsingController ? KeyCode.None : interact;
+            return IsUsingController ? KeyCode.None : keyboardFallback;
 
         string controlName = bindingPath.Substring(bindingPath.LastIndexOf('/') + 1);
         if (IsUsingController)
@@ -366,7 +394,7 @@ public class PlayerController : MonoBehaviour
 
         return Enum.TryParse(controlName, true, out KeyCode keyCode) && keyCode != KeyCode.None
             ? keyCode
-            : interact;
+            : keyboardFallback;
     }
 
     private static KeyCode GetControllerKeyCode(string controlName)

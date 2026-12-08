@@ -8,7 +8,7 @@ public class SkillSlotUI : MonoBehaviour, IDropHandler
     [Header("References")]
     [SerializeField] private Image skillIcon;
     [SerializeField] private TextMeshProUGUI skillName;
-    [SerializeField] private TextMeshProUGUI keyBind;
+    [SerializeField] private KeySignMappingUI keyBind;
     [SerializeField] private GameObject info;
     [SerializeField] private GameObject none;
     [SerializeField] private Button removeButton;
@@ -60,11 +60,14 @@ public class SkillSlotUI : MonoBehaviour, IDropHandler
             bool hasKey = !string.IsNullOrEmpty(setKeyBind);
             keyBind.gameObject.SetActive(hasKey);
 
-            if (keyBind.transform.parent != transform)
+            if (keyBind.transform.parent != null && keyBind.transform.parent != transform)
                 keyBind.transform.parent.gameObject.SetActive(hasKey);
 
-            if (hasKey)
-                keyBind.text = setKeyBind;
+            var playerController = GameManager.Instance?.playerController;
+            if (hasKey && playerController != null)
+                keyBind.UpdateMapping(
+                    playerController.IsUsingController,
+                    playerController.GetSkillKeyCode(index));
         }
         
         if (currentData != null)

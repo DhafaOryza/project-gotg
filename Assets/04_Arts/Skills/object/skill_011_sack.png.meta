@@ -1,16 +1,10 @@
 fileFormatVersion: 2
-guid: 2c82d06c7de4ea24b82970f0280bb9c5
+guid: b2808aa293767c545828ff0545c28aea
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -8603457483741312229
-    second: skill_003_pitchfork_0
-  - first:
-      213: -4054130764043557662
-    second: skill_003_pitchfork_1
-  - first:
-      213: 63414629042028171
-    second: skill_003_pitchfork_2
+      213: 567949786161770811
+    second: skill_011_sack_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -102,17 +96,30 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WindowsStoreApps
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: skill_003_pitchfork_0
+      name: skill_011_sack_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 53
-        width: 122
-        height: 23
+        x: 30
+        y: 24
+        width: 69
+        height: 94
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -121,52 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: b1b4c6960016a9880800000000000000
-      internalID: -8603457483741312229
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: skill_003_pitchfork_1
-      rect:
-        serializedVersion: 2
-        x: 69
-        y: 73
-        width: 53
-        height: 15
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 2e46330cc85dcb7c0800000000000000
-      internalID: -4054130764043557662
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: skill_003_pitchfork_2
-      rect:
-        serializedVersion: 2
-        x: 69
-        y: 41
-        width: 53
-        height: 15
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: b8efc95e44b41e000800000000000000
-      internalID: 63414629042028171
+      spriteID: b317e664253c1e700800000000000000
+      internalID: 567949786161770811
       vertices: []
       indices: 
       edges: []
@@ -185,9 +148,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      skill_003_pitchfork_0: -8603457483741312229
-      skill_003_pitchfork_1: -4054130764043557662
-      skill_003_pitchfork_2: 63414629042028171
+      skill_011_sack_0: 567949786161770811
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

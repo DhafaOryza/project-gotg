@@ -53,14 +53,14 @@ public class ItemLoadoutPanel : MonoBehaviour
 
         foreach (var owned in itemManager.Inventory)
         {
-            if (owned == null || owned.data == null || !owned.HasStock) 
+            if (owned == null || owned.data == null || !owned.HasStock)
                 continue;
 
-            if (itemManager.IsEquipped(owned.data)) 
+            if (itemManager.IsEquipped(owned.data))
                 continue;
 
             ItemCardUI card = Instantiate(itemCardPrefab, itemContainer);
-            
+
             card.InitializeShop(owned.data, owned.currentStack);
 
             card.SetDraggable(true);
@@ -154,6 +154,7 @@ public class ItemLoadoutPanel : MonoBehaviour
 
         var itemManager = GameManager.Instance?.itemManager;
         if (itemManager == null) return;
+        var playerController = GameManager.Instance?.playerController;
 
         for (int i = 0; i < ItemManager.MaxSlots; i++)
         {
@@ -162,7 +163,10 @@ public class ItemLoadoutPanel : MonoBehaviour
             int stack = data != null ? runtime.currentStack : 0;
 
             ItemSlotUI slot = Instantiate(itemSlotPrefab, itemSlotContainer);
-            slot.SetupLoadoutSlot(i, $"Item {i + 1}", data, stack);
+            string keyBind = playerController != null
+                ? playerController.GetItemDisplayName(i)
+                : $"{i + 1}";
+            slot.SetupLoadoutSlot(i, keyBind, data, stack);
         }
     }
 

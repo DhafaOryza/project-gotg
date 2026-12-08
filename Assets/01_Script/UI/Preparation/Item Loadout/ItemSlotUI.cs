@@ -9,7 +9,7 @@ public class ItemSlotUI : MonoBehaviour, IDropHandler
     [SerializeField] private Image _itemIcon;
     [SerializeField] private TextMeshProUGUI _itemNameText;
     [SerializeField] private TextMeshProUGUI _txtCurrentStack;
-    [SerializeField] private TextMeshProUGUI _txtSlotLabel;
+    [SerializeField] private KeySignMappingUI _keyBind;
     [SerializeField] private GameObject _info;
     [SerializeField] private GameObject _none;
     [SerializeField] private Button _btnRemove;
@@ -30,16 +30,28 @@ public class ItemSlotUI : MonoBehaviour, IDropHandler
     }
 
     /// <summary>
-    /// Sets up the loadout slot with item data, slot index, label, and stack amount for PreparationUI.
+    /// Sets up the loadout slot with its key binding, item data, and stack amount.
     /// </summary>
-    public void SetupLoadoutSlot(int slotIndex, string slotLabel, ItemDataSO data, int currentStack)
+    public void SetupLoadoutSlot(int slotIndex, string keyBindLabel, ItemDataSO data, int currentStack)
     {
         _loadoutSlotIndex = slotIndex;
         _currentData = data;
         gameObject.SetActive(true);
 
-        if (_txtSlotLabel != null)
-            _txtSlotLabel.text = slotLabel;
+        if (_keyBind != null)
+        {
+            bool hasKey = !string.IsNullOrEmpty(keyBindLabel);
+            _keyBind.gameObject.SetActive(hasKey);
+
+            if (_keyBind.transform.parent != null && _keyBind.transform.parent != transform)
+                _keyBind.transform.parent.gameObject.SetActive(hasKey);
+
+            var playerController = GameManager.Instance?.playerController;
+            if (hasKey && playerController != null)
+                _keyBind.UpdateMapping(
+                    playerController.IsUsingController,
+                    playerController.GetItemKeyCode(slotIndex));
+        }
 
         bool hasItem = data != null;
 

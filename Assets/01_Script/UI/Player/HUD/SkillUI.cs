@@ -6,7 +6,7 @@ using UnityEngine.UI;
 public class SkillUI : MonoBehaviour
 {
     [SerializeField] private Image skillIcon;
-    [SerializeField] private TextMeshProUGUI txtKey;
+    [SerializeField] private KeySignMappingUI keyBind;
 
     [SerializeField] private GameObject none;
 
@@ -17,22 +17,24 @@ public class SkillUI : MonoBehaviour
     private PlayerBaseEntity playerentity;
     private SkillDataSO currentSkillData;
 
-    public void Setup(int slot, string keyBind, SkillDataSO currentSkill = null)
+    public void Setup(int slot, string keyBindLabel, SkillDataSO currentSkill = null)
     {
         slotIndex = slot;
         currentSkillData = currentSkill;
 
-        if (txtKey != null)
+        if (keyBind != null)
         {
-            bool hasKey = !string.IsNullOrEmpty(keyBind);
+            bool hasKey = !string.IsNullOrEmpty(keyBindLabel);
+            keyBind.gameObject.SetActive(hasKey);
 
-            if (txtKey.transform.parent != null && txtKey.transform.parent != transform)
-                txtKey.transform.parent.gameObject.SetActive(hasKey);
-            else
-                txtKey.gameObject.SetActive(hasKey);
+            if (keyBind.transform.parent != null && keyBind.transform.parent != transform)
+                keyBind.transform.parent.gameObject.SetActive(hasKey);
 
-            if (hasKey)
-                txtKey.text = keyBind;
+            var playerController = GameManager.Instance?.playerController;
+            if (hasKey && playerController != null)
+                keyBind.UpdateMapping(
+                    playerController.IsUsingController,
+                    playerController.GetSkillKeyCode(slot));
         }
 
         if (playerentity == null)

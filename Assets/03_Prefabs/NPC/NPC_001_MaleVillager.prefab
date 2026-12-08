@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 8035026994464003912}
   - component: {fileID: 7294490186604999524}
   - component: {fileID: 9068559417264231257}
-  m_Layer: 10
+  m_Layer: 5
   m_Name: Interact Sign
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -213,7 +213,7 @@ MonoBehaviour:
   currentHealth: 0
   defaultKnockbackDuration: 0.2
   _interactSign: {fileID: 2230371896159965724}
-  _keySignMapping: {fileID: 9068559417264231257}
+  keySignMapping: {fileID: 0}
   _txtCharacterName: {fileID: 1639951566001853969}
   _interactionRadius: 2
   isInteractable: 1
@@ -249,7 +249,7 @@ GameObject:
   - component: {fileID: 7983176351172965289}
   - component: {fileID: 3808350366084434409}
   - component: {fileID: 564326529941892812}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: Spine Mecanim (Char_Man)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -423,7 +423,7 @@ GameObject:
   - component: {fileID: 4950796433378941186}
   - component: {fileID: 1573863561104275248}
   - component: {fileID: 1639951566001853969}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Character Name - Text (TMP)
   m_TagString: Untagged
   m_Icon: {fileID: 0}

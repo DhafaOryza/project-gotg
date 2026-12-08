@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: fbb7eb534da9d404daf3bf24ebd72e74
+guid: a5afc750a884e934a9a440667fa96415
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 4026644958814411310
-    second: skill_013_wheelbarrow_0
+      213: -5350573958767827007
+    second: skill_004_axe_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -96,17 +96,30 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WindowsStoreApps
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: skill_013_wheelbarrow_0
+      name: skill_004_axe_0
       rect:
         serializedVersion: 2
-        x: 7
-        y: 24
-        width: 89
-        height: 70
+        x: 31
+        y: 21
+        width: 78
+        height: 88
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -115,8 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: e2a10c6814481e730800000000000000
-      internalID: 4026644958814411310
+      spriteID: 1c720334551feb5b0800000000000000
+      internalID: -5350573958767827007
       vertices: []
       indices: 
       edges: []
@@ -135,7 +148,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      skill_013_wheelbarrow_0: 4026644958814411310
+      skill_004_axe_0: -5350573958767827007
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
