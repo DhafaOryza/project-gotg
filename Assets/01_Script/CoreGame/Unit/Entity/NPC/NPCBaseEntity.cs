@@ -5,7 +5,7 @@ public class NPCBaseEntity : BaseEntity, IInteractable
 {
     [Header("References")]
     [SerializeField] private GameObject _interactSign;
-    [SerializeField] private TextMeshPro _txtSign;
+    [SerializeField] private KeySignMappingUI keySignMapping;
     [SerializeField] private TextMeshPro _txtCharacterName;
 
     [Header("Interaction Settings")]
@@ -48,7 +48,7 @@ public class NPCBaseEntity : BaseEntity, IInteractable
         if (_interactSign != null) _interactSign.SetActive(false);
         signVisible = false;
 
-        UpdateSignText();
+        UpdateKeySignMapping();
         UpdateCharacterName();
 
         if (_player == null) _player = GameManager.Instance?.levelSpawnerManager.GetCurrentPlayer();
@@ -71,6 +71,8 @@ public class NPCBaseEntity : BaseEntity, IInteractable
         bool shouldShow = isInteractable && _player.CanAct && inRange && !signSuppressed;
         SetSign(shouldShow);
         SetName(shouldShow);
+        if (shouldShow)
+            UpdateKeySignMapping();
     }
 
 
@@ -101,19 +103,21 @@ public class NPCBaseEntity : BaseEntity, IInteractable
     {
         if (_interactSign == null) return;
 
-        if (visible) UpdateSignText();
+        if (visible) UpdateKeySignMapping();
 
         _interactSign.SetActive(visible);
     }
 
-    private void UpdateSignText()
+    private void UpdateKeySignMapping()
     {
-        if (_txtSign == null) return;
+        if (keySignMapping == null) return;
 
         var playerController = GameManager.Instance?.playerController;
         if (playerController == null) return;
 
-        _txtSign.text = playerController.GetInteractDisplayName();
+        keySignMapping.UpdateMapping(
+            playerController.IsUsingController,
+            playerController.GetInteractKeyCode());
     }
 
     private void SetName(bool visible)

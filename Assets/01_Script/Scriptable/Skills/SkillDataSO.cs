@@ -105,7 +105,7 @@ public class SkillDataSO : ScriptableObject
     public GameObject skillPrefab;
     public GameObject ghostPreviewPrefab;
     public GameObject damageTextPrefab;
-    [FormerlySerializedAs("meleeVfxPrefab")]
+    [FormerlySerializedAs("VfxPrefab")]
     [Tooltip("VFX untuk skill. Jika projectile, VFX akan menjadi child dari projectile.")]
     public GameObject vfxPrefab;
     [Tooltip("Offset world-space (tidak ikut rotasi aim) untuk posisi spawn VFX melee. Pakai Y negatif untuk efek yang menempel ke tanah (mis. Hammer Smash).")]

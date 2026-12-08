@@ -136,18 +136,18 @@ MonoBehaviour:
   currentHealth: 0
   defaultKnockbackDuration: 0.2
   _interactSign: {fileID: 81178549500941036}
-  _txtSign: {fileID: 7948568335205139330}
+  keySignMapping: {fileID: 7064536652438131625}
   _txtCharacterName: {fileID: 653584189024720609}
   _interactionRadius: 2
   isInteractable: 1
---- !u!114 &7948568335205139330 stripped
+--- !u!114 &7064536652438131625 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8186775359267636082, guid: 6aabe1aaf132b6aebb81a9c66c781932, type: 3}
+  m_CorrespondingSourceObject: {fileID: 9068559417264231257, guid: 6aabe1aaf132b6aebb81a9c66c781932, type: 3}
   m_PrefabInstance: {fileID: 2293379056093331696}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 81178549500941036}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9541d86e2fd84c1d9990edf0852d74ab, type: 3}
+  m_Script: {fileID: 11500000, guid: 6f49290116804034f9e8897d41b22a2f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshPro
+  m_EditorClassIdentifier: Assembly-CSharp::KeySignMappingUI

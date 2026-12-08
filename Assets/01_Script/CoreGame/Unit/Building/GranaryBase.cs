@@ -7,7 +7,7 @@ public class GranaryBase : BuildingBase, IInteractable
 {
     [Header("Reference")]
     [SerializeField] private GameObject Sign;
-    [SerializeField] private TextMeshPro txtSign;
+    [SerializeField] private KeySignMappingUI keySignMapping;
     [SerializeField] private TextMeshPro txtBuildingName;
 
     [Header("Interaction")]
@@ -32,7 +32,7 @@ public class GranaryBase : BuildingBase, IInteractable
         if (txtBuildingName != null) txtBuildingName.enabled = false;
         signVisible = false;
 
-        UpdateSignText();
+        UpdateKeySignMapping();
         UpdateBuildingName();
 
         if (player == null)
@@ -64,6 +64,8 @@ public class GranaryBase : BuildingBase, IInteractable
         bool shouldShow = isInteractable && player.CanAct && inRange && !signSuppressed;
         SetSign(shouldShow);
         SetName(shouldShow);
+        if (shouldShow)
+            UpdateKeySignMapping();
     }
 
     private bool IsPlayerInRange()
@@ -78,22 +80,23 @@ public class GranaryBase : BuildingBase, IInteractable
     {
         if (Sign == null || signVisible == visible) return;
 
-        // Teks tombol diperbarui tepat sebelum sign muncul: aman dari urutan Start antar objek
-        // dan ikut berubah kalau tombol interact diganti di Inspector.
-        if (visible) UpdateSignText();
+        // Ikon tombol diperbarui tepat sebelum sign muncul.
+        if (visible) UpdateKeySignMapping();
 
         Sign.SetActive(visible);
         signVisible = visible;
     }
 
-    private void UpdateSignText()
+    private void UpdateKeySignMapping()
     {
-        if (txtSign == null) return;
+        if (keySignMapping == null) return;
 
         var playerController = GameManager.Instance?.playerController;
         if (playerController == null) return;
 
-        txtSign.text = playerController.GetInteractDisplayName();
+        keySignMapping.UpdateMapping(
+            playerController.IsUsingController,
+            playerController.GetInteractKeyCode());
     }
 
     private void SetName(bool visible)

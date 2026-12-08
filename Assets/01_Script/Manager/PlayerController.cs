@@ -1,8 +1,29 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class PlayerController : MonoBehaviour
 {
+    private static readonly string[] ControllerControlNames =
+    {
+        "buttonSouth",
+        "buttonEast",
+        "buttonWest",
+        "buttonNorth",
+        "leftShoulder",
+        "rightShoulder",
+        "select",
+        "start",
+        "leftStickPress",
+        "rightStickPress",
+        "leftTrigger",
+        "rightTrigger",
+        "up",
+        "down",
+        "left",
+        "right"
+    };
+
     [Header("Input Actions")]
     [SerializeField] private InputActionAsset inputActions;
     [SerializeField] private string actionMapName = "Player";
@@ -271,6 +292,92 @@ public class PlayerController : MonoBehaviour
     public string GetInteractDisplayName()
     {
         return interactAction != null ? interactAction.GetBindingDisplayString() : interact.ToString();
+    }
+
+    public string GetInteractBindingPath()
+    {
+        if (interactAction == null)
+            return string.Empty;
+
+        foreach (InputBinding binding in interactAction.bindings)
+        {
+            if (binding.isComposite || binding.isPartOfComposite)
+                continue;
+
+            string path = binding.effectivePath;
+            if (string.IsNullOrEmpty(path))
+                continue;
+
+            if (!string.IsNullOrEmpty(binding.groups))
+            {
+                bool groupMatches = false;
+                foreach (string group in binding.groups.Split(';'))
+                {
+                    if (string.Equals(group, activeBindingGroup, StringComparison.OrdinalIgnoreCase))
+                    {
+                        groupMatches = true;
+                        break;
+                    }
+                }
+
+                if (!groupMatches)
+                    continue;
+                return path;
+            }
+
+            bool usesControllerPath =
+                path.IndexOf("Gamepad", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                path.IndexOf("Joystick", StringComparison.OrdinalIgnoreCase) >= 0;
+            bool usesKeyboardPath =
+                path.IndexOf("Keyboard", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                path.IndexOf("Mouse", StringComparison.OrdinalIgnoreCase) >= 0;
+            if ((IsUsingController && usesControllerPath) || (!IsUsingController && usesKeyboardPath))
+                return path;
+        }
+
+        return string.Empty;
+    }
+
+    public KeyCode GetInteractKeyCode()
+    {
+        string bindingPath = GetInteractBindingPath();
+        if (string.IsNullOrEmpty(bindingPath))
+            return IsUsingController ? KeyCode.None : interact;
+
+        string controlName = bindingPath.Substring(bindingPath.LastIndexOf('/') + 1);
+        if (IsUsingController)
+            return GetControllerKeyCode(controlName);
+
+        switch (controlName.ToLowerInvariant())
+        {
+            case "enter": return KeyCode.Return;
+            case "numpadenter": return KeyCode.KeypadEnter;
+            case "leftctrl": return KeyCode.LeftControl;
+            case "rightctrl": return KeyCode.RightControl;
+            case "leftalt": return KeyCode.LeftAlt;
+            case "rightalt": return KeyCode.RightAlt;
+        }
+
+        if (controlName.StartsWith("digit", StringComparison.OrdinalIgnoreCase) &&
+            controlName.Length == "digit".Length + 1)
+            controlName = "Alpha" + controlName.Substring("digit".Length);
+        else if (controlName.Length == 1 && char.IsDigit(controlName[0]))
+            controlName = "Alpha" + controlName;
+
+        return Enum.TryParse(controlName, true, out KeyCode keyCode) && keyCode != KeyCode.None
+            ? keyCode
+            : interact;
+    }
+
+    private static KeyCode GetControllerKeyCode(string controlName)
+    {
+        for (int i = 0; i < ControllerControlNames.Length; i++)
+        {
+            if (string.Equals(controlName, ControllerControlNames[i], StringComparison.OrdinalIgnoreCase))
+                return (KeyCode)((int)KeyCode.JoystickButton0 + i);
+        }
+
+        return KeyCode.None;
     }
 
     public string GetSkillDisplayName(int slot)

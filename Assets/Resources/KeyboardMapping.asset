@@ -1,0 +1,83 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 143fa9d16465fd94a8c1db99e206e634, type: 3}
+  m_Name: KeyboardMapping
+  m_EditorClassIdentifier: Assembly-CSharp::KeyMappingSO
+  keyMappings:
+  - key: 97
+    keyIcon: {fileID: 21300000, guid: 5417beb0be562374da76b28e78833228, type: 3}
+  - key: 98
+    keyIcon: {fileID: 21300000, guid: 5b62386c372224a4cbadc7a309d5e528, type: 3}
+  - key: 99
+    keyIcon: {fileID: 21300000, guid: 02ea35f9e3fd0924fb1641a62e7631a5, type: 3}
+  - key: 100
+    keyIcon: {fileID: 21300000, guid: ed789ebb7fdbd4b4f999fb69ab911562, type: 3}
+  - key: 101
+    keyIcon: {fileID: 21300000, guid: 618a12b33bfa65044a51f7562831f1c8, type: 3}
+  - key: 102
+    keyIcon: {fileID: 21300000, guid: 205f4be8212c6a845a3f97214a5efdc2, type: 3}
+  - key: 103
+    keyIcon: {fileID: 21300000, guid: 459f5728ae13a3f418163a6b2d5c0876, type: 3}
+  - key: 104
+    keyIcon: {fileID: 21300000, guid: 8df4aaefd2e02ca4585f6481e9a0350d, type: 3}
+  - key: 105
+    keyIcon: {fileID: 21300000, guid: 79dcfaa722816bd40933afbc2d9714ab, type: 3}
+  - key: 106
+    keyIcon: {fileID: 21300000, guid: 31e08130f39102b43b717ab024f945b0, type: 3}
+  - key: 107
+    keyIcon: {fileID: 21300000, guid: c38ba407718cdee4e8b25ba91c698f24, type: 3}
+  - key: 108
+    keyIcon: {fileID: 21300000, guid: a2783152fb8bf9e418b85e0bc0f4d8c2, type: 3}
+  - key: 109
+    keyIcon: {fileID: 21300000, guid: 87e35ae03fa0b274d9f1a6099ebda7c2, type: 3}
+  - key: 110
+    keyIcon: {fileID: 21300000, guid: e55ebbe3e8861604eb324b28b4501055, type: 3}
+  - key: 111
+    keyIcon: {fileID: 21300000, guid: ce3029d1378d1ac44be60a9bde6f64b6, type: 3}
+  - key: 112
+    keyIcon: {fileID: 21300000, guid: 9463331db5c5914499b160d3abf4df40, type: 3}
+  - key: 113
+    keyIcon: {fileID: 21300000, guid: deb480e2549963b4997e46dc67162b7b, type: 3}
+  - key: 114
+    keyIcon: {fileID: 21300000, guid: 95c6bd8c0afbd91498fd4019c4bc11dd, type: 3}
+  - key: 115
+    keyIcon: {fileID: 21300000, guid: 9297e250c801fb94c819c09df56d6d07, type: 3}
+  - key: 116
+    keyIcon: {fileID: 21300000, guid: 47cd8c196609e9c4e970af0be5cac436, type: 3}
+  - key: 117
+    keyIcon: {fileID: 21300000, guid: 0b566b94e1ada1943a701d0fd52be37a, type: 3}
+  - key: 118
+    keyIcon: {fileID: 21300000, guid: b328cde01e8f7c74d9d6aeecaf6500fd, type: 3}
+  - key: 119
+    keyIcon: {fileID: 21300000, guid: 27bd7c9cb155193488f28c0a9f12c439, type: 3}
+  - key: 120
+    keyIcon: {fileID: 21300000, guid: 3561e45ee7d058144a928667548b62cf, type: 3}
+  - key: 121
+    keyIcon: {fileID: 21300000, guid: fdc414bc1ec7dd84991b7392b5f6d977, type: 3}
+  - key: 122
+    keyIcon: {fileID: 21300000, guid: 0884b5b2955d7ca4f9aa98c51d5c1364, type: 3}
+  - key: 323
+    keyIcon: {fileID: 21300000, guid: 14faf934218b5ba46b20f6db4bed855f, type: 3}
+  - key: 324
+    keyIcon: {fileID: 21300000, guid: 06b53b7fefa18214c80d2792e10eb0c2, type: 3}
+  - key: 325
+    keyIcon: {fileID: 21300000, guid: 26d544e765446a047993da35ca9a7888, type: 3}
+  - key: 27
+    keyIcon: {fileID: 21300000, guid: d8151ff1f3b556f44b368e9821b2e479, type: 3}
+  - key: 32
+    keyIcon: {fileID: 21300000, guid: 1c6261240f9b8de4a9ebd571a1219c28, type: 3}
+  - key: 304
+    keyIcon: {fileID: 21300000, guid: ca657cb7f8e62424eb2174680ca8936d, type: 3}
+  - key: 13
+    keyIcon: {fileID: 21300000, guid: 1fa0daa0c8caea442817dfe18b7bfc62, type: 3}
+  - key: 303
+    keyIcon: {fileID: 21300000, guid: ca657cb7f8e62424eb2174680ca8936d, type: 3}

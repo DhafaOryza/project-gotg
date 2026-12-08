@@ -8,9 +8,6 @@ public class SkillNodeUI : MonoBehaviour
     [Header("Main Panel Reference")]
     [SerializeField] private GameObject _skillTreeMainPanel;
 
-    [Header("Character Profile UI")]
-    [SerializeField] private Image _portraitImage;
-
     [Header("Prefabs & Container")]
     [SerializeField] private SkillNodeSlot _skillSlotPrefab;
     [SerializeField] private GameObject _tierHeaderPrefab;
@@ -69,9 +66,6 @@ public class SkillNodeUI : MonoBehaviour
         SetupButtons();
         GenerateSkillsByTier();
         RefreshCurrencyText();
-
-        if (_npcData != null)
-            SetupProfile(_npcData.NpcPortrait);
 
         PlayerUI.Instance?.SetSelectedObject(firstSelectedButton);
     }
@@ -142,17 +136,6 @@ private bool IsPurchased(SkillDataSO skill)
         foreach (var slot in _spawnedSlots)
         {
             if (slot != null) slot.Refresh();
-        }
-    }
-
-    // ── Profile ───────────────────────────────────────────────────────────
-
-    private void SetupProfile(Sprite portrait)
-    {
-        if (_portraitImage != null)
-        {
-            _portraitImage.gameObject.SetActive(portrait != null);
-            _portraitImage.sprite = portrait;
         }
     }
 

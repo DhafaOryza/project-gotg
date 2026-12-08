@@ -284,8 +284,12 @@ public class GameManager : MonoBehaviour
         // Naik ke night berikutnya (label "Day N" memakai indeks yang sudah diperbarui).
         if (!nightController.ProceedToNextNight())
         {
-            // Semua night selesai -> tampilkan credit instead of transisi ke siang.
-            SceneManager.LoadScene("Credits");
+            // Semua night selesai: transisi dari malam ke siang, lalu tampilkan credit.
+            RunTransition(
+                DayTransitionType.Day,
+                $"Day {nightController.CurrentNightIndex + 1}",
+                onMidpoint: SwitchWorldToDay,
+                onComplete: () => SceneManager.LoadScene("Credits"));
             return;
         }
 
