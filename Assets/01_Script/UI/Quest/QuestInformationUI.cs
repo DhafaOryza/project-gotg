@@ -45,7 +45,7 @@ public class QuestInformationUI : MonoBehaviour
         if (questInfoPanel != null)
             questInfoPanel.SetActive(true);
 
-        Time.timeScale = 0f;
+        TimeScaleManager.SetBaseScale(0f);
     }
 
     /// <summary>
@@ -77,6 +77,6 @@ public class QuestInformationUI : MonoBehaviour
         if (questInfoPanel != null)
             questInfoPanel.SetActive(false);
 
-        Time.timeScale = 1f;
+        TimeScaleManager.SetBaseScale(1f);
     }
 }

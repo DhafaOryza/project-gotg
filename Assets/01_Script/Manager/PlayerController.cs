@@ -544,11 +544,13 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
-        if (!isAiming || playerEntity == null ||
-            activeAimSlot != GetActionSlot(context.action.name, "Skill ") || playerEntity.HasPendingSkill)
+        // Hanya tombol yang sedang dipakai untuk aim yang memicu eksekusi skill.
+        if (!isAiming || activeAimSlot != GetActionSlot(context.action.name, "Skill "))
             return;
 
-        if (!playerEntity.CanAct)
+        // Kalau skill lain sudah pending atau player tidak bisa bertindak,
+        // tetap bersihkan aiming supaya slow-mo TIDAK nyangkut.
+        if (playerEntity == null || playerEntity.HasPendingSkill || !playerEntity.CanAct)
         {
             CancelAiming();
             return;
@@ -586,8 +588,7 @@ public class PlayerController : MonoBehaviour
         activeAimSlot = slotIndex;
         currentAimDirection = GetFacingAimDirection();
 
-        Time.timeScale = slowMoScale;
-        Time.fixedDeltaTime = 0.02f * Time.timeScale;
+        TimeScaleManager.SetBaseScale(slowMoScale);
 
         CalculateAimDirection();
 
@@ -892,8 +893,7 @@ public class PlayerController : MonoBehaviour
 
     private void ResetTimeScale()
     {
-        Time.timeScale = 1.0f;
-        Time.fixedDeltaTime = 0.02f;
+        TimeScaleManager.SetBaseScale(1f);
     }
 
     private KeyCode GetSkillKey(int slot)
