@@ -305,6 +305,7 @@ GameObject:
   - component: {fileID: 4332517349307474710}
   - component: {fileID: 3855370040607047091}
   - component: {fileID: 1791390720007012664}
+  - component: {fileID: 7815670938720339627}
   m_Layer: 0
   m_Name: Stat Node
   m_TagString: Untagged
@@ -462,6 +463,22 @@ MonoBehaviour:
   _maxLevelText: MAX
   _affordableColor: {r: 1, g: 1, b: 1, a: 1}
   _unaffordableColor: {r: 1, g: 0.4, b: 0.4, a: 1}
+--- !u!114 &7815670938720339627
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1854963007185525667}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58b286bdbd6439f4fa05205acb83fdc3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonHoverScaler
+  normalScale: {x: 1, y: 1, z: 1}
+  hoveredScale: {x: 1.1, y: 1.1, z: 1}
+  pressedScale: {x: 0.92, y: 0.92, z: 1}
+  transitionSpeed: 16
 --- !u!1 &5287419567243000312
 GameObject:
   m_ObjectHideFlags: 0
