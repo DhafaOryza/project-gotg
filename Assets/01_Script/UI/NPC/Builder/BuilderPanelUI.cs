@@ -62,8 +62,7 @@ public class BuilderPanelUI : MonoBehaviour
         if (_currencyManager != null)
             _currencyManager.OnChange += RefreshCurrency;
 
-        if (_granary == null)
-            _granary = FindAnyObjectByType<GranaryBase>();
+        ResolveGranary();
 
         Initialize();
     }
@@ -78,6 +77,9 @@ public class BuilderPanelUI : MonoBehaviour
 
     public void Initialize()
     {
+        // Keep granary in sync with the actual spawned granary (same source as HUD).
+        ResolveGranary();
+
         // InitializeStatsNodes();
         RefreshCurrency();
 
@@ -87,6 +89,23 @@ public class BuilderPanelUI : MonoBehaviour
         PlayerUI.Instance?.SetSelectedObject(firstSelectedButton);
 
         ShowLevelUpPanel();
+    }
+
+    private void ResolveGranary()
+    {
+        var spawnedGranary = GameManager.Instance != null
+            ? GameManager.Instance.levelSpawnerManager?.GetCurrentGranary()
+            : null;
+
+        if (spawnedGranary != null)
+        {
+            _granary = spawnedGranary;
+            return;
+        }
+
+        // Fallback for scenes where the granary is not spawned through LevelSpawnerManager.
+        if (_granary == null)
+            _granary = FindAnyObjectByType<GranaryBase>();
     }
 
     private void CloseUI()

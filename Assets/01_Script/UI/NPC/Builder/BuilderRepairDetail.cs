@@ -118,12 +118,10 @@ public class BuilderRepairDetail : MonoBehaviour
 
         if (_repairButton != null)
         {
-            // Tentukan apakah tombol masih bisa di-interact
-            bool canInteract = hasGranary
-                && !_granary.IsMaxLevel
-                && _granary.CanLevelUp
+            // Repair button should reflect repair state (not level-up state).
+            bool canInteract = canRepair
                 && _currencyManager != null
-                && _currencyManager.Money >= _granary.GetLevelUpPrice();
+                && _currencyManager.Money >= _granary.RepairPrice;
 
             _repairButton.interactable = canInteract;
 

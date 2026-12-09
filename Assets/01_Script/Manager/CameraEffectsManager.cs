@@ -17,7 +17,6 @@ public class CameraEffectsManager : MonoBehaviour
     private CinemachineBasicMultiChannelPerlin _noise;
     private Coroutine _shakeRoutine;
     private Coroutine _freezeRoutine;
-    private float _restoreTimeScale = 1f;
     private float _freezeEndTime;
 
     public static CameraEffectsManager Instance { get; private set; }
@@ -86,13 +85,14 @@ public class CameraEffectsManager : MonoBehaviour
     {
         if (duration <= 0f || !gameObject.activeInHierarchy) return;
 
-        if (_freezeRoutine == null)
-            _restoreTimeScale = Time.timeScale;
-
         _freezeEndTime = Mathf.Max(_freezeEndTime, Time.realtimeSinceStartup + duration);
 
         if (_freezeRoutine == null)
+        {
+            // Route freeze through TimeScaleManager so it composes with aim slow-mo/pause.
+            TimeScaleManager.PushFreeze(0f);
             _freezeRoutine = StartCoroutine(FreezeRoutine());
+        }
     }
 
     private CinemachineBasicMultiChannelPerlin FindCameraNoise()
@@ -151,13 +151,12 @@ public class CameraEffectsManager : MonoBehaviour
 
     private IEnumerator FreezeRoutine()
     {
-        Time.timeScale = 0f;
-
         while (Time.realtimeSinceStartup < _freezeEndTime)
             yield return null;
 
-        Time.timeScale = _restoreTimeScale;
         _freezeRoutine = null;
+        _freezeEndTime = 0f;
+        TimeScaleManager.PopFreeze();
     }
 
     private void OnDisable()
@@ -178,8 +177,8 @@ public class CameraEffectsManager : MonoBehaviour
         {
             StopCoroutine(_freezeRoutine);
             _freezeRoutine = null;
-            Time.timeScale = _restoreTimeScale;
             _freezeEndTime = 0f;
+            TimeScaleManager.PopFreeze();
         }
     }
 }

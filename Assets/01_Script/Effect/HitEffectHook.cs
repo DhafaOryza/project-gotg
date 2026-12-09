@@ -50,7 +50,7 @@ public class HitEffectHook : MonoBehaviour
     public List<HitEffect> effects = new List<HitEffect>();
 
     private Coroutine hitStopRoutine;
-    private float hitStopRestoreTimeScale = 1f;
+    private float hitStopEndTime;
 
     private MaterialPropertyBlock flashPropertyBlock;
     private MeshRenderer activeFlashRenderer;
@@ -125,25 +125,25 @@ public class HitEffectHook : MonoBehaviour
             return;
         }
 
-        // Kalau hit stop sedang berjalan, perpanjang durasinya tanpa menimpa timeScale asli.
+        // Extend active freeze without pushing an extra freeze count.
+        hitStopEndTime = Mathf.Max(hitStopEndTime, Time.realtimeSinceStartup + duration);
+
         if (hitStopRoutine == null)
-            hitStopRestoreTimeScale = Time.timeScale;
-
-        if (hitStopRoutine != null)
-            StopCoroutine(hitStopRoutine);
-
-        hitStopRoutine = StartCoroutine(HitStopRoutine(duration));
+        {
+            TimeScaleManager.PushFreeze(0f);
+            hitStopRoutine = StartCoroutine(HitStopRoutine());
+        }
     }
 
-    private IEnumerator HitStopRoutine(float duration)
+    private IEnumerator HitStopRoutine()
     {
-        Time.timeScale = 0f;
-
         // Real time, supaya durasi freeze tetap akurat walau timeScale = 0.
-        yield return new WaitForSecondsRealtime(duration);
+        while (Time.realtimeSinceStartup < hitStopEndTime)
+            yield return null;
 
-        Time.timeScale = hitStopRestoreTimeScale;
         hitStopRoutine = null;
+        hitStopEndTime = 0f;
+        TimeScaleManager.PopFreeze();
     }
 
     private void PlayHitFlash(HitEffect effect)
@@ -302,7 +302,8 @@ public class HitEffectHook : MonoBehaviour
 
         StopCoroutine(hitStopRoutine);
         hitStopRoutine = null;
-        Time.timeScale = hitStopRestoreTimeScale;
+        hitStopEndTime = 0f;
+        TimeScaleManager.PopFreeze();
     }
 
     #region Gizmos
