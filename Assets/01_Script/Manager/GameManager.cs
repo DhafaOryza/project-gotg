@@ -307,7 +307,6 @@ public class GameManager : MonoBehaviour
             playerUI.HUD.DeactivateSkillHUD();
             playerUI.HUD.DeactivateItemsHUD();
             playerUI.HUD.DeactivateWaveMeter();
-            playerUI.HUD.ActivatePauseMenuUI();
         }
 
         levelSpawnerManager.DespawnAllEnemy();
@@ -358,7 +357,6 @@ public class GameManager : MonoBehaviour
             playerUI.HUD.DeactivateSkillHUD();
             playerUI.HUD.DeactivateItemsHUD();
             playerUI.HUD.DeactivateWaveMeter();
-            playerUI.HUD.ActivatePauseMenuUI();
         }
 
         levelSpawnerManager.DespawnAllEnemy();

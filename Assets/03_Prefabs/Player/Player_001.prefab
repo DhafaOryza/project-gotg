@@ -169,6 +169,7 @@ GameObject:
   - component: {fileID: 6333797601607159330}
   - component: {fileID: 5593212722021777799}
   - component: {fileID: 773283678214980389}
+  - component: {fileID: 7885196116447670698}
   m_Layer: 0
   m_Name: Spine Mecanim (Farmer_char)
   m_TagString: Untagged
@@ -397,6 +398,18 @@ MonoBehaviour:
   effects:
   - VFXPrefab: {fileID: 263893044928996358, guid: ab82cf289e930eb46b2cae0e4753d32b, type: 3}
     spawnPoint: {x: 0, y: 8, z: 0}
+--- !u!114 &7885196116447670698
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3685134623162153791}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0567f7f1d283ec6438b882070fc8e55c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SoundEffectHook
 --- !u!1 &5180262458530048171
 GameObject:
   m_ObjectHideFlags: 0

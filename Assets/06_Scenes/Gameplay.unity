@@ -11365,7 +11365,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 116090436}
-  - component: {fileID: 7000000216}
   - component: {fileID: 116090441}
   - component: {fileID: 116090440}
   - component: {fileID: 116090439}
@@ -18482,9 +18481,9 @@ MonoBehaviour:
   itemContainer: {fileID: 477767307}
   itemRadialUI: {fileID: 477767308}
   waveMeter: {fileID: 749671074}
-  pauseMenuUI: {fileID: 7000000216}
   notification: {fileID: 1920194071}
   threatIndicator: {fileID: 754708954}
+  _pauseButton: {fileID: 116090439}
 --- !u!1 &273857368
 GameObject:
   m_ObjectHideFlags: 0
@@ -142663,7 +142662,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerUI
   _playerHUD: {fileID: 262542926}
-  _pauseMenuUI: {fileID: 7000000216}
   preparationUI: {fileID: 68443352}
   resultUI: {fileID: 1625419241}
   dayTransition: {fileID: 755990534}
@@ -158946,21 +158944,6 @@ ParticleSystem:
         m_PostInfinity: 2
         m_RotationOrder: 4
     vectorLabel1_3: W
---- !u!114 &7000000216
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 116090435}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a15d61b406584258b751678ad0644df0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PauseMenuUI
-  _settingsPanel: {fileID: 0}
-  _pausedButton: {fileID: 116090439}
-  _playerUI: {fileID: 2035140767}
 --- !u!1 &7000000520
 GameObject:
   m_ObjectHideFlags: 0

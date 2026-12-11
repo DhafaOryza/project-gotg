@@ -14,6 +14,9 @@ public class GranaryBase : BuildingBase, IInteractable
     [Tooltip("Jarak (sumbu X dan Y) dari bangunan di mana sign muncul.")]
     [SerializeField] private float interactRange = 2f;
 
+    [Header("SFX")]
+    [SerializeField] private SoundEffectHook soundEffectHook;
+
     public bool isInteractable = true;
 
     private PlayerBaseEntity player;
@@ -154,6 +157,8 @@ public class GranaryBase : BuildingBase, IInteractable
         // "?." wajib: kalau belum ada yang mendengarkan event, Invoke langsung akan NullReferenceException.
         OnInteract?.Invoke();
         Debug.Log($"[{name}] Interact oleh {player.name}");
+        
+        soundEffectHook?.PlaySoundEffect();
     }
 
     private void OnDrawGizmosSelected()

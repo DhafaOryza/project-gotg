@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 4128024225208687608}
   - component: {fileID: 2524763335166950502}
   - component: {fileID: -8328328798132223250}
+  - component: {fileID: 1935451184879858968}
   m_Layer: 10
   m_Name: Building_Granary
   m_TagString: Untagged
@@ -110,7 +111,21 @@ MonoBehaviour:
   keySignMapping: {fileID: 2752795386779464241}
   txtBuildingName: {fileID: 114124593258749822}
   interactRange: 2
+  soundEffectHook: {fileID: 0}
   isInteractable: 1
+--- !u!114 &1935451184879858968
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1076217737196249867}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0567f7f1d283ec6438b882070fc8e55c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SoundEffectHook
+  soundEffect: {fileID: 8300000, guid: 1ce2408d6d930b443bbdcc514e65eff1, type: 3}
 --- !u!1 &1589298002763611529
 GameObject:
   m_ObjectHideFlags: 0

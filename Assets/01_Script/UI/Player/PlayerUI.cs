@@ -12,7 +12,6 @@ public class PlayerUI : MonoBehaviour
 
     [Header("References")]
     [SerializeField] private HUD _playerHUD;
-    [SerializeField] private PauseMenuUI _pauseMenuUI;
     [SerializeField] private PreparationUI preparationUI;
     [SerializeField] private ResultUI resultUI;
     [SerializeField] private DayTransitionUI dayTransition;
@@ -50,7 +49,6 @@ public class PlayerUI : MonoBehaviour
     private bool isUIInputActive;
 
     public HUD HUD => _playerHUD;
-    public PauseMenuUI PauseMenu => _pauseMenuUI;
     public bool IsUIInputActive => isUIInputActive;
     public InputAction UINavigateAction => uiActionMap?.FindAction("Navigate", false);
     public PreparationUI Preparation => preparationUI;
@@ -85,7 +83,6 @@ public class PlayerUI : MonoBehaviour
     public void Initialize()
     {
         if (_playerHUD == null) _playerHUD = FindFirstObjectByType<HUD>();
-        if (_pauseMenuUI == null) _pauseMenuUI = FindFirstObjectByType<PauseMenuUI>();
         if (preparationUI == null) preparationUI = FindFirstObjectByType<PreparationUI>();
         if (conversationUI == null) conversationUI = FindAnyObjectByType<ConversationUI>();
         if (resultUI == null) resultUI = FindFirstObjectByType<ResultUI>();
@@ -93,7 +90,6 @@ public class PlayerUI : MonoBehaviour
         if (shopUI == null) shopUI = FindFirstObjectByType<ShopUI>();
         if (LevelNodeUI == null) LevelNodeUI = FindAnyObjectByType<LevelAndStatsUI>();
 
-        if (_pauseMenuUI != null) _pauseMenuUI.Initialize(this);
         if (_playerHUD != null) _playerHUD.Initialize();
 
         InitializeUINavigation();
@@ -489,9 +485,9 @@ public class PlayerUI : MonoBehaviour
         // Escape is consumed by the active keybind rebind operation.
         if (KeybindEntryUI.IsRebinding) return;
 
-        if (_pauseMenuUI != null && _pauseMenuUI.IsOpen)
+        if (SettingsManager.Instance?.isActiveAndEnabled == true)
         {
-            _pauseMenuUI.CloseSettings();
+            SettingsManager.Instance.CloseSettings();
             return;
         }
 
@@ -520,7 +516,7 @@ public class PlayerUI : MonoBehaviour
             return;
         }
 
-        _pauseMenuUI?.OpenFromKeyboard();
+        SettingsManager.Instance.OpenSettings();
     }
 
     /// <summary>

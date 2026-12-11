@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class HUD : MonoBehaviour
 {
@@ -20,14 +21,14 @@ public class HUD : MonoBehaviour
     [Header("Wave Meter")]
     [SerializeField] private WaveMeterUI waveMeter;
 
-    [Header ("PauseMenu UI")]
-    [SerializeField] private PauseMenuUI pauseMenuUI;
-
     [Header("Notification")]
     [SerializeField] private Notification notification;
 
     [Header("Threat Indicator")]
     [SerializeField] private ThreatIndicator threatIndicator;
+
+    [Header("Pause")]
+    [SerializeField] private Button _pauseButton;
 
     private PlayerBaseEntity currentPlayer;
     private GranaryBase currentGranary;
@@ -73,6 +74,9 @@ public class HUD : MonoBehaviour
             threatIndicator.gameObject.SetActive(true);
 
         threatIndicator.Initialize(currentPlayer, currentGranary);
+
+        if (_pauseButton != null)
+            _pauseButton.onClick.AddListener(OnPauseButtonClicked);
     }
 
     public void ActivateSelf() => gameObject.SetActive(true);
@@ -117,9 +121,6 @@ public class HUD : MonoBehaviour
 
     public void ActivateWaveMeter() => waveMeter.gameObject.SetActive(true);
     public void DeactivateWaveMeter() => waveMeter.gameObject.SetActive(false);
-
-    public void ActivatePauseMenuUI() => pauseMenuUI.gameObject.SetActive(true);
-    public void DeactivatePauseMenuUI() => pauseMenuUI.gameObject.SetActive(false);
 
     #region Helper
 
@@ -167,6 +168,18 @@ public class HUD : MonoBehaviour
             child.SetParent(null);
             Destroy(child.gameObject);
         }
+    }
+
+    private void OnPauseButtonClicked()
+    {
+        SettingsManager settingsManager = SettingsManager.Instance;
+        if (settingsManager == null) return;
+
+        GameObject settingsPanel = settingsManager.SettingsPanel;
+        if (settingsPanel != null && settingsPanel.activeInHierarchy)
+            settingsManager.CloseSettings();
+        else
+            settingsManager.OpenSettings();
     }
 
     #endregion
