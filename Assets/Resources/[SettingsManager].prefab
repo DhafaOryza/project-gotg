@@ -984,6 +984,7 @@ GameObject:
   - component: {fileID: 676595386952961150}
   - component: {fileID: 1931984016342255799}
   - component: {fileID: 1862363794686460280}
+  - component: {fileID: 5794051163773924877}
   m_Layer: 0
   m_Name: Graphics  Tabs - Button
   m_TagString: Untagged
@@ -1093,6 +1094,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
+      - m_Target: {fileID: 5794051163773924877}
+        m_TargetAssemblyTypeName: SoundEffectHook, Assembly-CSharp
+        m_MethodName: PlaySoundEffect
+        m_Mode: 2
+        m_Arguments:
+          m_ObjectArgument: {fileID: 8300000, guid: b5993078f074c9f4db02f0c09f48fe2a, type: 3}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.AudioClip, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
       - m_Target: {fileID: 0}
         m_TargetAssemblyTypeName: ParentSelectableNavigation, Assembly-CSharp
         m_MethodName: RefreshNavigation
@@ -1105,6 +1118,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &5794051163773924877
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2367753644750606497}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0567f7f1d283ec6438b882070fc8e55c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SoundEffectHook
 --- !u!1 &2431056605899923507
 GameObject:
   m_ObjectHideFlags: 0
@@ -1476,6 +1501,7 @@ GameObject:
   - component: {fileID: 1400593955236357349}
   - component: {fileID: 1634068878539748603}
   - component: {fileID: 4997699164754537717}
+  - component: {fileID: 8328589967342830566}
   m_Layer: 0
   m_Name: Back - Button
   m_TagString: Untagged
@@ -1585,7 +1611,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1400593955236357349}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 5794051163773924877}
+        m_TargetAssemblyTypeName: SoundEffectHook, Assembly-CSharp
+        m_MethodName: PlaySoundEffect
+        m_Mode: 2
+        m_Arguments:
+          m_ObjectArgument: {fileID: 8300000, guid: b5993078f074c9f4db02f0c09f48fe2a, type: 3}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.AudioClip, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &4997699164754537717
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1612,6 +1650,18 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!114 &8328589967342830566
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3017989546360186598}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0567f7f1d283ec6438b882070fc8e55c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SoundEffectHook
 --- !u!1 &3116789272310149355
 GameObject:
   m_ObjectHideFlags: 0
@@ -2012,6 +2062,7 @@ GameObject:
   - component: {fileID: 5389588038600897839}
   - component: {fileID: 2387204247463337762}
   - component: {fileID: 8018971831097583087}
+  - component: {fileID: 6777586567996589395}
   m_Layer: 0
   m_Name: Volume Tabs - Button
   m_TagString: Untagged
@@ -2121,6 +2172,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
+      - m_Target: {fileID: 5794051163773924877}
+        m_TargetAssemblyTypeName: SoundEffectHook, Assembly-CSharp
+        m_MethodName: PlaySoundEffect
+        m_Mode: 2
+        m_Arguments:
+          m_ObjectArgument: {fileID: 8300000, guid: b5993078f074c9f4db02f0c09f48fe2a, type: 3}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.AudioClip, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
       - m_Target: {fileID: 0}
         m_TargetAssemblyTypeName: ParentSelectableNavigation, Assembly-CSharp
         m_MethodName: RefreshNavigation
@@ -2133,6 +2196,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &6777586567996589395
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3948247050505341624}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0567f7f1d283ec6438b882070fc8e55c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SoundEffectHook
 --- !u!1 &4052725779033733949
 GameObject:
   m_ObjectHideFlags: 0
@@ -3608,7 +3683,6 @@ GameObject:
   - component: {fileID: 6956732666683410780}
   - component: {fileID: 3562018015340152077}
   - component: {fileID: 6512052909905398234}
-  - component: {fileID: 7718468990491879444}
   m_Layer: 0
   m_Name: Settings
   m_TagString: Untagged
@@ -3699,23 +3773,6 @@ MonoBehaviour:
   _shakeToggle: {fileID: 8523587478387136550}
   _backButton: {fileID: 1634068878539748603}
   _firstSelected: {fileID: 8018971831097583087}
---- !u!114 &7718468990491879444
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5759422326166993629}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.Volume
-  m_IsGlobal: 1
-  priority: 2
-  blendDistance: 0
-  weight: 1
-  sharedProfile: {fileID: 11400000, guid: 76ad1c0d2476ee2429c5c4e91980509e, type: 2}
 --- !u!1 &5841154307282239880
 GameObject:
   m_ObjectHideFlags: 0
@@ -4391,6 +4448,7 @@ GameObject:
   - component: {fileID: 8417888008740403178}
   - component: {fileID: 7606028530478294091}
   - component: {fileID: 23993629324331859}
+  - component: {fileID: 8903670549205368012}
   m_Layer: 0
   m_Name: Keybind  Tabs - Button
   m_TagString: Untagged
@@ -4500,6 +4558,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
+      - m_Target: {fileID: 5794051163773924877}
+        m_TargetAssemblyTypeName: SoundEffectHook, Assembly-CSharp
+        m_MethodName: PlaySoundEffect
+        m_Mode: 2
+        m_Arguments:
+          m_ObjectArgument: {fileID: 8300000, guid: b5993078f074c9f4db02f0c09f48fe2a, type: 3}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.AudioClip, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
       - m_Target: {fileID: 0}
         m_TargetAssemblyTypeName: ParentSelectableNavigation, Assembly-CSharp
         m_MethodName: RefreshNavigation
@@ -4512,6 +4582,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &8903670549205368012
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6434106073924668742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0567f7f1d283ec6438b882070fc8e55c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SoundEffectHook
 --- !u!1 &6439317801929701674
 GameObject:
   m_ObjectHideFlags: 0
@@ -4897,7 +4979,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SettingsData
   _settingsCanvas: {fileID: 5138477008179656631}
   _settingsCanvasGroup: {fileID: 4971469131974718708}
-  _globalVolume: {fileID: 7718468990491879444}
   _mainMenuButton: {fileID: 694463566796391279}
   _exitButton: {fileID: 702489059546202498}
   _menuButtonSection: {fileID: 6062898686429066525}
@@ -4992,6 +5073,7 @@ GameObject:
   - component: {fileID: 6259274455339430847}
   - component: {fileID: 3573923802058616403}
   - component: {fileID: 694463566796391279}
+  - component: {fileID: 5568667175524866608}
   m_Layer: 0
   m_Name: Main Menu - Button
   m_TagString: Untagged
@@ -5100,7 +5182,31 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 3573923802058616403}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 5568667175524866608}
+        m_TargetAssemblyTypeName: SoundEffectHook, Assembly-CSharp
+        m_MethodName: PlaySoundEffect
+        m_Mode: 2
+        m_Arguments:
+          m_ObjectArgument: {fileID: 8300000, guid: b5993078f074c9f4db02f0c09f48fe2a, type: 3}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.AudioClip, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+--- !u!114 &5568667175524866608
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7110467242332768778}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0567f7f1d283ec6438b882070fc8e55c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SoundEffectHook
 --- !u!1 &7114315190022076266
 GameObject:
   m_ObjectHideFlags: 0
@@ -6063,6 +6169,7 @@ GameObject:
   - component: {fileID: 2039309798337621267}
   - component: {fileID: 2994786178255676023}
   - component: {fileID: 702489059546202498}
+  - component: {fileID: 7922714035794485303}
   m_Layer: 0
   m_Name: Exit - Button
   m_TagString: Untagged
@@ -6171,7 +6278,31 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 2994786178255676023}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 5568667175524866608}
+        m_TargetAssemblyTypeName: SoundEffectHook, Assembly-CSharp
+        m_MethodName: PlaySoundEffect
+        m_Mode: 2
+        m_Arguments:
+          m_ObjectArgument: {fileID: 8300000, guid: b5993078f074c9f4db02f0c09f48fe2a, type: 3}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.AudioClip, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+--- !u!114 &7922714035794485303
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8695212747671659923}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0567f7f1d283ec6438b882070fc8e55c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SoundEffectHook
 --- !u!1 &8769378431752128893
 GameObject:
   m_ObjectHideFlags: 0

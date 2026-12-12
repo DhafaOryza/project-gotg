@@ -665,6 +665,7 @@ GameObject:
   - component: {fileID: 1502848746022568236}
   - component: {fileID: 6612565281977691864}
   - component: {fileID: 443134183945294231}
+  - component: {fileID: 9029163614836342261}
   m_Layer: 0
   m_Name: SkillSlotUI
   m_TagString: Untagged
@@ -775,7 +776,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1502848746022568236}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 9029163614836342261}
+        m_TargetAssemblyTypeName: SoundEffectHook, Assembly-CSharp
+        m_MethodName: PlaySoundEffect
+        m_Mode: 2
+        m_Arguments:
+          m_ObjectArgument: {fileID: 8300000, guid: b5993078f074c9f4db02f0c09f48fe2a, type: 3}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.AudioClip, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &443134183945294231
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -794,3 +807,15 @@ MonoBehaviour:
   info: {fileID: 1270506718638955743}
   none: {fileID: 2016775813847395220}
   removeButton: {fileID: 6612565281977691864}
+--- !u!114 &9029163614836342261
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9177515558848583219}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0567f7f1d283ec6438b882070fc8e55c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SoundEffectHook

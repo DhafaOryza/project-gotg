@@ -121,14 +121,14 @@ AnimationClip:
   m_HasMotionFloatCurves: 0
   m_Events:
   - time: 0.5667
-    functionName: PlaySoundEffect
+    functionName: PlaySoundEffectAtPoint
     data: 
     objectReferenceParameter: {fileID: 8300000, guid: 87ea044a3fd489d4eb2ca6e720e652fd, type: 3}
     floatParameter: 0
     intParameter: 0
     messageOptions: 1
   - time: 1.1667
-    functionName: PlaySoundEffect
+    functionName: PlaySoundEffectAtPoint
     data: 
     objectReferenceParameter: {fileID: 8300000, guid: 87ea044a3fd489d4eb2ca6e720e652fd, type: 3}
     floatParameter: 0
@@ -526,10 +526,17 @@ AnimationClip:
   - time: 0
     functionName: PlayEffects
     data: 
-    objectReferenceParameter: {fileID: 0}
+    objectReferenceParameter: {fileID: 8300000, guid: b40406f99a630fa4c97ffd757b6ec849, type: 3}
     floatParameter: 0
     intParameter: 0
     messageOptions: 1
+  - time: 0
+    functionName: PlaySoundEffect
+    data: 
+    objectReferenceParameter: {fileID: 8300000, guid: 5ae8b4348de614d43a6fc38f45491ba8, type: 3}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
 --- !u!1107 &1258714033345269030
 AnimatorStateMachine:
   serializedVersion: 6

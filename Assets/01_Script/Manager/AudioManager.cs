@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Singleton that owns the persistent BGM and SFX audio sources.
@@ -16,14 +17,24 @@ public class AudioManager : MonoBehaviour
     [Header("SFX Source")]
     [SerializeField] private AudioSource _sfxSource;
 
-    [Header("BGM Playlists")]
+    [Header("MainMenu BGM")]
+    [SerializeField] private AudioClip _mainMenuBgmClip;
+
+    [Header("Gameplay BGM")]
     [SerializeField] private AudioClip[] _dayBgmClips;
     [SerializeField] private AudioClip[] _nightBgmClips;
+
+    [Header("Credit BGM")]
+    [SerializeField] private AudioClip _creditBgmClip;
 
     [Header("Fade Settings")]
     [SerializeField] private float _fadeDuration = 1.5f;
 
     private Coroutine _fadeCoroutine;
+
+    private const string MainMenuSceneName = "MainMenu";
+    private const string GameplaySceneName = "Gameplay";
+    private const string CreditsSceneName = "Credits";
 
     /// <summary>
     /// Returns true while the background music is actively playing.
@@ -42,15 +53,90 @@ public class AudioManager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
     }
 
+    private void OnEnable()
+    {
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
     private void OnDestroy()
     {
         if (Instance == this)
             Instance = null;
     }
 
+    private void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+
     private void Start()
     {
-        PlayDayBgm();
+        PlayBgmForScene(SceneManager.GetActiveScene().name);
+    }
+
+    #region BGM Functions
+
+    /// <summary>
+    /// Plays the BGM assigned to the active scene.
+    /// </summary>
+    public void PlayBgmForCurrentScene()
+    {
+        PlayBgmForScene(SceneManager.GetActiveScene().name);
+    }
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        PlayBgmForScene(scene.name);
+    }
+
+    private void PlayBgmForScene(string sceneName)
+    {
+        switch (sceneName)
+        {
+            case MainMenuSceneName:
+                PlayMainMenuBgm();
+                break;
+
+            case GameplaySceneName:
+                PlayDayBgm();
+                break;
+
+            case CreditsSceneName:
+                PlayCreditBgm();
+                break;
+
+            default:
+                Debug.LogWarning($"[AudioManager] No BGM mapping for scene '{sceneName}'.");
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Plays the MainMenu BGM.
+    /// </summary>
+    public void PlayMainMenuBgm()
+    {
+        if (_mainMenuBgmClip == null)
+        {
+            Debug.LogWarning("[AudioManager] MainMenu BGM clip is not assigned.");
+            return;
+        }
+
+        TransitionToClip(_mainMenuBgmClip);
+    }
+
+    /// <summary>
+    /// Plays the Credits BGM.
+    /// </summary>
+    public void PlayCreditBgm()
+    {
+        if (_creditBgmClip == null)
+        {
+            Debug.LogWarning("[AudioManager] Credits BGM clip is not assigned.");
+            return;
+        }
+
+        TransitionToClip(_creditBgmClip);
     }
 
     /// <summary>
@@ -67,25 +153,6 @@ public class AudioManager : MonoBehaviour
     public void PlayNightBgm()
     {
         PlayBgmFrom(_nightBgmClips);
-    }
-
-    /// <summary>
-    /// Plays a one-shot sound effect through the SFX source.
-    /// </summary>
-    public void PlaySfx(AudioClip clip)
-    {
-        if (_sfxSource == null || clip == null) return;
-        _sfxSource.PlayOneShot(clip);
-    }
-
-    /// <summary>
-    /// Plays a one-shot sound effect with a custom volume multiplier (0–1).
-    /// The multiplier is applied on top of the SFX group volume set by the mixer.
-    /// </summary>
-    public void PlaySfx(AudioClip clip, float volume)
-    {
-        if (_sfxSource == null || clip == null) return;
-        _sfxSource.PlayOneShot(clip, Mathf.Clamp01(volume));
     }
 
     private void PlayBgmFrom(AudioClip[] clips)
@@ -105,7 +172,7 @@ public class AudioManager : MonoBehaviour
 
     private void TransitionToClip(AudioClip newClip)
     {
-        if (_bgmSource == null) return;
+        if (_bgmSource == null || newClip == null) return;
 
         if (_fadeCoroutine != null)
         {
@@ -150,4 +217,58 @@ public class AudioManager : MonoBehaviour
         _bgmSource.volume = targetVolume;
         _fadeCoroutine = null;
     }
+
+    #endregion
+
+    #region SFX Functions
+
+    /// <summary>
+    /// Plays a non-positional SFX through the configured SFX source.
+    /// </summary>
+    public void PlaySfx(AudioClip clip, float volume = 1f)
+    {
+        if (clip == null)
+        {
+            Debug.LogWarning("[AudioManager] SFX clip is not assigned.");
+            return;
+        }
+
+        if (_sfxSource == null)
+        {
+            Debug.LogError("[AudioManager] SFX source is not assigned.", this);
+            return;
+        }
+
+        _sfxSource.PlayOneShot(clip, Mathf.Clamp01(volume));
+    }
+
+    /// <summary>
+    /// Plays a positional SFX through the same AudioMixerGroup as the SFX source.
+    /// </summary>
+    public void PlaySfxAtPoint(AudioClip clip, Vector3 position, float volume = 1f)
+    {
+        if (clip == null)
+        {
+            Debug.LogWarning("[AudioManager] SFX clip is not assigned.");
+            return;
+        }
+
+        if (_sfxSource == null)
+        {
+            Debug.LogError("[AudioManager] SFX source is not assigned.", this);
+            return;
+        }
+
+        GameObject sfxObject = new GameObject($"SFX_{clip.name}");
+        sfxObject.transform.position = position;
+
+        AudioSource source = sfxObject.AddComponent<AudioSource>();
+        source.outputAudioMixerGroup = _sfxSource.outputAudioMixerGroup;
+        source.spatialBlend = 1f;
+        source.PlayOneShot(clip, Mathf.Clamp01(volume));
+
+        Destroy(sfxObject, clip.length + 0.1f);
+    }
+
+    #endregion
 }

@@ -883,6 +883,7 @@ GameObject:
   - component: {fileID: 1032511689452503265}
   - component: {fileID: 6792992477827030407}
   - component: {fileID: 2476629138906831425}
+  - component: {fileID: 7377462850690630554}
   m_Layer: 0
   m_Name: Spine Mecanim (Raider_01)
   m_TagString: Untagged
@@ -1105,6 +1106,18 @@ MonoBehaviour:
   effects:
   - VFXPrefab: {fileID: 263893044928996358, guid: ab82cf289e930eb46b2cae0e4753d32b, type: 3}
     spawnPoint: {x: 0, y: 8, z: 0}
+--- !u!114 &7377462850690630554
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7523830989162676582}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0567f7f1d283ec6438b882070fc8e55c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SoundEffectHook
 --- !u!1 &8298580416700434851
 GameObject:
   m_ObjectHideFlags: 0

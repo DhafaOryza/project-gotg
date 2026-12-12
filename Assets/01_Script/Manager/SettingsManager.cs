@@ -19,7 +19,6 @@ public class SettingsManager : MonoBehaviour
     [Header("UI")]
     [SerializeField] private Canvas _settingsCanvas;
     [SerializeField] private CanvasGroup _settingsCanvasGroup;
-    [SerializeField] private Volume _globalVolume;
     [SerializeField] private Button _mainMenuButton;
     [SerializeField] private Button _exitButton;
     [SerializeField] private GameObject _menuButtonSection;
@@ -101,8 +100,6 @@ public class SettingsManager : MonoBehaviour
             _settingsCanvasGroup.blocksRaycasts = true;
         }
 
-        SetGlobalVolumeWeight(1f);
-
         GameObject panel = SettingsPanel;
         if (panel != null)
             panel.SetActive(true);
@@ -122,8 +119,6 @@ public class SettingsManager : MonoBehaviour
             _settingsCanvasGroup.interactable = false;
             _settingsCanvasGroup.blocksRaycasts = false;
         }
-
-        SetGlobalVolumeWeight(0f);
 
         GameObject panel = SettingsPanel;
         if (panel != null)
@@ -153,15 +148,6 @@ public class SettingsManager : MonoBehaviour
         if (_mainMenuButton != null) _mainMenuButton.onClick.RemoveListener(ExitToMainMenu);
         if (_exitButton != null) _exitButton.onClick.RemoveListener(AbortNight);
         if (_instance == this) _instance = null;
-    }
-
-    private void SetGlobalVolumeWeight(float weight)
-    {
-        if (_globalVolume == null)
-            _globalVolume = GetComponentInChildren<Volume>(true);
-
-        if (_globalVolume != null)
-            _globalVolume.weight = Mathf.Clamp01(weight);
     }
 
     /// <summary>

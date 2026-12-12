@@ -1,4 +1,3 @@
-using System.Threading;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -113,6 +112,9 @@ public class SkillDataSO : ScriptableObject
     [Tooltip("Jarak dorong tambahan ke depan (mengikuti arah hadap/aim horizontal) agar efek tidak terlalu menempel ke player.")]
     public float meleeVfxForwardDistance = 0f;
 
+    [Header("SFX Audio Clips")]
+    public AudioClip clip;
+
     /// <summary>
     /// Fungsi untuk menaikkan level skill saat tombol Upgrade ditekan di UI.
     /// </summary>
@@ -151,6 +153,7 @@ public class SkillDataSO : ScriptableObject
             }
 
             SpawnProjectileVfx(spawned);
+            PlaySfx();
             return true;
         }
 
@@ -183,6 +186,8 @@ public class SkillDataSO : ScriptableObject
 
             Destroy(fx, 2f);
         }
+
+        PlaySfx();
 
         Vector3 boxCenter = spawnPos + (Vector3)(aimDirection.normalized * (maxRange * 0.5f));
         Collider[] hits = Physics.OverlapBox(boxCenter, HitboxSize * 0.5f, rotation);
@@ -275,5 +280,26 @@ public class SkillDataSO : ScriptableObject
             s => s != null && s.tier == targetTier && sessionData.IsSkillPurchased(s)).Count;
 
         return purchasedPreviousTierCount >= 1;
+    }
+
+    /// <summary>
+    /// Hooks this skill's audio clip to AudioManager.PlaySfx().
+    /// </summary>
+    public void PlaySfx()
+    {
+        if (clip == null)
+        {
+            Debug.LogWarning($"[{displayName}] SFX clip is not assigned.");
+            return;
+        }
+
+        AudioManager audioManager = AudioManager.Instance;
+        if (audioManager == null)
+        {
+            Debug.LogWarning($"[{displayName}] AudioManager instance not found.");
+            return;
+        }
+
+        audioManager.PlaySfx(clip);
     }
 }
