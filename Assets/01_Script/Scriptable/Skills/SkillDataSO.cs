@@ -153,7 +153,7 @@ public class SkillDataSO : ScriptableObject
             }
 
             SpawnProjectileVfx(spawned);
-            PlaySfx();
+            PlaySfx(spawnPos);
             return true;
         }
 
@@ -187,7 +187,7 @@ public class SkillDataSO : ScriptableObject
             Destroy(fx, 2f);
         }
 
-        PlaySfx();
+        PlaySfx(spawnPos);
 
         Vector3 boxCenter = spawnPos + (Vector3)(aimDirection.normalized * (maxRange * 0.5f));
         Collider[] hits = Physics.OverlapBox(boxCenter, HitboxSize * 0.5f, rotation);
@@ -285,7 +285,7 @@ public class SkillDataSO : ScriptableObject
     /// <summary>
     /// Hooks this skill's audio clip to AudioManager.PlaySfx().
     /// </summary>
-    public void PlaySfx()
+    public void PlaySfx(Vector3 position)
     {
         if (clip == null)
         {
@@ -300,6 +300,6 @@ public class SkillDataSO : ScriptableObject
             return;
         }
 
-        audioManager.PlaySfx(clip);
+        audioManager.PlaySfxAtPoint(clip, position);
     }
 }

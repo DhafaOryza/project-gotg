@@ -449,6 +449,8 @@ GameObject:
   - component: {fileID: 6181360394947242980}
   - component: {fileID: 5759969534787711865}
   - component: {fileID: 2817647661865165842}
+  - component: {fileID: 2950839324605670761}
+  - component: {fileID: 1801269292168903791}
   m_Layer: 0
   m_Name: Rebind - Button
   m_TagString: Untagged
@@ -557,4 +559,45 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 5759969534787711865}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1801269292168903791}
+        m_TargetAssemblyTypeName: SoundEffectHook, Assembly-CSharp
+        m_MethodName: PlaySoundEffect
+        m_Mode: 2
+        m_Arguments:
+          m_ObjectArgument: {fileID: 8300000, guid: b5993078f074c9f4db02f0c09f48fe2a, type: 3}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.AudioClip, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+--- !u!114 &2950839324605670761
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7479774995045474410}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58b286bdbd6439f4fa05205acb83fdc3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonHover
+  normalScale: {x: 1, y: 1, z: 1}
+  hoveredScale: {x: 1.1, y: 1.1, z: 1}
+  pressedScale: {x: 0.92, y: 0.92, z: 1}
+  transitionSpeed: 16
+  hoverClip: {fileID: 8300000, guid: b58323bd31ee7c941b7c38c216c8119c, type: 3}
+--- !u!114 &1801269292168903791
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7479774995045474410}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0567f7f1d283ec6438b882070fc8e55c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SoundEffectHook

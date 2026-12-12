@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.ProBuilder;
 
-public class UIButtonHoverScaler : MonoBehaviour, 
+public class UIButtonHover : MonoBehaviour, 
     IPointerEnterHandler, IPointerExitHandler, 
     ISelectHandler, IDeselectHandler,
     IPointerDownHandler, IPointerUpHandler
@@ -14,6 +14,9 @@ public class UIButtonHoverScaler : MonoBehaviour,
     [SerializeField] private Vector3 pressedScale = new Vector3(0.92f, 0.92f, 1f);
     [SerializeField] private float transitionSpeed = 16f;
 
+    [Header("SFX Hover")]
+    [SerializeField] private AudioClip hoverClip;
+
     private Coroutine scaleCoroutine;
     private bool isHovered = false;
 
@@ -21,6 +24,7 @@ public class UIButtonHoverScaler : MonoBehaviour,
     {
         isHovered = true;
         StartScaleAnimation(hoveredScale);
+        PlayHoverSfx();
     }
 
     public void OnPointerExit(PointerEventData eventData)
@@ -69,5 +73,15 @@ public class UIButtonHoverScaler : MonoBehaviour,
 
         transform.localScale = targetScale;
         scaleCoroutine = null;
+    }
+
+    private void PlayHoverSfx()
+    {
+        if (hoverClip == null) return;
+
+        AudioManager audioManager = AudioManager.Instance;
+        if (audioManager == null) return;
+
+        audioManager.PlaySfx(hoverClip);
     }
 }

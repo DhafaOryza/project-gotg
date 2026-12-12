@@ -109,6 +109,7 @@ GameObject:
   - component: {fileID: 4216120480265133111}
   - component: {fileID: 1705725039832981241}
   - component: {fileID: 2804575257018642975}
+  - component: {fileID: 8006279496351879427}
   - component: {fileID: 6322381183533298288}
   m_Layer: 0
   m_Name: SkillNode_UI
@@ -251,6 +252,23 @@ MonoBehaviour:
   _costText: {fileID: 6699770652093429732}
   _slotButton: {fileID: 1705725039832981241}
   _lockOverlayObject: {fileID: 9009135077706529182}
+--- !u!114 &8006279496351879427
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 645701305543114283}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58b286bdbd6439f4fa05205acb83fdc3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonHover
+  normalScale: {x: 1, y: 1, z: 1}
+  hoveredScale: {x: 1.1, y: 1.1, z: 1}
+  pressedScale: {x: 0.92, y: 0.92, z: 1}
+  transitionSpeed: 16
+  hoverClip: {fileID: 8300000, guid: b58323bd31ee7c941b7c38c216c8119c, type: 3}
 --- !u!114 &6322381183533298288
 MonoBehaviour:
   m_ObjectHideFlags: 0

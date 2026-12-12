@@ -225,14 +225,36 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 2977259333405695452, guid: a86df694257b8494199cc1f563abdc20, type: 3}
-      insertIndex: 3
+      insertIndex: -1
       addedObject: {fileID: -1637283783749389368}
   m_SourcePrefab: {fileID: 100100000, guid: a86df694257b8494199cc1f563abdc20, type: 3}
+--- !u!114 &1687749479469223029 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6792992477827030407, guid: a86df694257b8494199cc1f563abdc20, type: 3}
+  m_PrefabInstance: {fileID: 5271913748391186930}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55006158015ff014cbfd0d329ac3fd30, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HitEffectHook
 --- !u!4 &2772511917450294283 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8021026905101936121, guid: a86df694257b8494199cc1f563abdc20, type: 3}
   m_PrefabInstance: {fileID: 5271913748391186930}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &3407987964592296552 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7377462850690630554, guid: a86df694257b8494199cc1f563abdc20, type: 3}
+  m_PrefabInstance: {fileID: 5271913748391186930}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0567f7f1d283ec6438b882070fc8e55c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SoundEffectHook
 --- !u!1 &6951517172829391918 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 2977259333405695452, guid: a86df694257b8494199cc1f563abdc20, type: 3}
@@ -260,6 +282,84 @@ MonoBehaviour:
   _visualRoot: {fileID: 8581663427841902502}
   _spriteFacesRight: 0
   _facingDeadZone: 0.05
+  attackClipSfx: {fileID: 8300000, guid: e8aeba67c5855474787f7828fbf009c3, type: 3}
+  onHitEvent:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1687749479469223029}
+        m_TargetAssemblyTypeName: HitEffectHook, Assembly-CSharp
+        m_MethodName: PlayEffects
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 3407987964592296552}
+        m_TargetAssemblyTypeName: SoundEffectHook, Assembly-CSharp
+        m_MethodName: PlaySoundEffectAtPoint
+        m_Mode: 2
+        m_Arguments:
+          m_ObjectArgument: {fileID: 8300000, guid: b40406f99a630fa4c97ffd757b6ec849, type: 3}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.AudioClip, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  onDieEvent:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1687749479469223029}
+        m_TargetAssemblyTypeName: HitEffectHook, Assembly-CSharp
+        m_MethodName: PlayEffects
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 7743755441862511539}
+        m_TargetAssemblyTypeName: DeathEffectHook, Assembly-CSharp
+        m_MethodName: PlayDeathEffect
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 3407987964592296552}
+        m_TargetAssemblyTypeName: SoundEffectHook, Assembly-CSharp
+        m_MethodName: PlaySoundEffectAtPoint
+        m_Mode: 2
+        m_Arguments:
+          m_ObjectArgument: {fileID: 8300000, guid: b40406f99a630fa4c97ffd757b6ec849, type: 3}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.AudioClip, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+--- !u!114 &7743755441862511539 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2476629138906831425, guid: a86df694257b8494199cc1f563abdc20, type: 3}
+  m_PrefabInstance: {fileID: 5271913748391186930}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a2befff6db19e2445a1ee243d144dc43, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeathEffectHook
 --- !u!4 &8581663427841902502 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4481548873711523412, guid: a86df694257b8494199cc1f563abdc20, type: 3}

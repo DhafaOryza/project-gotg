@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Events;
 
 public class EnemyBaseEntity : BaseEntity, IPoolable
 {
@@ -16,6 +17,13 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
     [SerializeField] private Transform _visualRoot;
     [SerializeField] private bool _spriteFacesRight = true;
     [SerializeField, Min(0f)] private float _facingDeadZone = 0.05f;
+
+    [Header("Attack SFX")]
+    [SerializeField] private AudioClip attackClipSfx;
+
+    [Header("Events")]
+    [SerializeField] private UnityEvent onHitEvent;
+    [SerializeField] private UnityEvent onDieEvent;
 
     private bool _isAttacking;
     private float _attackFallbackTimer;
@@ -90,12 +98,22 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
         MoveOrAttack();
     }
 
+    public override void TakeDamage(int amount)
+    {
+        base.TakeDamage(amount);
+
+        TriggerOnHitEvent();
+    }
+
     protected override void Die()
     {
         if (IsDead) return;
 
         CancelAttack();
         base.Die();
+
+        TriggerOnDeathEvent();
+
         GameManager.Instance.trackerBattle?.RegisterEnemyKilled();
 
         if (rb != null)
@@ -251,7 +269,7 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
         }
 
         return closest;
-    } 
+    }
 
     private void FindClosestTarget()
     {
@@ -281,7 +299,7 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
             SetTargetPlayer(player);
         else
             SetTargetBuilding(building);
-        
+
     }
 
     private Vector2 GetTargetClosestPoint(Vector2 from)
@@ -426,6 +444,7 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
     /// </summary>
     protected virtual void PerformAttack()
     {
+        PlayAttackSfx();
         DealDamageToTarget();
     }
 
@@ -523,7 +542,7 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
     private void OnDrawGizmos()
     {
         if (this == null) return;
-        
+
         float range = enemyData != null ? enemyData.attackRange : 1.5f;
         Vector2 origin = AttackOrigin;
 
@@ -535,4 +554,37 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
             Gizmos.DrawLine(origin, GetTargetClosestPoint(origin));
         }
     }
+
+    #region Other Functions
+
+    private void TriggerOnHitEvent()
+    {
+        onHitEvent?.Invoke();
+    }
+
+    private void TriggerOnDeathEvent()
+    {
+        onDieEvent?.Invoke();
+    }
+
+    private void PlayAttackSfx()
+    {
+        if (attackClipSfx == null)
+        {
+            Debug.LogWarning($"[{name}] Attack SFX clip is not assigned.");
+            return;
+        }
+
+        AudioManager audioManager = AudioManager.Instance;
+        if (audioManager == null)
+        {
+            Debug.LogWarning($"[{name}] AudioManager instance not found.");
+            return;
+        }
+
+        Vector3 position = attackPoint != null ? attackPoint.position : transform.position;
+        audioManager.PlaySfxAtPoint(attackClipSfx, position);
+    }
+
+    #endregion
 }

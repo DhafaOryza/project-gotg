@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Events;
 
 /// <summary>Jenis transisi: menentukan panel teks mana yang ditampilkan.</summary>
 public enum DayTransitionType
@@ -35,6 +36,10 @@ public class DayTransitionUI : MonoBehaviour
     [SerializeField] private float textFadeDuration = 0.5f;
     [SerializeField] private float textHoldDuration = 1.5f;
     [SerializeField] private float fadeOutDuration = 0.8f;
+
+    [Header("Event Day Transition")]
+    [SerializeField] private UnityEvent dayTransitionEvent;
+    [SerializeField] private UnityEvent nightTransitionEvent;
 
     private Coroutine playRoutine;
 
@@ -111,6 +116,12 @@ public class DayTransitionUI : MonoBehaviour
 
         // 2) Pertengahan transisi: layar tertutup penuh
         SafeInvoke(onMidpoint);
+        
+        if (type == DayTransitionType.Night)
+            nightTransitionEvent?.Invoke();
+        else
+            dayTransitionEvent?.Invoke();
+
         if (midpointDelay > 0f)
             yield return new WaitForSecondsRealtime(midpointDelay);
 

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Events;
 
 public class PlayerBaseEntity : BaseEntity
 {
@@ -15,6 +16,10 @@ public class PlayerBaseEntity : BaseEntity
     [SerializeField] private float reviveDuration = 60f;
     [SerializeField] private float reviveHpPercentage = 0.15f;
     [SerializeField, Min(0.1f)] private float attackEventFallbackTime = 1.5f;
+
+    [Header("Events")]
+    [SerializeField] private UnityEvent onHitEvent;
+    [SerializeField] private UnityEvent onKnockdownEvent;
 
     private List<SkillRuntimeData> skillRuntime = new List<SkillRuntimeData>();
     private float currentReviveTimer;
@@ -245,6 +250,8 @@ private void InitializeSkillRuntimes()
         // Defense mengurangi damage sebelum dihitung ke HP.
         base.TakeDamage(ApplyDefense(amount));
 
+        TriggerOnHitEvent();
+
         if (currentHealth <= 0f && !IsKnockDown)
             StartKnockdown();
 
@@ -260,6 +267,9 @@ private void InitializeSkillRuntimes()
     {
         IsKnockDown = true;
         currentReviveTimer = reviveDuration;
+
+        TriggerOnKnockdownEvent();
+
         Debug.Log($"[{name}] Player Knockdown! Revive dalam {reviveDuration} detik.");
         SaveDataCollector.CollectAndSave();
     }
@@ -420,4 +430,18 @@ private void InitializeSkillRuntimes()
 
         return null;
     }
+
+    #region Other Functions
+
+    private void TriggerOnHitEvent()
+    {
+        onHitEvent?.Invoke();
+    }
+
+    private void TriggerOnKnockdownEvent()
+    {
+        onKnockdownEvent?.Invoke();
+    }
+
+    #endregion
 }
