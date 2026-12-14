@@ -350,6 +350,55 @@ public class GameManager : MonoBehaviour
             onComplete: UnlockInteractions);
     }
 
+    /// <summary>
+    /// Roguelike Game Over: hapus save file, reset semua runtime state, load MainMenu.
+    /// Dipanggil dari ResultUI saat player klik Continue pada hasil kalah.
+    /// </summary>
+    public void HandleGameOver()
+    {
+        Debug.Log("[GameManager] Game Over - Roguelike death: clearing save and loading MainMenu");
+
+        // 1. Hapus save file
+        SaveManager.Instance?.ClearSave();
+
+        // 2. Reset runtime state ke default (skills, items, currency)
+        ResetAllRuntimeState();
+
+        // 3. Pastikan timeScale normal
+        TimeScaleManager.SetBaseScale(1f);
+        Time.timeScale = 1f;
+
+        // 4. Load MainMenu scene
+        LoadManager.LoadScene("MainMenu");
+    }
+
+    private void ResetAllRuntimeState()
+    {
+        // Reset skills ke baseline (locked, level 1)
+        var session = GameSessionData.Instance;
+        if (session != null)
+            session.ResetSkillStatesToDefault();
+
+        // Reset items (clear inventory & loadout)
+        itemManager?.ClearAll();
+
+        // Reset currency ke 0
+        if (currencyManager != null)
+        {
+            // Langsung set _money = 0 tanpa trigger event/auto-save
+            currencyManager.LoadMoney(0);
+        }
+
+        // Reset night controller ke night 0
+        nightController?.ResetProgress();
+
+        // Stop wave controller
+        waveController?.StopWave();
+
+        // Cancel tracker
+        trackerBattle?.CancelBattle();
+    }
+
     private void RestartWorld()
     {
         if (playerUI != null)

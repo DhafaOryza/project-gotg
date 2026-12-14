@@ -59112,7 +59112,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: YOU WIN
+  m_text: 'YOU LOSE
+
+'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -59121,8 +59123,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4286052993
-  m_fontColor: {r: 0.50638264, g: 0.9811321, b: 0.46742615, a: 1}
+    rgba: 4286806010
+  m_fontColor: {r: 0.98039216, g: 0.4666666, b: 0.5151831, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -120930,6 +120932,9 @@ MonoBehaviour:
   currentWaveIndex: 0
   waveData: {fileID: 0}
   enemyCheckInterval: 0.5
+  lastEnemySlowmoDuration: 1.5
+  slowmoTimeScale: 0.1
+  resultDelay: 2
 --- !u!1 &1640843148
 GameObject:
   m_ObjectHideFlags: 0

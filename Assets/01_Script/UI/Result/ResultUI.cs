@@ -90,13 +90,20 @@ public class ResultUI : MonoBehaviour
         var gameManager = GameManager.Instance;
         if (gameManager == null) return;
 
-        GameState target = _lastResult == NightResult.Clear ? GameState.Reset : GameState.Starting;
-
-        if (gameManager.SetState(target))
+        if (_lastResult == NightResult.Clear)
         {
+            // Menang: lanjut ke night berikutnya (Reset -> Combat)
+            if (gameManager.SetState(GameState.Reset))
+            {
+                gameObject.SetActive(false);
+                PlayerUI.Instance?.DeactivatePreparationUI();
+            }
+        }
+        else
+        {
+            // Kalah: roguelike - hapus save, reset semua, load MainMenu
+            gameManager.HandleGameOver();
             gameObject.SetActive(false);
-            // Kembalikan ke input mode gameplay; ActivateResultUI mengaktifkan UI input mode.
-            PlayerUI.Instance?.DeactivatePreparationUI();
         }
     }
 }

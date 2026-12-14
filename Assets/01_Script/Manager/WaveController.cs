@@ -11,6 +11,14 @@ public class WaveController : MonoBehaviour
     [Tooltip("Seberapa sering (detik) sisa musuh dicek setelah semua wave selesai.")]
     [SerializeField] private float enemyCheckInterval = 0.5f;
 
+    [Header("Slowmo & Delay")]
+    [Tooltip("Durasi slowmo (timeScale) saat musuh terakhir mati. 0 = disable.")]
+    [SerializeField, Min(0f)] private float lastEnemySlowmoDuration = 1.5f;
+    [Tooltip("TimeScale saat slowmo (0 = freeze, 1 = normal).")]
+    [SerializeField, Range(0f, 1f)] private float slowmoTimeScale = 0.1f;
+    [Tooltip("Delay sebelum panel Result muncul setelah menang/kalah.")]
+    [SerializeField, Min(0f)] private float resultDelay = 2f;
+
     private Coroutine nightRoutine;
 
     // Bangunan yang kalau hancur berarti kalah (lumbung). Didengarkan lewat event OnDied.
@@ -203,9 +211,59 @@ public class WaveController : MonoBehaviour
 
         Debug.Log($"[WaveController] Night berakhir: {result}");
 
+        // Delay sebelum tampilkan ResultUI (slowmo & delay sudah ditangani di TriggerLastEnemySlowmo)
+        StartCoroutine(ShowResultAfterDelay(result));
+    }
+
+    private IEnumerator ShowResultAfterDelay(NightResult result)
+    {
+        // Wait for resultDelay seconds (unscaled time so it works even during slowmo)
+        float elapsed = 0f;
+        while (elapsed < resultDelay)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            yield return null;
+        }
+
         var playerUI = PlayerUI.Instance;
         if (playerUI != null)
             playerUI.ActivateResultUI(result);
+    }
+
+    /// <summary>
+    /// Dipanggil saat musuh mati. Cek apakah ini musuh terakhir yang hidup.
+    /// Kalau iya, trigger slowmo.
+    /// </summary>
+    public void NotifyEnemyDied()
+    {
+        if (nightEnded || !IsWaveRunning) return;
+
+        // Cek apakah masih ada musuh lain yang hidup
+        if (spawner != null && spawner.GetAliveEnemyCount() == 0)
+        {
+            TriggerLastEnemySlowmo();
+        }
+    }
+
+    private void TriggerLastEnemySlowmo()
+    {
+        if (lastEnemySlowmoDuration <= 0f) return;
+
+        TimeScaleManager.PushFreeze(slowmoTimeScale);
+
+        // Kembalikan timeScale normal setelah durasi slowmo (pakai unscaled time)
+        StartCoroutine(RestoreTimeScaleAfterSlowmo());
+    }
+
+    private IEnumerator RestoreTimeScaleAfterSlowmo()
+    {
+        float elapsed = 0f;
+        while (elapsed < lastEnemySlowmoDuration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            yield return null;
+        }
+        TimeScaleManager.PopFreeze();
     }
 
     // Dipicu BuildingBase.OnDied saat HP lumbung mencapai 0.

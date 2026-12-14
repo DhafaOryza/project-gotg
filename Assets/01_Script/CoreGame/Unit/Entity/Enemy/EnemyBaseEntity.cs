@@ -116,6 +116,9 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
 
         GameManager.Instance.trackerBattle?.RegisterEnemyKilled();
 
+        // Notify WaveController untuk cek slowmo last enemy
+        GameManager.Instance.waveController?.NotifyEnemyDied();
+
         if (rb != null)
             rb.linearVelocity = Vector3.zero;
 
