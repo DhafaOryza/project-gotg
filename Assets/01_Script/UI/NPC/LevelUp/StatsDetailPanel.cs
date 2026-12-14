@@ -15,13 +15,23 @@ public class StatsDetailPanel : MonoBehaviour
     [SerializeField] private TextMeshProUGUI _statUpgradeCost;
     [SerializeField] private Button _btnUpgrade;
 
+    [Header("Cost Color")]
+    [SerializeField] private Color _insufficientMoneyColor = Color.red;
+
     private AdditionalStatsSO currentStat;
     private CurrencyManager currencyManager;
+    private Color _upgradeCostOriginalColor;
 
     public event Action<AdditionalStatsSO> OnStatUpgraded;
 
     public void ActivateSelf() => gameObject.SetActive(true);
     public void DeactivateSelf() => gameObject.SetActive(false);
+
+    private void Awake()
+    {
+        if (_statUpgradeCost != null)
+            _upgradeCostOriginalColor = _statUpgradeCost.color;
+    }
 
     private void OnEnable()
     {
@@ -80,7 +90,11 @@ public class StatsDetailPanel : MonoBehaviour
             if (_statLevel != null) _statLevel.text = string.Empty;
             if (_statCurrentValue != null) _statCurrentValue.text = string.Empty;
             if (_statNextValue != null) _statNextValue.text = string.Empty;
-            if (_statUpgradeCost != null) _statUpgradeCost.text = string.Empty;
+            if (_statUpgradeCost != null)
+            {
+                _statUpgradeCost.text = string.Empty;
+                _statUpgradeCost.color = _upgradeCostOriginalColor;
+            }
             return;
         }
 
@@ -97,13 +111,20 @@ public class StatsDetailPanel : MonoBehaviour
         }
 
         int price = currentStat.GetUpgradePrice();
+
+        // Price turns red when the player cannot afford the upgrade.
+        bool canAfford = currencyManager != null && currencyManager.Money >= price;
+
         if (_statUpgradeCost != null)
+        {
             _statUpgradeCost.text = currentStat.IsMaxLevel ? "Cost: MAX" : $"Cost: {price}";
+            _statUpgradeCost.color = (!currentStat.IsMaxLevel && !canAfford)
+                ? _insufficientMoneyColor
+                : _upgradeCostOriginalColor;
+        }
 
         if (_btnUpgrade != null)
-            _btnUpgrade.interactable = !currentStat.IsMaxLevel
-                && currencyManager != null
-                && currencyManager.Money >= price;
+            _btnUpgrade.interactable = !currentStat.IsMaxLevel && canAfford;
     }
 
     private void HandleUpgradeButton()

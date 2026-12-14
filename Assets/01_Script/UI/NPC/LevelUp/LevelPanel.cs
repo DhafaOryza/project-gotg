@@ -23,11 +23,22 @@ public class LevelPanel : MonoBehaviour
     [SerializeField] private TextMeshProUGUI _txtLevelUpCost;
     [SerializeField] private Button _btnLevelUp;
 
+    [Header("Cost Color")]
+    [SerializeField] private Color _insufficientMoneyColor = Color.red;
+
 
     private PlayerBaseEntity currentPlayer;
+    private CurrencyManager currencyManager;
+    private Color _levelUpCostOriginalColor;
 
     public void ActivateSelf() => gameObject.SetActive(true);
     public void DeactivateSelf() => gameObject.SetActive(false);
+
+    void Awake()
+    {
+        if (_txtLevelUpCost != null)
+            _levelUpCostOriginalColor = _txtLevelUpCost.color;
+    }
 
     void OnEnable()
     {
@@ -53,6 +64,8 @@ public class LevelPanel : MonoBehaviour
         if (_btnLevelUp != null)
             _btnLevelUp.onClick.AddListener(HandleLevelUpButton);
 
+        SubscribeCurrency();
+
         Refresh();
     }
 
@@ -75,6 +88,31 @@ public class LevelPanel : MonoBehaviour
 
         if (_btnLevelUp != null)
             _btnLevelUp.onClick.RemoveListener(HandleLevelUpButton);
+
+        if (currencyManager != null)
+        {
+            currencyManager.OnChange -= HandleCurrencyChanged;
+            currencyManager = null;
+        }
+    }
+
+    private void SubscribeCurrency()
+    {
+        var manager = GameManager.Instance?.currencyManager;
+        if (currencyManager == manager) return;
+
+        if (currencyManager != null)
+            currencyManager.OnChange -= HandleCurrencyChanged;
+
+        currencyManager = manager;
+
+        if (currencyManager != null)
+            currencyManager.OnChange += HandleCurrencyChanged;
+    }
+
+    private void HandleCurrencyChanged()
+    {
+        Refresh();
     }
 
     private void HandleHealthChanged(int current, int max)
@@ -127,11 +165,24 @@ public class LevelPanel : MonoBehaviour
 
     private void UpdateLevelUpCost()
     {
-        string cost = currentPlayer.CanLevelUpCharacter
-            ? currentPlayer.GetCharacterLevelUpPrice().ToString()
-            : MaxLabel;
+        bool canLevelUp = currentPlayer.CanLevelUpCharacter;
+        int price = canLevelUp ? currentPlayer.GetCharacterLevelUpPrice() : 0;
 
-        SetText(_txtLevelUpCost, cost);
+        bool canAfford = currencyManager != null && currencyManager.Money >= price;
+
+        SetText(_txtLevelUpCost, canLevelUp ? price.ToString() : MaxLabel);
+
+        // Harga jadi merah kalau uang tidak cukup. Saat MAX tetap warna original.
+        if (_txtLevelUpCost != null)
+        {
+            _txtLevelUpCost.color = (canLevelUp && !canAfford)
+                ? _insufficientMoneyColor
+                : _levelUpCostOriginalColor;
+        }
+
+        // Tombol hanya bisa dipakai kalau masih bisa level up dan uangnya cukup.
+        if (_btnLevelUp != null)
+            _btnLevelUp.interactable = canLevelUp && canAfford;
     }
 
     private void HandleLevelUpButton()
@@ -146,14 +197,16 @@ public class LevelPanel : MonoBehaviour
 
         int price = currentPlayer.GetCharacterLevelUpPrice();
 
-        if (GameManager.Instance.currencyManager.Money < price)
+        var manager = currencyManager != null ? currencyManager : GameManager.Instance?.currencyManager;
+        if (manager == null || manager.Money < price)
         {
             Debug.LogWarning("LevelPanel: Not enough currency to level up.");
+            Refresh();
             return;
         }
 
         // Kurangi uang pemain
-        GameManager.Instance.currencyManager.SpendMoney(price);
+        manager.SpendMoney(price);
 
         // Level up karakter
         currentPlayer.LevelUpCharacter();

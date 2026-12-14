@@ -13,13 +13,17 @@ public class BuilderRepairDetail : MonoBehaviour
     [Header("Navigation")]
     [SerializeField] private Selectable _fallbackSelectable; 
 
+    [Header("Cost Color")]
+    [SerializeField] private Color _insufficientMoneyColor = Color.red;
+
     private BuildingBase _granary;
     private CurrencyManager _currencyManager;
-    private BuilderPanelUI _builderPanel;
+    private Color _repairPriceOriginalColor;
 
     private void Awake()
     {
-        _builderPanel = GetComponentInParent<BuilderPanelUI>();
+        if (_repairPriceText != null)
+            _repairPriceOriginalColor = _repairPriceText.color;
 
         if (_repairButton != null)
             _repairButton.onClick.AddListener(HandleRepairButton);
@@ -95,8 +99,6 @@ public class BuilderRepairDetail : MonoBehaviour
         int price = _granary.RepairPrice;
         if (!_currencyManager.SpendMoney(price))
         {
-            // Not enough money: blink the currency text instead of silently failing.
-            _builderPanel?.PlayInsufficientMoneyFeedback();
             Refresh();
             return;
         }
@@ -119,13 +121,22 @@ public class BuilderRepairDetail : MonoBehaviour
         if (_healthBar != null) _healthBar.SetHP(currentHealth, maxHealth);
 
         if (_repairPriceText != null)
-            _repairPriceText.text = canRepair ? _granary.RepairPrice.ToString() : "FULL";
+        {
+            int repairPrice = hasGranary ? _granary.RepairPrice : 0;
+            bool canAfford = hasGranary && _currencyManager != null && _currencyManager.Money >= repairPrice;
+
+            _repairPriceText.text = canRepair ? repairPrice.ToString() : "FULL";
+            _repairPriceText.color = (canRepair && !canAfford)
+                ? _insufficientMoneyColor
+                : _repairPriceOriginalColor;
+        }
 
         if (_repairButton != null)
         {
-            // Keep the button clickable while the granary can be repaired, even if the player
-            // cannot afford it yet, so clicking can show the insufficient-money feedback.
-            bool canInteract = canRepair && _currencyManager != null;
+            // Repair button should reflect repair state (not level-up state).
+            bool canInteract = canRepair
+                && _currencyManager != null
+                && _currencyManager.Money >= _granary.RepairPrice;
 
             _repairButton.interactable = canInteract;
 

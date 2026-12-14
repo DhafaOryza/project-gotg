@@ -21,13 +21,17 @@ public class BuilderLevelUpDetail : MonoBehaviour
     [Header("Navigation")]
     [SerializeField] private Selectable _fallbackSelectable; 
 
+    [Header("Cost Color")]
+    [SerializeField] private Color _insufficientMoneyColor = Color.red;
+
     private BuildingBase _granary;
     private CurrencyManager _currencyManager;
-    private BuilderPanelUI _builderPanel;
+    private Color _levelUpCostOriginalColor;
 
     private void Awake()
     {
-        _builderPanel = GetComponentInParent<BuilderPanelUI>();
+        if (_levelUpCostText != null)
+            _levelUpCostOriginalColor = _levelUpCostText.color;
 
         if (_levelUpButton != null)
             _levelUpButton.onClick.AddListener(HandleLevelUpButton);
@@ -103,8 +107,6 @@ public class BuilderLevelUpDetail : MonoBehaviour
         int price = _granary.GetLevelUpPrice();
         if (!_currencyManager.SpendMoney(price))
         {
-            // Not enough money: blink the currency text instead of silently failing.
-            _builderPanel?.PlayInsufficientMoneyFeedback();
             Refresh();
             return;
         }
@@ -119,6 +121,7 @@ public class BuilderLevelUpDetail : MonoBehaviour
     {
         bool hasGranary = _granary != null;
         bool isMax = !hasGranary || _granary.IsMaxLevel;
+        int levelUpPrice = hasGranary ? _granary.GetLevelUpPrice() : 0;
 
         int currentLevel = hasGranary ? _granary.Level : 1;
         int nextLevel = hasGranary ? Mathf.Min(currentLevel + 1, _granary.MaxLevel) : 1;
@@ -140,16 +143,23 @@ public class BuilderLevelUpDetail : MonoBehaviour
         if (_nextHealthBar != null) _nextHealthBar.SetHP(nextHealth, nextMaxHealth);
 
         if (_levelUpCostText != null)
-            _levelUpCostText.text = isMax ? "MAX" : _granary.GetLevelUpPrice().ToString();
+        {
+            bool canAfford = hasGranary && _currencyManager != null && _currencyManager.Money >= levelUpPrice;
+
+            _levelUpCostText.text = isMax ? "MAX" : levelUpPrice.ToString();
+            _levelUpCostText.color = (!isMax && !canAfford)
+                ? _insufficientMoneyColor
+                : _levelUpCostOriginalColor;
+        }
 
         if (_levelUpButton != null)
         {
-            // Keep the button clickable while the granary can level up, even if the player
-            // cannot afford it yet, so clicking can show the insufficient-money feedback.
+            // Tentukan apakah tombol masih bisa di-interact
             bool canInteract = hasGranary
                 && !_granary.IsMaxLevel
                 && _granary.CanLevelUp
-                && _currencyManager != null;
+                && _currencyManager != null
+                && _currencyManager.Money >= levelUpPrice;
 
             _levelUpButton.interactable = canInteract;
 

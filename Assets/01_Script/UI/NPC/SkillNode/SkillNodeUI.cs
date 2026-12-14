@@ -28,6 +28,9 @@ public class SkillNodeUI : MonoBehaviour
     [SerializeField] private Button _exitButton;
     [SerializeField] private Button _upgradeButton;
 
+    [Header("Cost Color")]
+    [SerializeField] private Color _insufficientMoneyColor = Color.red;
+
     [Header("Navigation")]
     [SerializeField] private Selectable firstSelectedButton;
 
@@ -40,6 +43,10 @@ public class SkillNodeUI : MonoBehaviour
     private SkillNodeSlot _selectedSlot;
     private NPCDataSO _npcData;
     private CurrencyManager _currencyManager;
+
+    private GameObject _upgradeWrapper;
+    private TextMeshProUGUI _upgradeButtonLabel;
+    private Color _upgradePriceOriginalColor;
 
     public GameObject SkillTreeMainPanel => _skillTreeMainPanel;
 
@@ -64,6 +71,7 @@ public class SkillNodeUI : MonoBehaviour
             skillSession.OnSkillRuntimeChanged += HandleSkillRuntimeChanged;
 
         SetupButtons();
+        CacheUpgradeReferences();
         GenerateSkillsByTier();
         RefreshCurrencyText();
 
@@ -95,6 +103,12 @@ private void UnsubscribeSkillRuntime()
     {
         RefreshCurrencyText();
         RefreshAllSlots();
+
+        if (_selectedSkillData != null)
+        {
+            UpdateDetailPanel(_selectedSkillData);
+            RefreshUpgradeButton();
+        }
     }
 
 private void HandleSkillRuntimeChanged(SkillDataSO skill)
@@ -234,7 +248,7 @@ private bool IsPurchased(SkillDataSO skill)
             _detailDescText.text = skill.description;
 
         if (_detailCurrentStatText != null)
-            _detailCurrentStatText.text = $"Base Damage / Val: {skill.baseValue}";
+            _detailCurrentStatText.text = $"Damage : {skill.baseValue}";
 
         if (_detailNextStatText != null)
             _detailNextStatText.text = $"Tier: {skill.tier}";
@@ -243,15 +257,50 @@ private bool IsPurchased(SkillDataSO skill)
             _upgradeButtonCostText.text = IsPurchased(skill) ? "PURCHASED" : skill.price.ToString();
     }
 
+    /// <summary>
+    /// Caches the upgrade wrapper and button label from the detail panel hierarchy.
+    /// </summary>
+    private void CacheUpgradeReferences()
+    {
+        if (_upgradeButton != null)
+        {
+            // Price and the button live inside the "Upgrade Wraper" object.
+            if (_upgradeWrapper == null && _upgradeButton.transform.parent != null)
+                _upgradeWrapper = _upgradeButton.transform.parent.gameObject;
+
+            if (_upgradeButtonLabel == null)
+                _upgradeButtonLabel = _upgradeButton.GetComponentInChildren<TextMeshProUGUI>(true);
+        }
+
+        if (_upgradeButtonCostText != null)
+            _upgradePriceOriginalColor = _upgradeButtonCostText.color;
+    }
+
     private void RefreshUpgradeButton()
     {
         if (_upgradeButton == null || _selectedSkillData == null) return;
 
+        bool purchased = IsPurchased(_selectedSkillData);
+
+        // Hide the whole upgrade area once the skill has been bought.
+        if (_upgradeWrapper != null)
+            _upgradeWrapper.SetActive(!purchased);
+
+        // Not-yet-owned skills use "Learn" instead of "Upgrade".
+        if (_upgradeButtonLabel != null)
+            _upgradeButtonLabel.text = "Learn";
+
         bool canAfford = _currencyManager != null
                          && _currencyManager.Money >= _selectedSkillData.price;
 
+        // Price turns red when the player cannot afford the skill.
+        if (_upgradeButtonCostText != null)
+            _upgradeButtonCostText.color = canAfford
+                ? _upgradePriceOriginalColor
+                : _insufficientMoneyColor;
+
         // locked == true means the skill has not been bought yet.
-        _upgradeButton.interactable = !IsPurchased(_selectedSkillData) && canAfford;
+        _upgradeButton.interactable = !purchased && canAfford;
     }
 
     // ── Purchase ──────────────────────────────────────────────────────────
