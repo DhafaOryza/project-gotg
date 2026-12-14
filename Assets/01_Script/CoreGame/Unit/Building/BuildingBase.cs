@@ -25,7 +25,6 @@ public class BuildingBase : MonoBehaviour, IDamageable, IHealthSource
     [SerializeField] private int _levelUpPriceStep = 50;
 
     [Header("Repair")]
-    [SerializeField] private int _repairAmount = 100;
     [SerializeField] private int _repairPrice = 50;
 
     private int _level = 1;
@@ -163,13 +162,13 @@ public class BuildingBase : MonoBehaviour, IDamageable, IHealthSource
     #region Repair
 
     /// <summary>
-    /// Restores health by the repair amount, never above max health.
+    /// Fully restores the building's health.
     /// </summary>
     public bool Repair()
     {
         if (!CanRepair) return false;
 
-        currentHealth = Mathf.Min(maxHealth, currentHealth + _repairAmount);
+        currentHealth = maxHealth;
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
         return true;
     }

@@ -23,9 +23,12 @@ public class BuilderLevelUpDetail : MonoBehaviour
 
     private BuildingBase _granary;
     private CurrencyManager _currencyManager;
+    private BuilderPanelUI _builderPanel;
 
     private void Awake()
     {
+        _builderPanel = GetComponentInParent<BuilderPanelUI>();
+
         if (_levelUpButton != null)
             _levelUpButton.onClick.AddListener(HandleLevelUpButton);
     }
@@ -100,6 +103,8 @@ public class BuilderLevelUpDetail : MonoBehaviour
         int price = _granary.GetLevelUpPrice();
         if (!_currencyManager.SpendMoney(price))
         {
+            // Not enough money: blink the currency text instead of silently failing.
+            _builderPanel?.PlayInsufficientMoneyFeedback();
             Refresh();
             return;
         }
@@ -139,12 +144,12 @@ public class BuilderLevelUpDetail : MonoBehaviour
 
         if (_levelUpButton != null)
         {
-            // Tentukan apakah tombol masih bisa di-interact
+            // Keep the button clickable while the granary can level up, even if the player
+            // cannot afford it yet, so clicking can show the insufficient-money feedback.
             bool canInteract = hasGranary
                 && !_granary.IsMaxLevel
                 && _granary.CanLevelUp
-                && _currencyManager != null
-                && _currencyManager.Money >= _granary.GetLevelUpPrice();
+                && _currencyManager != null;
 
             _levelUpButton.interactable = canInteract;
 

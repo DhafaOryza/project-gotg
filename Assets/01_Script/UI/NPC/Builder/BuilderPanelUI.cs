@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -28,6 +29,9 @@ public class BuilderPanelUI : MonoBehaviour
 
     [Header("Currency")]
     [SerializeField] private TextMeshProUGUI _txtCurrency;
+    [SerializeField] private Color _insufficientMoneyColor = Color.red;
+    [Tooltip("Berapa lama teks uang berkedip merah saat uang tidak cukup.")]
+    [SerializeField, Min(0.1f)] private float _insufficientMoneyBlinkDuration = 1f;
 
     [Header("Navigation")]
     [SerializeField] private Selectable firstSelectedButton;
@@ -38,11 +42,16 @@ public class BuilderPanelUI : MonoBehaviour
     public Selectable FirstSelectedButton => firstSelectedButton;
 
     private CurrencyManager _currencyManager;
+    private Color _currencyOriginalColor;
+    private Coroutine _currencyBlinkCoroutine;
     // private readonly List<BuilderStatsNodeUI> _nodes = new List<BuilderStatsNodeUI>();
     // private BuilderStatsNodeUI _selectedNode;
 
     private void Awake()
     {
+        if (_txtCurrency != null)
+            _currencyOriginalColor = _txtCurrency.color;
+
         if (_backButton != null) _backButton.onClick.AddListener(CloseUI);
         if (_levelUpTabButton != null) _levelUpTabButton.onClick.AddListener(ShowLevelUpPanel);
         // if (_statsTabButton != null) _statsTabButton.onClick.AddListener(ShowStatsPanel);
@@ -71,6 +80,16 @@ public class BuilderPanelUI : MonoBehaviour
     {
         if (_currencyManager != null)
             _currencyManager.OnChange -= RefreshCurrency;
+
+        // Stop a running blink and make sure the text returns to its original color.
+        if (_currencyBlinkCoroutine != null)
+        {
+            StopCoroutine(_currencyBlinkCoroutine);
+            _currencyBlinkCoroutine = null;
+        }
+
+        if (_txtCurrency != null)
+            _txtCurrency.color = _currencyOriginalColor;
 
         // ClearNodes();
     }
@@ -138,6 +157,36 @@ public class BuilderPanelUI : MonoBehaviour
         if (_txtCurrency == null || _currencyManager == null) return;
 
         _txtCurrency.text = $"{_currencyManager.Money}";
+    }
+
+    /// <summary>
+    /// Blinks the currency text red to show that the player does not have enough money.
+    /// The blink lasts 1 second, then the text returns to its original color.
+    /// </summary>
+    public void PlayInsufficientMoneyFeedback()
+    {
+        if (_txtCurrency == null || !isActiveAndEnabled) return;
+
+        if (_currencyBlinkCoroutine != null)
+            StopCoroutine(_currencyBlinkCoroutine);
+
+        _currencyBlinkCoroutine = StartCoroutine(BlinkCurrencyRoutine());
+    }
+
+    private IEnumerator BlinkCurrencyRoutine()
+    {
+        float duration = Mathf.Max(0.1f, _insufficientMoneyBlinkDuration);
+        const int toggles = 4; // red -> original -> red -> original
+        float step = duration / toggles;
+
+        for (int i = 0; i < toggles; i++)
+        {
+            _txtCurrency.color = (i % 2 == 0) ? _insufficientMoneyColor : _currencyOriginalColor;
+            yield return new WaitForSecondsRealtime(step);
+        }
+
+        _txtCurrency.color = _currencyOriginalColor;
+        _currencyBlinkCoroutine = null;
     }
 
     // #region Stats Nodes
