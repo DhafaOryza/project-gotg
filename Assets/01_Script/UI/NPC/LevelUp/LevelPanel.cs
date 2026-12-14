@@ -23,6 +23,10 @@ public class LevelPanel : MonoBehaviour
     [SerializeField] private TextMeshProUGUI _txtLevelUpCost;
     [SerializeField] private Button _btnLevelUp;
 
+    [Header("Heal Wound")]
+    [SerializeField] private TextMeshProUGUI _txtHealCost;
+    [SerializeField] private Button _btnHeal;
+
     [Header("Cost Color")]
     [SerializeField] private Color _insufficientMoneyColor = Color.red;
 
@@ -30,6 +34,7 @@ public class LevelPanel : MonoBehaviour
     private PlayerBaseEntity currentPlayer;
     private CurrencyManager currencyManager;
     private Color _levelUpCostOriginalColor;
+    private Color _healCostOriginalColor;
 
     public void ActivateSelf() => gameObject.SetActive(true);
     public void DeactivateSelf() => gameObject.SetActive(false);
@@ -38,6 +43,9 @@ public class LevelPanel : MonoBehaviour
     {
         if (_txtLevelUpCost != null)
             _levelUpCostOriginalColor = _txtLevelUpCost.color;
+
+        if (_txtHealCost != null)
+            _healCostOriginalColor = _txtHealCost.color;
     }
 
     void OnEnable()
@@ -64,6 +72,9 @@ public class LevelPanel : MonoBehaviour
         if (_btnLevelUp != null)
             _btnLevelUp.onClick.AddListener(HandleLevelUpButton);
 
+        if (_btnHeal != null)
+            _btnHeal.onClick.AddListener(HandleHealButton);
+
         SubscribeCurrency();
 
         Refresh();
@@ -77,6 +88,7 @@ public class LevelPanel : MonoBehaviour
         UpdateCurrentLevel();
         UpdateNextLevel();
         UpdateLevelUpCost();
+        UpdateHealCost();
     }
 
     #region Helper
@@ -88,6 +100,9 @@ public class LevelPanel : MonoBehaviour
 
         if (_btnLevelUp != null)
             _btnLevelUp.onClick.RemoveListener(HandleLevelUpButton);
+
+        if (_btnHeal != null)
+            _btnHeal.onClick.RemoveListener(HandleHealButton);
 
         if (currencyManager != null)
         {
@@ -183,6 +198,62 @@ public class LevelPanel : MonoBehaviour
         // Tombol hanya bisa dipakai kalau masih bisa level up dan uangnya cukup.
         if (_btnLevelUp != null)
             _btnLevelUp.interactable = canLevelUp && canAfford;
+    }
+
+    private void UpdateHealCost()
+    {
+        if (currentPlayer == null || _txtHealCost == null) return;
+
+        int missingHealth = currentPlayer.MaxHealth - currentPlayer.CurrentHealth;
+        int price = missingHealth; // base harga 1 x health yang hilang
+
+        bool canHeal = missingHealth > 0;
+        bool canAfford = currencyManager != null && currencyManager.Money >= price;
+
+        SetText(_txtHealCost, canHeal ? price.ToString() : "FULL");
+
+        // Harga jadi merah kalau uang tidak cukup. Saat FULL (hp penuh) tetap warna original.
+        if (_txtHealCost != null)
+        {
+            _txtHealCost.color = (canHeal && !canAfford)
+                ? _insufficientMoneyColor
+                : _healCostOriginalColor;
+        }
+
+        // Tombol hanya bisa dipakai kalau hp tidak penuh dan uangnya cukup.
+        if (_btnHeal != null)
+            _btnHeal.interactable = canHeal && canAfford;
+    }
+
+    private void HandleHealButton()
+    {
+        if (currentPlayer == null) return;
+
+        int missingHealth = currentPlayer.MaxHealth - currentPlayer.CurrentHealth;
+        if (missingHealth <= 0)
+        {
+            Debug.LogWarning("LevelPanel: Player already at full health.");
+            return;
+        }
+
+        int price = missingHealth;
+
+        var manager = currencyManager != null ? currencyManager : GameManager.Instance?.currencyManager;
+        if (manager == null || manager.Money < price)
+        {
+            Debug.LogWarning("LevelPanel: Not enough currency to heal.");
+            Refresh();
+            return;
+        }
+
+        // Kurangi uang pemain
+        manager.SpendMoney(price);
+
+        // Heal player ke full health
+        currentPlayer.Heal(missingHealth);
+
+        // Perbarui preview
+        Refresh();
     }
 
     private void HandleLevelUpButton()
