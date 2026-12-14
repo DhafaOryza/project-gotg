@@ -6,6 +6,9 @@ public class GameSessionData : MonoBehaviour
 {
     public static GameSessionData Instance { get; set; }
 
+    /// <summary>Sisa stok shop yang bertahan sampai hari berganti.</summary>
+    public ShopSessionData ShopSession { get; } = new ShopSessionData();
+
     [Header("Data Whole Game")]
     public List<EnemyDataSO> enemies = new List<EnemyDataSO>();
     public List<SkillDataSO> skills = new List<SkillDataSO>();

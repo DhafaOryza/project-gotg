@@ -307,6 +307,7 @@ private static float[] ToArray(IReadOnlyList<float> source, int length)
     {
         EnsureData().Reset();
         EnsureData().MarkStarted(sceneName);
+        GameSessionData.GetOrCreate().ShopSession.Reset();
         ApplySkillStateToRuntime(true);
         Save();
     }

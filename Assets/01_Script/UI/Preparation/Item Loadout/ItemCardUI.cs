@@ -103,18 +103,12 @@ public class ItemCardUI : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDr
         if (_stackText != null)
         {
             _stackText.text = $"Stock: {currentStock}";
-            
-            // Opsional: Ubah warna atau disable button jika stok habis
-            if (currentStock <= 0)
-            {
-                _stackText.color = Color.red;
-                if (_selectButton != null) _selectButton.interactable = false;
-            }
-            else
-            {
-                _stackText.color = Color.white;
-            }
+            _stackText.color = currentStock <= 0 ? Color.red : Color.white;
         }
+
+        // Enable/disable the button based on stock, so it can be used again when stock is refilled.
+        if (_selectButton != null)
+            _selectButton.interactable = currentStock > 0;
     }
 
 

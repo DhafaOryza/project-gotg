@@ -35,7 +35,7 @@ public class ShopUI : MonoBehaviour
 
     private readonly List<ItemCardUI> _cards = new List<ItemCardUI>();
     private readonly List<GameObject> _emptySlots = new List<GameObject>();
-    private Dictionary<ItemDataSO, int> _shopStock = new();
+    private ShopSessionData _shopSession;
 
     private void Awake()
     {
@@ -126,12 +126,15 @@ public class ShopUI : MonoBehaviour
         ClearCards();
         if (_contentContainer == null) return;
 
-        _shopStock.Clear();
-
         GameSessionData sessionData = GameSessionData.GetOrCreate();
         List<ItemDataSO> shopItems = sessionData != null && sessionData.items != null
             ? sessionData.items
             : new List<ItemDataSO>();
+
+        _shopSession = sessionData != null ? sessionData.ShopSession : null;
+
+        // Stock only refills when the day changes, not every time the shop opens.
+        _shopSession?.EnsureDay(GetCurrentDayKey(), shopItems);
 
         int generatedCount = 0;
 
@@ -142,8 +145,7 @@ public class ShopUI : MonoBehaviour
                 if (item == null) continue;
                 if (generatedCount >= MaxCards) break;
 
-                int initialStock = item.stack;
-                _shopStock[item] = initialStock;
+                int initialStock = _shopSession != null ? _shopSession.GetStock(item) : Mathf.Max(0, item.stack);
 
                 ItemCardUI card = Instantiate(_cardPrefab, _contentContainer);
                 card.InitializeShop(item, initialStock);
@@ -217,11 +219,12 @@ public class ShopUI : MonoBehaviour
 
         ItemDataSO item = _selectedCard.Data;
         bool canAfford = _currencyManager != null && _currencyManager.Money >= item.price;
-        bool isAvailable = _itemManager != null && _itemManager.CanAddItem(item);
+        int shopStock = _shopSession != null ? _shopSession.GetStock(item) : 0;
+        bool isAvailable = shopStock > 0 && _itemManager != null && _itemManager.CanAddItem(item);
 
         _detailUI.Show(item, canAfford, isAvailable);
         
-        Debug.Log($"[ShopUI] money={(_currencyManager != null ? _currencyManager.Money : -1)}, price={item.price}, canAfford={canAfford}, isAvailable={isAvailable}, hasManager={_itemManager != null}");
+        Debug.Log($"[ShopUI] money={(_currencyManager != null ? _currencyManager.Money : -1)}, price={item.price}, stock={shopStock}, canAfford={canAfford}, isAvailable={isAvailable}, hasManager={_itemManager != null}");
     }
 
     /// <summary>
@@ -234,7 +237,7 @@ public class ShopUI : MonoBehaviour
 
         ItemDataSO item = _selectedCard.Data;
 
-        if (!_shopStock.TryGetValue(item, out int currentStock) || currentStock <= 0) return;
+        if (_shopSession == null || _shopSession.GetStock(item) <= 0) return;
 
         if (!_itemManager.CanAddItem(item))
         {
@@ -249,14 +252,15 @@ public class ShopUI : MonoBehaviour
             return;
         }
 
-        if (!_itemManager.TryAddItem(item))
+        // One purchase adds 1 stock to the inventory, not a full stack.
+        if (!_itemManager.TryAddItem(item, 1))
         {
             _currencyManager.AddMoney(price);
             return;
         }
 
-        currentStock--;
-        _shopStock[item] = currentStock;
+        _shopSession.TryConsume(item, 1);
+        int currentStock = _shopSession.GetStock(item);
 
         var card = _cards.FirstOrDefault(c => c.Data == item);
         if (card != null)
@@ -302,6 +306,14 @@ public class ShopUI : MonoBehaviour
         if (_txtCurrency == null || _currencyManager == null) return;
 
         _txtCurrency.text = $"{_currencyManager.Money}";
+    }
+
+    private static int GetCurrentDayKey()
+    {
+        GameManager gameManager = GameManager.Instance;
+        return gameManager != null && gameManager.nightController != null
+            ? gameManager.nightController.CurrentNightIndex
+            : 0;
     }
 
     /// <summary>

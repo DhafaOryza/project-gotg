@@ -98,21 +98,32 @@ public class ItemManager : MonoBehaviour
     public bool IsEquipped(ItemDataSO item) => item != null && chosenItems.Contains(item);
 
     /// <summary>
-    /// True if the item exists and the player does not own it yet.
+    /// True if the item can still be stored: not owned yet, or the owned stack is not full.
     /// </summary>
     public bool CanAddItem(ItemDataSO dataSO)
     {
-        return dataSO != null && !IsOwned(dataSO);
+        if (dataSO == null) return false;
+
+        ItemRuntimeData owned = GetOwnedRuntime(dataSO);
+        if (owned == null) return true;
+
+        return owned.currentStack < dataSO.maxStack;
     }
 
     /// <summary>
-    /// Puts a new item with a full stack into the inventory. It is NOT equipped, the player does that in the preparation panel.
+    /// Adds the item to the inventory. An owned item gets its stack increased up to maxStack.
+    /// The item is NOT equipped; the player does that in the preparation panel.
     /// </summary>
-    public bool TryAddItem(ItemDataSO dataSO)
+    public bool TryAddItem(ItemDataSO dataSO, int amount = 1)
     {
+        if (dataSO == null || amount <= 0) return false;
         if (!CanAddItem(dataSO)) return false;
 
-        _inventory.Add(new ItemRuntimeData(dataSO, dataSO.maxStack));
+        ItemRuntimeData owned = GetOwnedRuntime(dataSO);
+        if (owned == null)
+            _inventory.Add(new ItemRuntimeData(dataSO, amount));
+        else
+            owned.AddQuantity(amount);
 
         NotifyChanged();
         return true;
