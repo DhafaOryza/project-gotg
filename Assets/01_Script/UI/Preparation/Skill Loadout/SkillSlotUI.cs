@@ -44,9 +44,7 @@ public class SkillSlotUI : MonoBehaviour, IDropHandler
 
         if (!skillsManager.RemoveSkillAt(slotIndex)) return;
 
-        // RemoveSkillAt raises OnChosenSkillsChanged and rebuilds the slots.
-        // Keep focus on this slot's position after the replacement slot is created.
-        GetComponentInParent<SkillLoadoutPanel>()?.FocusSkillSlot(slotIndex);
+        // Do not auto-focus another control to avoid accidental presses after removing.
     }
 
     public void Initialize(string setKeyBind, SkillDataSO currentData = null, int index = -1)

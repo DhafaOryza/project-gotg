@@ -220,14 +220,7 @@ public class SkillLoadoutPanel : MonoBehaviour
             }
         }
 
-        // If the final card was submitted, move focus to the first equipped skill slot.
-        if (target == null && skillSlotContainer != null)
-        {
-            var slotSelectables = skillSlotContainer.GetComponentsInChildren<Selectable>(false);
-            if (slotSelectables.Length > 0)
-                target = slotSelectables[0];
-        }
-
+        // Do not auto-focus a slot after the last card is equipped to avoid accidental input.
         SetSelectedObject(target);
 
         focusCardRoutine = null;
@@ -301,13 +294,7 @@ public class SkillLoadoutPanel : MonoBehaviour
                 break;
             }
 
-            // Fallback if the returned skill is not present in the rebuilt loadout.
-            if (target == null && cards.Length > 0)
-            {
-                target = cards[0].GetComponent<Selectable>();
-                if (target == null)
-                    target = cards[0].GetComponentInChildren<Selectable>(false);
-            }
+            // No fallback focus here to avoid jumping the selection unexpectedly.
         }
 
         SetSelectedObject(target);
