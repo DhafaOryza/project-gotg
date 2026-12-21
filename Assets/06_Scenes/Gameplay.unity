@@ -121573,9 +121573,8 @@ MonoBehaviour:
   currentWaveIndex: 0
   waveData: {fileID: 0}
   enemyCheckInterval: 0.5
-  maxEnemySpawn: 0
-  spawnedEnemyCount: 0
   miniBossPreSpawnDelay: 2
+  specialSpawnStartProgress: 0.25
   lastEnemySlowmoDuration: 1.5
   slowmoTimeScale: 0.1
   resultDelay: 2
