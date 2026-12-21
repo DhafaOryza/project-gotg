@@ -20,8 +20,15 @@ public class BaseEntity : MonoBehaviour, IDamageable, IHealthSource
     [NonSerialized] protected Rigidbody rb;
     public bool IsKnockedBack { get; private set; }
 
+    [Header ("Attack Cooldown")]
+    [SerializeField] protected float defaultAttackCooldown = 0.5f;
+    // Time.time saat serangan boleh dipakai lagi. 0 = siap.
+    float attackReadyTime;
+
     public int CurrentHealth => currentHealth;
     public int MaxHealth => maxHealth;
+    public float AttackCooldownRemaining => Mathf.Max(0f, attackReadyTime - Time.time);
+    public bool IsAttackOnCooldown => AttackCooldownRemaining > 0f;
 
 
     public event Action<int, int> OnHealthChanged; // current, max
@@ -45,6 +52,8 @@ public class BaseEntity : MonoBehaviour, IDamageable, IHealthSource
         if (IsDead || amount <= 0) return;
 
         currentHealth = Mathf.Max(0, currentHealth - amount);
+        // Kena hit mengosongkan cooldown serangan, jadi entity bisa langsung menyerang lagi.
+        ResetAttackCooldown();
         OnDamaged?.Invoke(amount);
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
 
@@ -84,6 +93,24 @@ public class BaseEntity : MonoBehaviour, IDamageable, IHealthSource
     protected virtual void HandleDeathOrKnockdown()
     {
         Die();
+    }
+
+    /// <summary>
+    /// Kosongkan cooldown serangan (siap menyerang lagi).
+    /// Override di PlayerBaseEntity / EnemyBaseEntity kalau cooldown disimpan di subclass.
+    /// </summary>
+    public virtual void ResetAttackCooldown()
+    {
+        attackReadyTime = 0f;
+    }
+
+    /// <summary>
+    /// Mulai cooldown serangan. duration &lt; 0 memakai defaultAttackCooldown.
+    /// </summary>
+    public virtual void StartAttackCooldown(float duration = -1f)
+    {
+        float cooldown = duration >= 0f ? duration : defaultAttackCooldown;
+        attackReadyTime = cooldown > 0f ? Time.time + cooldown : 0f;
     }
 
     public virtual void ApplyKnockback(Vector3 sourcePosition, float force = 8f)
