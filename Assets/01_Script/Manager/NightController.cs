@@ -72,7 +72,13 @@ public class NightController : MonoBehaviour
             return;
         }
 
-        waveController.StartNight(currentNightWave);
+        if (currentNightWave == null)
+        {
+            Debug.LogWarning("[NightController] NightWaveData belum dipilih, wave tidak dimulai.");
+            return;
+        }
+
+        waveController.StartNight(currentNightWave, currentNightWave.maxEnemySpawn);
         
         GameManager.Instance?.trackerBattle?.BeginBattle();
     }

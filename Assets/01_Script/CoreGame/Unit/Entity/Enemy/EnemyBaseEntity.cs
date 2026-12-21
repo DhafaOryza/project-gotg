@@ -33,6 +33,7 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
 
     private EnemyAnimation _enemyAnimation;
     private EnemyDataSO enemyData;
+    private int _armorHealth;
     protected BaseEntity targetPlayer;
     protected BuildingBase targetBuilding;
     protected Collider targetCollider;
@@ -46,6 +47,7 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
     {
         base.Awake();
         enemyData = entityData as EnemyDataSO;
+        ResetArmor();
         _enemyAnimation = GetComponentInChildren<EnemyAnimation>(true);
 
         if (_visualRoot == null)
@@ -71,7 +73,7 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
         if (targetBuilding != null && targetBuilding.IsDestroy)
             ClearTarget();
 
-        if (!HasTarget)
+        if (!HasTarget && !IsSupportEnemy)
             AcquireTarget();
 
         FaceTarget();
@@ -91,7 +93,10 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
 
         if (!HasTarget)
         {
-            StopMoving();
+            if (IsSupportEnemy)
+                TryAttackTarget();
+            else
+                StopMoving();
             return;
         }
 
@@ -100,6 +105,21 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
 
     public override void TakeDamage(int amount)
     {
+        if (IsDead || amount <= 0) return;
+
+        if (IsArmoredEnemy && _armorHealth > 0)
+        {
+            int absorbedDamage = Mathf.Min(amount, _armorHealth);
+            _armorHealth -= absorbedDamage;
+            NotifyDamaged(absorbedDamage);
+            TriggerOnHitEvent();
+
+            int remainingDamage = amount - absorbedDamage;
+            if (remainingDamage > 0)
+                base.TakeDamage(remainingDamage);
+            return;
+        }
+
         base.TakeDamage(amount);
 
         TriggerOnHitEvent();
@@ -147,12 +167,14 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
         ResetState();
         CancelAttack();
         attackCooldownRemaining = 0f;
+        ResetArmor();
 
         if (_enemyAnimation != null)
             _enemyAnimation.ResetAnimation();
 
         GameManager.Instance.trackerBattle?.RegisterEnemySpawned();
-        AcquireTarget();
+        if (!IsSupportEnemy)
+            AcquireTarget();
         FaceTarget();
     }
 
@@ -435,8 +457,16 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
 
         CancelAttack();
 
+        if (IsDead || enemyData == null) return;
+
+        if (IsSupportEnemy)
+        {
+            PerformAttack();
+            return;
+        }
+
         // The target may have died or moved away while the attack animation was playing.
-        if (IsDead || enemyData == null || !HasTarget || !IsTargetInRange()) return;
+        if (!HasTarget || !IsTargetInRange()) return;
 
         PerformAttack();
     }
@@ -448,20 +478,144 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
     protected virtual void PerformAttack()
     {
         PlayAttackSfx();
-        DealDamageToTarget();
+
+        switch (enemyData.enemyType)
+        {
+            case EnemyType.Healer:
+                HealInjuredEnemy();
+                break;
+
+            case EnemyType.Scout:
+                SummonBasicEnemies();
+                break;
+
+            case EnemyType.Basic:
+            case EnemyType.Tanker:
+            case EnemyType.MiniBoss:
+            case EnemyType.Boss:
+                DealDamageToTarget();
+                break;
+        }
+    }
+
+    private bool IsSupportEnemy =>
+        enemyData != null &&
+        (enemyData.enemyType == EnemyType.Healer || enemyData.enemyType == EnemyType.Scout);
+
+    private bool IsArmoredEnemy =>
+        enemyData != null &&
+        (enemyData.enemyType == EnemyType.Tanker ||
+         enemyData.enemyType == EnemyType.MiniBoss ||
+         enemyData.enemyType == EnemyType.Boss);
+
+    private void ResetArmor()
+    {
+        _armorHealth = IsArmoredEnemy ? Mathf.Max(0, enemyData.armorHealth) : 0;
+    }
+
+    private void HealInjuredEnemy()
+    {
+        EnemyBaseEntity healTarget = FindInjuredEnemy();
+        if (healTarget == null) return;
+
+        healTarget.Heal(enemyData.healerHealAmount);
+    }
+
+    private EnemyBaseEntity FindInjuredEnemy()
+    {
+        var enemies = FindObjectsByType<EnemyBaseEntity>(FindObjectsSortMode.None);
+        EnemyBaseEntity bestTarget = null;
+        float lowestHealthRatio = 1f;
+
+        foreach (var enemy in enemies)
+        {
+            if (enemy == null || enemy == this || enemy.IsDead || enemy.CurrentHealth >= enemy.MaxHealth)
+                continue;
+
+            float distance = Vector2.Distance(AttackOrigin, enemy.transform.position);
+            if (distance > enemyData.attackRange)
+                continue;
+
+            float healthRatio = enemy.MaxHealth > 0
+                ? (float)enemy.CurrentHealth / enemy.MaxHealth
+                : 1f;
+
+            if (healthRatio < lowestHealthRatio)
+            {
+                lowestHealthRatio = healthRatio;
+                bestTarget = enemy;
+            }
+        }
+
+        return bestTarget;
+    }
+
+    private void SummonBasicEnemies()
+    {
+        if (enemyData.scoutSummonPoolId == null)
+        {
+            Debug.LogWarning($"[{name}] Scout summon pool ID belum diisi.", this);
+            return;
+        }
+
+        var poolManager = GameManager.Instance?.poolManager;
+        if (poolManager == null)
+        {
+            Debug.LogWarning($"[{name}] PoolManager tidak ditemukan.", this);
+            return;
+        }
+
+        int summonCount = Mathf.Max(0, enemyData.scoutSummonCount);
+        Vector3 origin = attackPoint != null ? attackPoint.position : transform.position;
+
+        for (int i = 0; i < summonCount; i++)
+        {
+            Vector2 offset = Random.insideUnitCircle * enemyData.scoutSummonRadius;
+            Vector3 spawnPosition = origin + (Vector3)offset;
+            GameObject summonedObject = poolManager.Spawn(
+                enemyData.scoutSummonPoolId,
+                spawnPosition,
+                Quaternion.identity);
+
+            if (summonedObject == null) continue;
+
+            EnemyBaseEntity summonedEnemy = summonedObject.GetComponent<EnemyBaseEntity>();
+            if (summonedEnemy == null) continue;
+
+            EnemyDataSO summonedData = summonedEnemy.entityData as EnemyDataSO;
+            if (summonedData == null || summonedData.enemyType != EnemyType.Basic)
+            {
+                Debug.LogWarning(
+                    $"[{name}] Scout summon pool harus berisi EnemyType.Basic.", this);
+            }
+
+            GameManager.Instance?.levelSpawnerManager?.RegisterEnemy(summonedEnemy);
+        }
     }
 
     private void DealDamageToTarget()
     {
         if (targetPlayer != null)
         {
-            targetPlayer.TakeDamage(Mathf.RoundToInt(enemyData.attackDamage * 1.0f));
+            targetPlayer.TakeDamage(Mathf.RoundToInt(GetAttackDamage()));
             targetPlayer.ApplyKnockback(transform.position, force: 7f);
         }
         else if (targetBuilding != null)
         {
-            targetBuilding.TakeDamage(Mathf.RoundToInt(enemyData.attackDamage * 0.2f));
+            targetBuilding.TakeDamage(Mathf.RoundToInt(GetAttackDamage() * 0.2f));
         }
+    }
+
+    private float GetAttackDamage()
+    {
+        float multiplier = 1f;
+
+        if (enemyData.enemyType == EnemyType.MiniBoss)
+            multiplier = enemyData.miniBossDamageMultiplier;
+        else if (enemyData.enemyType == EnemyType.Boss)
+            multiplier = enemyData.bossDamageMultiplier;
+
+        return enemyData.attackDamage * multiplier;
     }
 
     private bool IsTargetInRange()

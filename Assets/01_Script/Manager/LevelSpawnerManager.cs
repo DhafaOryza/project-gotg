@@ -102,10 +102,31 @@ public class LevelSpawnerManager : MonoBehaviour
     /// </summary>
     public void SpawnEnemy(NightWaveDataSO.WaveEnemy wave)
     {
-        if (!IsSpawnValid(wave)) return;
+        SpawnEnemy(wave, int.MaxValue);
+    }
+
+    /// <summary>
+    /// Registers an enemy spawned outside the normal wave spawner.
+    /// </summary>
+    public void RegisterEnemy(EnemyBaseEntity enemy)
+    {
+        if (enemy != null && !enemies.Contains(enemy))
+            enemies.Add(enemy);
+    }
+
+    /// <summary>
+    /// Spawn enemies for an interval based on wave data, limited by remainingAllowed.
+    /// Returns the number of enemies successfully spawned.
+    /// </summary>
+    public int SpawnEnemy(NightWaveDataSO.WaveEnemy wave, int remainingAllowed)
+    {
+        if (remainingAllowed <= 0) return 0;
+        if (!IsSpawnValid(wave)) return 0;
 
         int spawnCount = Random.Range(1, Mathf.Max(1, wave.spawnPerInterval) + 1);
+        spawnCount = Mathf.Min(spawnCount, remainingAllowed);
 
+        int spawned = 0;
         for (int i = 0; i < spawnCount; i++)
         {
             Transform position = enemySpawnPositions[Random.Range(0, enemySpawnPositions.Count)];
@@ -124,7 +145,11 @@ public class LevelSpawnerManager : MonoBehaviour
             {
                 enemies.Add(enemy);
             }
+
+            spawned++;
         }
+
+        return spawned;
     }
 
     private bool IsSpawnValid(NightWaveDataSO.WaveEnemy wave)

@@ -17,9 +17,17 @@ MonoBehaviour:
   hpPerVitality: 170
   skillCooldownMultiplier: 1
   moveSpeed: 1.5
+  enemyType: 0
   attackDamage: 5
   attackRange: 2
   attackCooldown: 2.5
+  healerHealAmount: 25
+  scoutSummonCount: 3
+  scoutSummonRadius: 2
+  scoutSummonPoolId: {fileID: 0}
+  armorHealth: 100
+  miniBossDamageMultiplier: 1.5
+  bossDamageMultiplier: 2
   targetPriority: 1
   threatTier: 0
   castSkill: {fileID: 11400000, guid: 546b8357e9ab6f14f936a531c26cab96, type: 2}

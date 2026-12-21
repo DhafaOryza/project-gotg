@@ -11,6 +11,11 @@ public class WaveController : MonoBehaviour
     [Tooltip("Seberapa sering (detik) sisa musuh dicek setelah semua wave selesai.")]
     [SerializeField] private float enemyCheckInterval = 0.5f;
 
+    [Header("Spawn Limit")]
+    [Tooltip("Total maksimal musuh yang boleh di-spawn dalam 1 night. Diambil dari NightWaveDataSO saat StartNight. 0 = tidak dibatasi.")]
+    [SerializeField, Min(0)] private int maxEnemySpawn = 0;
+    [SerializeField] private int spawnedEnemyCount = 0;
+
     [Header("Slowmo & Delay")]
     [Tooltip("Durasi slowmo (timeScale) saat musuh terakhir mati. 0 = disable.")]
     [SerializeField, Min(0f)] private float lastEnemySlowmoDuration = 1.5f;
@@ -70,6 +75,12 @@ public class WaveController : MonoBehaviour
     /// <summary>Dipanggil NightController. Menjalankan seluruh wave dalam satu night.</summary>
     public void StartNight(NightWaveDataSO nightData)
     {
+        StartNight(nightData, nightData != null ? nightData.maxEnemySpawn : 0);
+    }
+
+    /// <summary>Dipanggil NightController. Menjalankan seluruh wave dalam satu night dengan batas spawn.</summary>
+    public void StartNight(NightWaveDataSO nightData, int maxSpawnCount)
+    {
         if (IsWaveRunning)
         {
             Debug.LogWarning("[WaveController] Night masih berjalan, hentikan dulu dengan StopWave().");
@@ -79,6 +90,9 @@ public class WaveController : MonoBehaviour
         spawner = GameManager.Instance?.levelSpawnerManager;
         waveData = nightData;
         currentWaveIndex = 0; // night baru selalu mulai dari wave pertama
+        // 0 atau negatif = tidak dibatasi (kompatibel dengan data lama yang belum punya nilai max)
+        maxEnemySpawn = maxSpawnCount > 0 ? maxSpawnCount : int.MaxValue;
+        spawnedEnemyCount = 0;
 
         if (!IsNightValid()) return;
 
@@ -111,8 +125,8 @@ public class WaveController : MonoBehaviour
     {
         IsWaveRunning = true;
 
-        // jalankan wave satu per satu sampai waveEnemies habis
-        while (currentWaveIndex < waveData.waveEnemies.Count)
+        // jalankan wave satu per satu sampai waveEnemies habis atau batas spawn tercapai
+        while (currentWaveIndex < waveData.waveEnemies.Count && spawnedEnemyCount < maxEnemySpawn)
         {
             // Di-yield langsung (bukan StartCoroutine) supaya StopCoroutine(nightRoutine)
             // ikut menghentikan wave yang sedang berjalan.
@@ -121,7 +135,7 @@ public class WaveController : MonoBehaviour
             SaveDataCollector.CollectAndSave();
         }
 
-        // Waktu semua wave habis. ResultUI BELUM muncul: player harus membersihkan musuh yang tersisa.
+        // Semua wave selesai atau batas spawn tercapai. Tunggu sampai semua musuh yang sudah di-spawn dibersihkan.
         IsClearingEnemies = true;
         WaveTimeRemaining = 0f;
         OnEnemyClearPhaseStarted?.Invoke();
@@ -143,10 +157,26 @@ public class WaveController : MonoBehaviour
 
         while (WaveTimeRemaining > 0f)
         {
+            if (spawnedEnemyCount >= maxEnemySpawn)
+            {
+                WaveTimeRemaining = 0f;
+                yield break;
+            }
+
             if (spawnTimer <= 0f)
             {
-                spawner.SpawnEnemy(waveData.waveEnemies[waveIndex]);
+                int remainingToSpawn = maxEnemySpawn - spawnedEnemyCount;
+                int spawned = spawner.SpawnEnemy(waveData.waveEnemies[waveIndex], remainingToSpawn);
+                spawnedEnemyCount += spawned;
+
+                // Jika belum ada yang berhasil di-spawn (mis. data tidak valid), hindari loop ketat.
                 spawnTimer = GetRandomSpawnInterval();
+
+                if (spawnedEnemyCount >= maxEnemySpawn)
+                {
+                    WaveTimeRemaining = 0f;
+                    yield break;
+                }
             }
 
             yield return null;
@@ -279,6 +309,9 @@ public class WaveController : MonoBehaviour
     public int GetCurrentWaveIndex() => currentWaveIndex;
     public void SetCurrentWaveIndex(int setWaveIndex) => currentWaveIndex = setWaveIndex;
     public NightWaveDataSO GetWaveData() => waveData;
+    public int MaxEnemySpawn => maxEnemySpawn;
+    public int SpawnedEnemyCount => spawnedEnemyCount;
+    public int RemainingEnemySpawn => Mathf.Max(0, maxEnemySpawn - spawnedEnemyCount);
 
     /// <summary>
     /// Menghitung persentase keseluruhan malam (0.0f sampai 1.0f) untuk kebutuhan Wave Meter UI.

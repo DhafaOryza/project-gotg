@@ -52,6 +52,11 @@ public class BaseEntity : MonoBehaviour, IDamageable, IHealthSource
             Die();
     }
 
+    protected void NotifyDamaged(int amount)
+    {
+        OnDamaged?.Invoke(amount);
+    }
+
     public virtual void Heal(int amount)
     {
         if (IsDead || amount <= 0) return;
