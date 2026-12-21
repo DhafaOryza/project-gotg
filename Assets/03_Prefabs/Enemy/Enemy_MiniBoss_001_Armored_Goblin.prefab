@@ -998,11 +998,12 @@ MonoBehaviour:
   bonusMaxHP: 0
   currentHealth: 0
   defaultKnockbackDuration: 0.2
+  defaultAttackCooldown: 0.5
   attackPoint: {fileID: 5931868235049786493}
   _attackEventFallbackTime: 1.5
   _deathDespawnDelay: 0.5
   _visualRoot: {fileID: 7199052826468420806}
-  _spriteFacesRight: 1
+  _spriteFacesRight: 0
   _facingDeadZone: 0.05
   attackClipSfx: {fileID: 0}
   onHitEvent:

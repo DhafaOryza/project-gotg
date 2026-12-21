@@ -77328,7 +77328,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NightController
   currentNightIndex: 0
-  currentNightWave: {fileID: 11400000, guid: 1fac8258389216c44b166d92b331063f, type: 2}
+  currentNightWave: {fileID: 11400000, guid: 2262ead8124b2c44098dfa02891c3426, type: 2}
 --- !u!1 &1157140665
 GameObject:
   m_ObjectHideFlags: 0
@@ -122085,6 +122085,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1654987919}
   - component: {fileID: 1654987920}
+  - component: {fileID: 1654987921}
   m_Layer: 0
   m_Name: PoolManager
   m_TagString: Untagged
@@ -122123,6 +122124,19 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 426453a67c93bf241bcc975e71371119, type: 2}
   - {fileID: 11400000, guid: af777f88806a43246b3f9fe6ed88509f, type: 2}
   - {fileID: 11400000, guid: 40960b7c448c865449b8293d2660509b, type: 2}
+--- !u!114 &1654987921
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1654987918}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a18a6379edd132bf08dab31b15cf2183, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PoolSpawnAdapter
+  pool: {fileID: 1654987920}
 --- !u!1 &1655693880
 GameObject:
   m_ObjectHideFlags: 0

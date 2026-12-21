@@ -500,7 +500,7 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
 
     private bool IsSupportEnemy =>
         enemyData != null &&
-        (enemyData.enemyType == EnemyType.Healer || enemyData.enemyType == EnemyType.Scout);
+        enemyData.enemyType == EnemyType.Healer;
 
     private bool IsArmoredEnemy =>
         enemyData != null &&
@@ -593,7 +593,7 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
         }
     }
 
-    private void DealDamageToTarget()
+    protected void DealDamageToTarget()
     {
         if (targetPlayer != null)
         {
@@ -654,12 +654,14 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
     {
         if (_isAttacking || !HasTarget) return;
 
+        Vector2 origin = AttackOrigin;
         float targetX = targetPlayer != null
             ? targetPlayer.transform.position.x
             : targetBuilding.transform.position.x;
 
-        // Measured from the root, not from the attack point, because the attack point moves when the enemy flips.
-        float dx = targetX - transform.position.x;
+        // Measure distance from the attack origin (where movement is directed), not the sprite center,
+        // so the facing direction matches the forward motion.
+        float dx = targetX - origin.x;
         if (Mathf.Abs(dx) < _facingDeadZone) return;
 
         SetFacing(dx > 0f);

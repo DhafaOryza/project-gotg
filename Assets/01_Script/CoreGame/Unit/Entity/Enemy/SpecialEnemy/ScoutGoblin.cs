@@ -50,7 +50,19 @@ public class ScoutGoblin : EnemySpecialBaseEntity
 
         if (!SpawnBatch(data)) return;
 
+        // After spawning minions, set the preferred target so the AI can
+        // move toward the player or Granary in subsequent frames.
+        TickTargeting();
+
         _timer = 0f;
+    }
+
+    protected override void PerformAttack()
+    {
+        // The scout attacks the player or Granary directly instead of only
+        // summoning minions. Minion spawn still happens periodically via
+        // TickSpawn; this is the direct attack once in range.
+        DealDamageToTarget();
     }
 
     void PruneBatch()
