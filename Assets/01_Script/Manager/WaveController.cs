@@ -16,6 +16,15 @@ public class WaveController : MonoBehaviour
     [SerializeField, Min(0)] private int maxEnemySpawn = 0;
     [SerializeField] private int spawnedEnemyCount = 0;
 
+    [Header("Special / Boss Spawn")]
+    [Tooltip("Jeda (detik) sebelum mini boss spawn di akhir wave, agar player sempat merapikan sisa enemy.")]
+    [SerializeField, Min(0f)] private float miniBossPreSpawnDelay = 2f;
+    [Tooltip("Special enemy mulai spawn setelah progress night melewati nilai ini (0.25 = 1/4 durasi night).")]
+    [SerializeField, Range(0f, 1f)] private float specialSpawnStartProgress = 0.25f;
+
+    private bool lastBossSpawned = false;
+    private bool lastBossDefeated = false;
+
     [Header("Slowmo & Delay")]
     [Tooltip("Durasi slowmo (timeScale) saat musuh terakhir mati. 0 = disable.")]
     [SerializeField, Min(0f)] private float lastEnemySlowmoDuration = 1.5f;
@@ -25,6 +34,8 @@ public class WaveController : MonoBehaviour
     [SerializeField, Min(0f)] private float resultDelay = 2f;
 
     private Coroutine nightRoutine;
+    private Coroutine specialSpawnRoutine;
+    private bool suppressSpecialSpawn;
 
     // Bangunan yang kalau hancur berarti kalah (lumbung). Didengarkan lewat event OnDied.
     private BuildingBase loseTarget;
@@ -93,6 +104,9 @@ public class WaveController : MonoBehaviour
         // 0 atau negatif = tidak dibatasi (kompatibel dengan data lama yang belum punya nilai max)
         maxEnemySpawn = maxSpawnCount > 0 ? maxSpawnCount : int.MaxValue;
         spawnedEnemyCount = 0;
+        lastBossSpawned = false;
+        lastBossDefeated = false;
+        suppressSpecialSpawn = false;
 
         if (!IsNightValid()) return;
 
@@ -118,6 +132,11 @@ public class WaveController : MonoBehaviour
 
         if (nightRoutine != null) StopCoroutine(nightRoutine);
         nightRoutine = null;
+        if (specialSpawnRoutine != null)
+        {
+            StopCoroutine(specialSpawnRoutine);
+            specialSpawnRoutine = null;
+        }
         IsWaveRunning = false;
     }
 
@@ -125,8 +144,11 @@ public class WaveController : MonoBehaviour
     {
         IsWaveRunning = true;
 
-        // jalankan wave satu per satu sampai waveEnemies habis atau batas spawn tercapai
-        while (currentWaveIndex < waveData.waveEnemies.Count && spawnedEnemyCount < maxEnemySpawn)
+        if (HasSpecialEnemiesConfigured())
+            specialSpawnRoutine = StartCoroutine(SpecialEnemyRoutine());
+
+        // jalankan wave satu per satu sampai waveEnemies habis
+        while (currentWaveIndex < waveData.waveEnemies.Count)
         {
             // Di-yield langsung (bukan StartCoroutine) supaya StopCoroutine(nightRoutine)
             // ikut menghentikan wave yang sedang berjalan.
@@ -137,12 +159,35 @@ public class WaveController : MonoBehaviour
 
         // Semua wave selesai atau batas spawn tercapai. Tunggu sampai semua musuh yang sudah di-spawn dibersihkan.
         IsClearingEnemies = true;
+        suppressSpecialSpawn = true;
         WaveTimeRemaining = 0f;
         OnEnemyClearPhaseStarted?.Invoke();
 
         var wait = new WaitForSeconds(enemyCheckInterval);
         while (spawner != null && spawner.GetAliveEnemyCount() > 0)
             yield return wait;
+
+        // Spawn last boss setelah semua enemy biasa dibersihkan.
+        if (ShouldSpawnLastBoss())
+        {
+            SpawnLastBoss();
+
+            // Night baru selesai setelah last boss benar-benar dikalahkan.
+            // Kalau spawn gagal (error sudah di-log), jangan menunggu selamanya: lanjut selesaikan night.
+            if (lastBossSpawned)
+            {
+                while (spawner != null && spawner.GetAliveEnemyCount() > 0)
+                    yield return wait;
+
+                lastBossDefeated = true;
+            }
+        }
+
+        if (specialSpawnRoutine != null)
+        {
+            StopCoroutine(specialSpawnRoutine);
+            specialSpawnRoutine = null;
+        }
 
         IsClearingEnemies = false;
 
@@ -160,7 +205,7 @@ public class WaveController : MonoBehaviour
             if (spawnedEnemyCount >= maxEnemySpawn)
             {
                 WaveTimeRemaining = 0f;
-                yield break;
+                break;
             }
 
             if (spawnTimer <= 0f)
@@ -175,7 +220,7 @@ public class WaveController : MonoBehaviour
                 if (spawnedEnemyCount >= maxEnemySpawn)
                 {
                     WaveTimeRemaining = 0f;
-                    yield break;
+                    break;
                 }
             }
 
@@ -185,6 +230,145 @@ public class WaveController : MonoBehaviour
             WaveTimeRemaining = Mathf.Max(0f, WaveTimeRemaining - dt);
             spawnTimer -= dt;
         }
+
+        // Wave hampir/ sudah berakhir: beri waktu player meratakan sisa enemy, lalu spawn mini boss + enemy.
+        yield return MiniBossSequence(waveIndex);
+    }
+
+    private IEnumerator MiniBossSequence(int waveIndex)
+    {
+        if (waveData == null || spawner == null) yield break;
+        if (waveData.miniBossIds == null || waveData.miniBossIds.Count == 0) yield break;
+        if (waveData.maxMiniBossSpawn <= 0) yield break; // 0 = tidak ada mini boss di akhir wave
+
+        // Jeda agar player bisa merapikan sisa enemy terlebih dahulu.
+        bool wasSuppressingSpecial = suppressSpecialSpawn;
+        suppressSpecialSpawn = true;
+
+        var wait = new WaitForSeconds(enemyCheckInterval);
+        while (spawner != null && spawner.GetAliveEnemyCount() > 0)
+            yield return wait;
+
+        if (miniBossPreSpawnDelay > 0f)
+            yield return new WaitForSeconds(miniBossPreSpawnDelay);
+
+        suppressSpecialSpawn = wasSuppressingSpecial;
+
+        // Spawn mini boss sebanyak maxMiniBossSpawn (random dari list).
+        int miniBossSpawned = SpawnMiniBossesForWave();
+
+        // Kroco/wave enemy ikut keluar bersama mini boss (tidak dibiarkan mini boss keluar sendirian).
+        if (miniBossSpawned > 0 && waveData.waveEnemies != null && waveIndex >= 0 && waveIndex < waveData.waveEnemies.Count)
+        {
+            int remainingToSpawn = maxEnemySpawn - spawnedEnemyCount;
+            if (remainingToSpawn <= 0)
+                remainingToSpawn = int.MaxValue; // pastikan escort kroco tetap keluar saat mini boss spawn
+
+            int spawned = spawner.SpawnEnemy(waveData.waveEnemies[waveIndex], remainingToSpawn);
+            spawnedEnemyCount += spawned;
+        }
+    }
+
+    // Jumlah mini boss per wave diambil dari NightWaveDataSO.maxMiniBossSpawn.
+    // Setiap akhir wave akan spawn sebanyak count itu (bukan total kumulatif per night).
+    // Tiap mini boss dipilih random dari miniBossIds (id yang sama boleh terpilih berulang).
+    private int SpawnMiniBossesForWave()
+    {
+        if (waveData == null || spawner == null) return 0;
+        if (waveData.miniBossIds == null || waveData.miniBossIds.Count == 0) return 0;
+
+        int count = Mathf.Max(0, waveData.maxMiniBossSpawn);
+        if (count <= 0) return 0;
+
+        int spawnedCount = 0;
+        for (int i = 0; i < count; i++)
+        {
+            PoolIdSO miniBossId = waveData.miniBossIds[UnityEngine.Random.Range(0, waveData.miniBossIds.Count)];
+            if (miniBossId == null) continue;
+
+            var spawned = spawner.SpawnEnemyById(miniBossId);
+            if (spawned != null)
+            {
+                spawnedCount++;
+            }
+            else
+            {
+                Debug.LogWarning($"[WaveController] Mini boss gagal di-spawn (id: {miniBossId.name}). Cek PoolCatalog, prefab, dan Enemy Spawn Positions.");
+            }
+        }
+
+        return spawnedCount;
+    }
+
+    private bool HasSpecialEnemiesConfigured()
+    {
+        return waveData != null && waveData.specialEnemyIds != null && waveData.specialEnemyIds.Count > 0;
+    }
+
+    private IEnumerator SpecialEnemyRoutine()
+    {
+        // Mulai spawn special enemy setelah progress night melewati batas (default 1/4), sama dengan Wave Meter UI.
+        while (!nightEnded && GetTotalNightProgress() < specialSpawnStartProgress)
+            yield return null;
+
+        while (!nightEnded && IsWaveRunning)
+        {
+            float wait = GetRandomSpecialSpawnInterval();
+            float t = 0f;
+            while (t < wait && !nightEnded && IsWaveRunning)
+            {
+                t += Time.deltaTime;
+                yield return null;
+            }
+
+            if (nightEnded || !IsWaveRunning) yield break;
+            if (IsClearingEnemies || suppressSpecialSpawn) continue; // jangan spawn special saat fase clear / jeda mini boss
+
+            SpawnRandomSpecialEnemy();
+        }
+    }
+
+    private void SpawnRandomSpecialEnemy()
+    {
+        if (waveData == null || spawner == null) return;
+        if (waveData.specialEnemyIds == null || waveData.specialEnemyIds.Count == 0) return;
+
+        PoolIdSO enemyId = waveData.specialEnemyIds[UnityEngine.Random.Range(0, waveData.specialEnemyIds.Count)];
+        if (enemyId == null) return;
+
+        spawner.SpawnEnemyById(enemyId);
+    }
+
+    private float GetRandomSpecialSpawnInterval()
+    {
+        float[] intervals = waveData != null ? waveData.specialSpawnIntervals : null;
+        if (intervals == null || intervals.Length == 0)
+            return 15f;
+
+        float picked = intervals[UnityEngine.Random.Range(0, intervals.Length)];
+        return Mathf.Max(0.1f, picked);
+    }
+
+    private float GetTotalNightDuration()
+    {
+        if (waveData == null || waveData.waveEnemies == null) return 0f;
+        return Mathf.Max(0f, waveData.waveEnemies.Count * waveData.timerPerWave);
+    }
+
+    private bool ShouldSpawnLastBoss()
+    {
+        return !nightEnded && !lastBossSpawned && waveData != null && waveData.lastBossIds != null;
+    }
+
+    private void SpawnLastBoss()
+    {
+        if (!ShouldSpawnLastBoss() || spawner == null) return;
+
+        var spawned = spawner.SpawnEnemyById(waveData.lastBossIds);
+        lastBossSpawned = spawned != null;
+
+        if (!lastBossSpawned)
+            Debug.LogError($"[WaveController] Last boss gagal di-spawn (id: {waveData.lastBossIds.name}). Cek PoolCatalog, prefab (harus punya EnemyBaseEntity), dan Enemy Spawn Positions.");
     }
 
     private float GetRandomSpawnInterval()
@@ -269,10 +453,19 @@ public class WaveController : MonoBehaviour
         if (nightEnded || !IsWaveRunning) return;
 
         // Cek apakah masih ada musuh lain yang hidup
-        if (spawner != null && spawner.GetAliveEnemyCount() == 0)
+        if (spawner != null && spawner.GetAliveEnemyCount() == 0 && IsFinalKill())
         {
             TriggerLastEnemySlowmo();
         }
+    }
+
+    // Slowmo hanya untuk kill terakhir night: fase clear sudah berjalan dan tidak ada last boss yang masih menunggu spawn.
+    private bool IsFinalKill()
+    {
+        if (!IsClearingEnemies) return false;
+
+        bool lastBossPending = waveData != null && waveData.lastBossIds != null && !lastBossSpawned;
+        return !lastBossPending;
     }
 
     private void TriggerLastEnemySlowmo()

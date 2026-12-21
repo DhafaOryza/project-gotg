@@ -21,23 +21,25 @@ MonoBehaviour:
   maxEnemySpawn: 35
   waveEnemies:
   - waveType: 0
-    spawnPerInterval: 0
+    spawnPerInterval: 3
     enemyIds:
     - {fileID: 11400000, guid: d2ce71cf22993914f824808e04b42c16, type: 2}
   - waveType: 0
-    spawnPerInterval: 0
+    spawnPerInterval: 4
     enemyIds:
     - {fileID: 11400000, guid: d2ce71cf22993914f824808e04b42c16, type: 2}
     - {fileID: 11400000, guid: dcab1568c187547428576da8eaec722d, type: 2}
   - waveType: 0
-    spawnPerInterval: 0
+    spawnPerInterval: 6
     enemyIds:
     - {fileID: 11400000, guid: d2ce71cf22993914f824808e04b42c16, type: 2}
     - {fileID: 11400000, guid: dcab1568c187547428576da8eaec722d, type: 2}
     - {fileID: 11400000, guid: 74f8a8ad4c5776441ba7c38c3a39e2f6, type: 2}
-  specialEnemyIds:
-  - {fileID: 11400000, guid: 75cb2505be0f0e74d95753eb7b0404ae, type: 2}
-  - {fileID: 11400000, guid: f7a7ecfb222c2b54ab8d2a28fa1453df, type: 2}
+  specialEnemyIds: []
   specialSpawnIntervals:
   - 15
   - 20
+  miniBossIds:
+  - {fileID: 11400000, guid: d881fd7ceb5818b48b8364b7e9fb2f88, type: 2}
+  maxMiniBossSpawn: 2
+  lastBossIds: {fileID: 11400000, guid: aae4b75d764a63140a70d4f79565c230, type: 2}

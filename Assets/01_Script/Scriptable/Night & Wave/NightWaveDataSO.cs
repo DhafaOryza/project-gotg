@@ -22,7 +22,9 @@ public class NightWaveDataSO : ScriptableObject
     public float[] specialSpawnIntervals = new[] { 15f, 20f };
 
     [Header("Mini Boss Spawn")]
+    [Tooltip("Daftar jenis mini boss. Setiap mini boss yang spawn dipilih random dari daftar ini (id yang sama boleh terpilih berulang).")]
     public List<PoolIdSO> miniBossIds = new List<PoolIdSO>();
+    [Tooltip("Jumlah mini boss yang spawn di akhir SETIAP wave. Contoh: 3 wave dan nilai 2 = 2 mini boss di akhir wave 1, 2 di akhir wave 2, dan 2 di akhir wave 3. 0 = tidak ada mini boss.")]
     [Min(0)] public int maxMiniBossSpawn = 0;
 
     [Header("Last Boss Spawn")]

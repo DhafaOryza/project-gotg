@@ -18,15 +18,15 @@ MonoBehaviour:
   skillCooldownMultiplier: 1
   moveSpeed: 5
   enemyType: 2
-  attackDamage: 90
-  attackRange: 1.5
-  attackCooldown: 1.2
+  attackDamage: 0
+  attackRange: 0
+  attackCooldown: 10
   healerHealAmount: 25
-  scoutSummonCount: 3
+  scoutSummonCount: 1
   scoutSummonRadius: 2
   scoutSummonPoolId: {fileID: 11400000, guid: d2ce71cf22993914f824808e04b42c16, type: 2}
   armorHealth: 100
   miniBossDamageMultiplier: 1.5
   bossDamageMultiplier: 2
   targetPriority: 0
-  threatTier: 0
+  threatTier: 1

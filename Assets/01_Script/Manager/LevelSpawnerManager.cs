@@ -115,6 +115,38 @@ public class LevelSpawnerManager : MonoBehaviour
     }
 
     /// <summary>
+    /// Spawn a specific enemy id at a random spawn point. Returns the spawned entity (or null).
+    /// </summary>
+    public EnemyBaseEntity SpawnEnemyById(PoolIdSO enemyId)
+    {
+        if (enemyId == null) return null;
+        if (poolManager == null) poolManager = GameManager.Instance?.poolManager;
+        if (poolManager == null)
+        {
+            Debug.LogWarning("[LevelSpawnerManager] PoolManager not ready.");
+            return null;
+        }
+
+        if (enemySpawnPositions == null || enemySpawnPositions.Count == 0)
+        {
+            Debug.LogWarning("[LevelSpawnerManager] Enemy spawn positions are empty.");
+            return null;
+        }
+
+        Transform position = enemySpawnPositions[Random.Range(0, enemySpawnPositions.Count)];
+        if (position == null) return null;
+
+        var currentEnemy = poolManager.Spawn(enemyId, position.position, Quaternion.identity);
+        if (currentEnemy == null) return null;
+
+        var enemy = currentEnemy.GetComponent<EnemyBaseEntity>();
+        if (enemy != null && !enemies.Contains(enemy))
+            enemies.Add(enemy);
+
+        return enemy;
+    }
+
+    /// <summary>
     /// Spawn enemies for an interval based on wave data, limited by remainingAllowed.
     /// Returns the number of enemies successfully spawned.
     /// </summary>
