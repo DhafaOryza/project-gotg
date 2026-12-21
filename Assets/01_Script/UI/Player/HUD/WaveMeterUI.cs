@@ -4,10 +4,10 @@ using UnityEngine.UI;
 
 public class WaveMeterUI : MonoBehaviour
 {
-    [Header ("Progress Bar Reference")]
+    [Header("Progress Bar Reference")]
     [SerializeField] private Image progressBarFill;
 
-    [Header ("Wave Marker")]
+    [Header("Wave Marker")]
     [SerializeField] private RectTransform flagContainer;
     [SerializeField] private GameObject flagMarkerPrefabs;
 
@@ -16,6 +16,8 @@ public class WaveMeterUI : MonoBehaviour
 
     private void Awake()
     {
+        waveController = GameManager.Instance?.waveController;
+
         if (progressBarFill != null)
             progressBarFill.fillAmount = 0f;
     }
@@ -36,18 +38,34 @@ public class WaveMeterUI : MonoBehaviour
         if (waveController == null)
         {
             waveController = GameManager.Instance?.waveController;
-            if (waveController == null) return;
+            if (waveController == null)
+                return;
         }
+
+        float progress = 0f;
 
         if (waveController.IsWaveRunning)
         {
-            float progress = waveController.GetTotalNightProgress();
-
-            if (progressBarFill != null)
-                progressBarFill.fillAmount = progress;
+            if (waveController.IsWaveTransitioning)
+            {
+                // Saat jeda antar wave: freeze progres pada titik sebelum gate aktif.
+                progress = waveController.GetTotalNightProgress();
+            }
+            else if (waveController.IsClearingEnemies)
+            {
+                // Semua wave selesai, sedang menunggu sisa musuh dibersihkan: penuh.
+                progress = 1f;
+            }
+            else
+            {
+                progress = waveController.GetTotalNightProgress();
+            }
         }
+
+        if (progressBarFill != null)
+            progressBarFill.fillAmount = Mathf.Clamp01(progress);
     }
-    
+
     public void SetupFlagMarker()
     {
         ClearFlags();
@@ -63,10 +81,9 @@ public class WaveMeterUI : MonoBehaviour
             Debug.LogWarning($"[WaveMeterUI] Variabel flagContainer kosong di GameObject: '{gameObject.name}'!", this);
             return;
         }
-        
 
-
-        var waveData = waveController.GetWaveData();
+        waveController = GameManager.Instance?.waveController;
+        var waveData = waveController?.GetWaveData();
         if (waveData == null || waveData.waveEnemies == null || waveData.waveEnemies.Count == 0)
         {
             Debug.LogWarning("[WaveMeterUI] waveData masih KOSONG saat SetupFlagMarker dipanggil!");
@@ -75,7 +92,7 @@ public class WaveMeterUI : MonoBehaviour
 
         int totalWaves = waveData.waveEnemies.Count;
 
-        for (int i = 1; i <= totalWaves ; i++)
+        for (int i = 1; i <= totalWaves; i++)
         {
             float wavePercentage = (float)i / totalWaves;
 

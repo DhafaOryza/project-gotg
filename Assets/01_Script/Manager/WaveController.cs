@@ -53,6 +53,12 @@ public class WaveController : MonoBehaviour
     /// <summary>Dipicu saat fase "bersihkan sisa musuh" dimulai (mis. untuk menampilkan petunjuk di UI).</summary>
     public event Action OnEnemyClearPhaseStarted;
 
+    /// <summary>Dipicu saat wave baru dimulai. Parameter: indeks wave 1-based (1 = wave pertama).</summary>
+    public event Action<int> OnWaveStarted;
+
+    /// <summary>Dipicu saat wave selesai dan gate transisi lolos (semua musuh wave itu telah dikalahkan). Parameter: indeks wave 1-based.</summary>
+    public event Action<int> OnWaveCompleted;
+
     private void SubscribeLoseCondition()
     {
         UnsubscribeLoseCondition();
@@ -141,10 +147,16 @@ public class WaveController : MonoBehaviour
         // jalankan wave satu per satu sampai waveEnemies habis
         while (currentWaveIndex < waveData.waveEnemies.Count)
         {
+            // Beri tahu UI bahwa wave baru dimulai (indeks 1-based untuk tampilan).
+            OnWaveStarted?.Invoke(currentWaveIndex + 1);
+
             // Di-yield langsung (bukan StartCoroutine) supaya StopCoroutine(nightRoutine)
             // ikut menghentikan wave yang sedang berjalan.
             yield return WaveRoutine(currentWaveIndex);
             yield return WaveTransitionGate(currentWaveIndex);
+
+            // Beri tahu UI bahwa wave ini selesai (semua musuh wave itu telah dikalahkan).
+            OnWaveCompleted?.Invoke(currentWaveIndex + 1);
             currentWaveIndex++;
             SaveDataCollector.CollectAndSave();
         }
