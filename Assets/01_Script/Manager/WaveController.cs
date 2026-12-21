@@ -43,6 +43,11 @@ public class WaveController : MonoBehaviour
     // Pengaman supaya ResultUI hanya muncul sekali per night (menang dan kalah bisa saling berdekatan).
     private bool nightEnded;
 
+    // Wave transition gate: mencegah naik wave sebelum semua musuh wave saat ini mati.
+    private bool isWaveTransitioning;
+    private float frozenProgress;
+    public bool IsWaveTransitioning => isWaveTransitioning;
+
     // ---------- Runtime state & events ----------
     public bool IsWaveRunning { get; private set; }
     public float WaveTimeRemaining { get; private set; }
@@ -153,6 +158,7 @@ public class WaveController : MonoBehaviour
             // Di-yield langsung (bukan StartCoroutine) supaya StopCoroutine(nightRoutine)
             // ikut menghentikan wave yang sedang berjalan.
             yield return WaveRoutine(currentWaveIndex);
+            yield return WaveTransitionGate(currentWaveIndex);
             currentWaveIndex++;
             SaveDataCollector.CollectAndSave();
         }
@@ -371,6 +377,24 @@ public class WaveController : MonoBehaviour
             Debug.LogError($"[WaveController] Last boss gagal di-spawn (id: {waveData.lastBossIds.name}). Cek PoolCatalog, prefab (harus punya EnemyBaseEntity), dan Enemy Spawn Positions.");
     }
 
+    private IEnumerator WaveTransitionGate(int waveIndex)
+    {
+        // Tangkap progres sebelum gate aktif agar GetTotalNightProgress tidak merujuk ke diri sendiri.
+        frozenProgress = GetTotalNightProgress();
+        isWaveTransitioning = true;
+
+        // Tunggu sampai semua musuh wave ini mati (termasuk miniboss / boss jika ada).
+        var wait = new WaitForSeconds(enemyCheckInterval);
+        while (spawner != null && spawner.GetAliveEnemyCount() > 0)
+            yield return wait;
+
+        // Beri player jeda 2 detik sebelum wave berikutnya dimulai.
+        yield return new WaitForSeconds(2f);
+
+        isWaveTransitioning = false;
+        frozenProgress = 0f;
+    }
+
     private float GetRandomSpawnInterval()
     {
         float[] intervals = waveData != null ? waveData.spawnIntervals : null;
@@ -518,6 +542,8 @@ public class WaveController : MonoBehaviour
         int totalWaves = waveData.waveEnemies.Count;
         float totalDuration = totalWaves * waveData.timerPerWave;
         if (totalDuration <= 0f ) return 0f;
+
+        if (isWaveTransitioning) return frozenProgress;
 
         if (IsClearingEnemies) return 1.0f;
 
