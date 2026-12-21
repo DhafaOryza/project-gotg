@@ -8,10 +8,6 @@ public class NightWaveDataSO : ScriptableObject
     public float timerPerWave = 180f;
     public float[] spawnIntervals = new[] { 3f, 5f, 8f };
 
-    [Header("Spawn Limit")]
-    [Tooltip("Total maksimal musuh yang akan di-spawn selama 1 night. 0 = tidak dibatasi.")]
-    [Min(0)] public int maxEnemySpawn = 0;
-
     public List<WaveEnemy> waveEnemies = new List<WaveEnemy>();
 
     [Header("Special Enemy Spawn")]

@@ -78,7 +78,7 @@ public class NightController : MonoBehaviour
             return;
         }
 
-        waveController.StartNight(currentNightWave, currentNightWave.maxEnemySpawn);
+        waveController.StartNight(currentNightWave);
         
         GameManager.Instance?.trackerBattle?.BeginBattle();
     }
