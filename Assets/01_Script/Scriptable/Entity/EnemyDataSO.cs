@@ -22,9 +22,13 @@ public class EnemyDataSO : EntityDataSO
     public float attackCooldown = 1.2f;
 
     [Min(0)] public int healerHealAmount = 25;
-    [Min(0)] public int scoutSummonCount = 3;
+
+    [Header("Scout Summon")]
+    [Min(0)] public int scoutSummonCount = 10;
+    [Min(0f)] public float scoutSummonInterval = 10f;
     [Min(0f)] public float scoutSummonRadius = 2f;
     public PoolIdSO scoutSummonPoolId;
+
     [Min(0)] public int armorHealth = 100;
     [Min(1f)] public float miniBossDamageMultiplier = 1.5f;
     [Min(1f)] public float bossDamageMultiplier = 2f;

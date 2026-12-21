@@ -442,6 +442,9 @@ GameObject:
   - component: {fileID: 2990990121769566534}
   - component: {fileID: 3233189206672146045}
   - component: {fileID: 3739687283316880334}
+  - component: {fileID: 4756453906176665770}
+  - component: {fileID: 1848603982334423583}
+  - component: {fileID: 7699224639867165019}
   m_Layer: 11
   m_Name: Spine Mecanim Goblin_Healer (base)
   m_TagString: Untagged
@@ -587,6 +590,49 @@ MonoBehaviour:
     layerMixModes: 01000000
     layerBlendModes: 01000000
   updateTiming: 1
+--- !u!114 &4756453906176665770
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2685068348578781713}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ef4bbf70fdbfd8110be5ab49547c635d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyAnimation
+  _animator: {fileID: 3233189206672146045}
+  _enemyBaseEntity: {fileID: 4542694265124475065}
+  _movementThreshold: 0.1
+  _deathStateName: Death
+  _deathStateEnterTimeout: 1
+--- !u!114 &1848603982334423583
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2685068348578781713}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55006158015ff014cbfd0d329ac3fd30, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HitEffectHook
+  effects: []
+--- !u!114 &7699224639867165019
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2685068348578781713}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a2befff6db19e2445a1ee243d144dc43, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeathEffectHook
+  effects: []
 --- !u!1 &4919714959471583550
 GameObject:
   m_ObjectHideFlags: 0
@@ -1156,6 +1202,7 @@ MonoBehaviour:
   bonusMaxHP: 0
   currentHealth: 0
   defaultKnockbackDuration: 0.2
+  defaultAttackCooldown: 0.5
   attackPoint: {fileID: 5931868235049786493}
   _attackEventFallbackTime: 1.5
   _deathDespawnDelay: 0.5
