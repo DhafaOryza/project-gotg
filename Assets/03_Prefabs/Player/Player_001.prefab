@@ -144,9 +144,10 @@ MonoBehaviour:
   bonusMaxHP: 0
   currentHealth: 0
   defaultKnockbackDuration: 0.2
+  defaultAttackCooldown: 0.5
   equippedSkills: []
   equippedItems: []
-  reviveDuration: 60
+  reviveDuration: 10
   reviveHpPercentage: 0.15
   attackEventFallbackTime: 1.5
   onHitEvent:
