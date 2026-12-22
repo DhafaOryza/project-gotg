@@ -25,9 +25,6 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
     [SerializeField] private UnityEvent onHitEvent;
     [SerializeField] private UnityEvent onDieEvent;
 
-    [Header("Patrol Settings (For NONE Priority)")]
-    [SerializeField] private float granaryPatrolRadius = 4f;
-    [SerializeField] private float patrolWaitTime = 1.5f;
     private float _patrolTimer;
     private float _patrolTargetX;
     private bool _hasPatrolPoint;
@@ -437,10 +434,12 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
 
         float granaryX = targetBuilding.transform.position.x;
         float moveSpeed = enemyData != null ? enemyData.moveSpeed : 2f;
+        float patrolRadius = enemyData != null ? enemyData.granaryPatrolRadius : 4f;
+        float patrolWait = enemyData != null ? enemyData.patrolWaitTime : 1.5f;
         float distToGranary = Mathf.Abs(transform.position.x - granaryX);
 
         // 1. Jika masih di luar radius Granary, dekati Granary terlebih dahulu
-        if (distToGranary > granaryPatrolRadius)
+        if (distToGranary > patrolRadius)
         {
             _hasPatrolPoint = false;
             float dirX = Mathf.Sign(granaryX - transform.position.x);
@@ -458,7 +457,7 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
 
             if (_patrolTimer <= 0f)
             {
-                _patrolTargetX = granaryX + Random.Range(-granaryPatrolRadius, granaryPatrolRadius);
+                _patrolTargetX = granaryX + Random.Range(-patrolRadius, patrolRadius);
                 _hasPatrolPoint = true;
             }
             return;
@@ -468,7 +467,7 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
         if (Mathf.Abs(dx) <= 0.2f)
         {
             _hasPatrolPoint = false;
-            _patrolTimer = patrolWaitTime;
+            _patrolTimer = patrolWait;
             StopMoving();
         }
         else

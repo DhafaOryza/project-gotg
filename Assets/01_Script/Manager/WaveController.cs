@@ -147,8 +147,35 @@ public class WaveController : MonoBehaviour
         // jalankan wave satu per satu sampai waveEnemies habis
         while (currentWaveIndex < waveData.waveEnemies.Count)
         {
+            bool isLastWave = currentWaveIndex == waveData.waveEnemies.Count - 1;
+
             // Beri tahu UI bahwa wave baru dimulai (indeks 1-based untuk tampilan).
             OnWaveStarted?.Invoke(currentWaveIndex + 1);
+
+            if (isLastWave)
+            {
+                // Wave terakhir: hanya last boss, tanpa enemy biasa.
+                SpawnLastBoss();
+
+                // Tunggu sampai semua musuh (termasuk last boss) dikalahkan.
+                var wait = new WaitForSeconds(enemyCheckInterval);
+                while (spawner != null && spawner.GetAliveEnemyCount() > 0)
+                    yield return wait;
+
+                lastBossDefeated = true;
+
+                // Beri tahu UI bahwa wave ini selesai.
+                OnWaveCompleted?.Invoke(currentWaveIndex + 1);
+                currentWaveIndex++;
+                SaveDataCollector.CollectAndSave();
+                break;
+            }
+
+            // Wave bukan terakhir: spawn mini boss di awal wave (kecuali wave pertama).
+            if (currentWaveIndex > 0)
+            {
+                SpawnMiniBossesForWave();
+            }
 
             // Di-yield langsung (bukan StartCoroutine) supaya StopCoroutine(nightRoutine)
             // ikut menghentikan wave yang sedang berjalan.
@@ -161,31 +188,15 @@ public class WaveController : MonoBehaviour
             SaveDataCollector.CollectAndSave();
         }
 
-        // Semua wave selesai atau batas spawn tercapai. Tunggu sampai semua musuh yang sudah di-spawn dibersihkan.
+        // Semua wave selesai. Tunggu sampai semua musuh yang sudah di-spawn dibersihkan.
         IsClearingEnemies = true;
         suppressSpecialSpawn = true;
         WaveTimeRemaining = 0f;
         OnEnemyClearPhaseStarted?.Invoke();
 
-        var wait = new WaitForSeconds(enemyCheckInterval);
+        var waitClear = new WaitForSeconds(enemyCheckInterval);
         while (spawner != null && spawner.GetAliveEnemyCount() > 0)
-            yield return wait;
-
-        // Spawn last boss setelah semua enemy biasa dibersihkan.
-        if (ShouldSpawnLastBoss())
-        {
-            SpawnLastBoss();
-
-            // Night baru selesai setelah last boss benar-benar dikalahkan.
-            // Kalau spawn gagal (error sudah di-log), jangan menunggu selamanya: lanjut selesaikan night.
-            if (lastBossSpawned)
-            {
-                while (spawner != null && spawner.GetAliveEnemyCount() > 0)
-                    yield return wait;
-
-                lastBossDefeated = true;
-            }
-        }
+            yield return waitClear;
 
         if (specialSpawnRoutine != null)
         {
@@ -221,41 +232,11 @@ public class WaveController : MonoBehaviour
             spawnTimer -= dt;
         }
 
-        // Wave hampir/ sudah berakhir: beri waktu player meratakan sisa enemy, lalu spawn mini boss + enemy.
-        yield return MiniBossSequence(waveIndex);
-    }
-
-    private IEnumerator MiniBossSequence(int waveIndex)
-    {
-        if (waveData == null || spawner == null) yield break;
-        if (waveData.miniBossIds == null || waveData.miniBossIds.Count == 0) yield break;
-        if (waveData.maxMiniBossSpawn <= 0) yield break; // 0 = tidak ada mini boss di akhir wave
-
-        // Jeda agar player bisa merapikan sisa enemy terlebih dahulu.
-        bool wasSuppressingSpecial = suppressSpecialSpawn;
-        suppressSpecialSpawn = true;
-
-        var wait = new WaitForSeconds(enemyCheckInterval);
-        while (spawner != null && spawner.GetAliveEnemyCount() > 0)
-            yield return wait;
-
-        if (miniBossPreSpawnDelay > 0f)
-            yield return new WaitForSeconds(miniBossPreSpawnDelay);
-
-        suppressSpecialSpawn = wasSuppressingSpecial;
-
-        // Spawn mini boss sebanyak maxMiniBossSpawn (random dari list).
-        int miniBossSpawned = SpawnMiniBossesForWave();
-
-        // Kroco/wave enemy ikut keluar bersama mini boss (tidak dibiarkan mini boss keluar sendirian).
-        if (miniBossSpawned > 0 && waveData.waveEnemies != null && waveIndex >= 0 && waveIndex < waveData.waveEnemies.Count)
-        {
-            spawner.SpawnEnemy(waveData.waveEnemies[waveIndex]);
-        }
+        // Wave selesai. Mini boss sudah di-spawn di awal wave (jika bukan wave pertama).
     }
 
     // Jumlah mini boss per wave diambil dari NightWaveDataSO.maxMiniBossSpawn.
-    // Setiap akhir wave akan spawn sebanyak count itu (bukan total kumulatif per night).
+    // Mini boss di-spawn di awal SETIAP wave (kecuali wave pertama).
     // Tiap mini boss dipilih random dari miniBossIds (id yang sama boleh terpilih berulang).
     private int SpawnMiniBossesForWave()
     {
