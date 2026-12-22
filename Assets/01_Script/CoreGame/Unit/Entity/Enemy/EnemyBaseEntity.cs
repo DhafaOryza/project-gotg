@@ -25,6 +25,13 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
     [SerializeField] private UnityEvent onHitEvent;
     [SerializeField] private UnityEvent onDieEvent;
 
+    [Header("Patrol Settings (For NONE Priority)")]
+    [SerializeField] private float granaryPatrolRadius = 4f;
+    [SerializeField] private float patrolWaitTime = 1.5f;
+    private float _patrolTimer;
+    private float _patrolTargetX;
+    private bool _hasPatrolPoint;
+
     private bool _isAttacking;
     private float _attackFallbackTimer;
     protected float attackCooldownRemaining;
@@ -256,13 +263,13 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
                 break;
 
             case EnemyTargetPriority.SUPPORT:
-                // Unit support tidak menargetkan player atau bangunan untuk diserang
-                ClearTarget();
+                // Bergerak maju mengikuti garis depan/target terdekat bersama minion lain
+                FindClosestTarget();
                 break;
 
             case EnemyTargetPriority.NONE:
-                // Unit netral/pasif sama sekali tidak mencari target serang
-                ClearTarget();
+                // Mengunci Granary sebagai titik pusat area patroli
+                SetTargetBuilding(FindClosestBuilding());
                 break;
         }
     }
@@ -384,18 +391,23 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
 
     private void MoveOrAttack()
     {
+        // Jika prioritas NONE: Jalankan patroli di area Granary
+        if (enemyData != null && enemyData.targetPriority == EnemyTargetPriority.NONE)
+        {
+            PatrolGranaryArea();
+            return;
+        }
+
         float attackRange = enemyData != null ? enemyData.attackRange : 1.5f;
         float moveSpeed = enemyData != null ? enemyData.moveSpeed : 2f;
 
         Vector2 origin = AttackOrigin;
         Vector2 closestPoint = GetTargetClosestPoint(origin);
 
-        // Jarak dari attackPoint ke tepi collider (sama dengan lingkaran gizmo)
         float distance = Vector2.Distance(origin, closestPoint);
 
         if (distance > attackRange)
         {
-            // Gerak hanya di sumbu X, sumbu Y diurus gravitasi
             float dx = closestPoint.x - origin.x;
             float dirX = Mathf.Abs(dx) > 0.01f ? Mathf.Sign(dx) : 0f;
             Vector3 vel = rb.linearVelocity;
@@ -405,6 +417,66 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
         {
             StopMoving();
             TryAttackTarget();
+        }
+    }
+
+    /// <summary>
+    /// Logika patroli santai di sekitar Granary untuk musuh bertipe NONE (seperti GoldGoblin).
+    /// </summary>
+    private void PatrolGranaryArea()
+    {
+        if (targetBuilding == null)
+        {
+            SetTargetBuilding(FindClosestBuilding());
+            if (targetBuilding == null)
+            {
+                StopMoving();
+                return;
+            }
+        }
+
+        float granaryX = targetBuilding.transform.position.x;
+        float moveSpeed = enemyData != null ? enemyData.moveSpeed : 2f;
+        float distToGranary = Mathf.Abs(transform.position.x - granaryX);
+
+        // 1. Jika masih di luar radius Granary, dekati Granary terlebih dahulu
+        if (distToGranary > granaryPatrolRadius)
+        {
+            _hasPatrolPoint = false;
+            float dirX = Mathf.Sign(granaryX - transform.position.x);
+            Vector3 vel = rb.linearVelocity;
+            rb.linearVelocity = new Vector3(dirX * moveSpeed, vel.y, vel.z);
+            SetFacing(dirX > 0f);
+            return;
+        }
+
+        // 2. Jika sudah berada di dalam area Granary, patroli mondar-mandir secara acak
+        if (!_hasPatrolPoint)
+        {
+            _patrolTimer -= Time.fixedDeltaTime;
+            StopMoving();
+
+            if (_patrolTimer <= 0f)
+            {
+                _patrolTargetX = granaryX + Random.Range(-granaryPatrolRadius, granaryPatrolRadius);
+                _hasPatrolPoint = true;
+            }
+            return;
+        }
+
+        float dx = _patrolTargetX - transform.position.x;
+        if (Mathf.Abs(dx) <= 0.2f)
+        {
+            _hasPatrolPoint = false;
+            _patrolTimer = patrolWaitTime;
+            StopMoving();
+        }
+        else
+        {
+            float dirX = Mathf.Sign(dx);
+            Vector3 vel = rb.linearVelocity;
+            rb.linearVelocity = new Vector3(dirX * (moveSpeed * 0.5f), vel.y, vel.z);
+            SetFacing(dirX > 0f);
         }
     }
 
@@ -445,15 +517,30 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
     /// Starts an attack when the cooldown is ready. The damage is dealt later, on the Animation Event.
     /// </summary>
     /// 
+
     protected virtual void TryAttackTarget()
     {
+        // Musuh NONE tidak boleh menyerang sama sekali
+        if (enemyData != null && enemyData.targetPriority == EnemyTargetPriority.NONE)
+            return;
+
+        // Musuh SUPPORT tidak boleh memukul target (hanya menyembuhkan jika ada Healer biasa)
+        if (enemyData != null && enemyData.targetPriority == EnemyTargetPriority.SUPPORT)
+        {
+            if (enemyData.enemyType == EnemyType.Healer && attackCooldownRemaining <= 0f)
+            {
+                HealInjuredEnemy();
+                attackCooldownRemaining = enemyData.attackCooldown;
+            }
+            return;
+        }
+
         if (_isAttacking || attackCooldownRemaining > 0f || enemyData == null) return;
 
         _isAttacking = true;
         _attackFallbackTimer = _attackEventFallbackTime;
         attackCooldownRemaining = enemyData.attackCooldown;
 
-        // Without an attack animation there is no event, so the damage is dealt right away.
         if (_enemyAnimation == null || !_enemyAnimation.PlayAttack())
             ExecutePendingAttackFromAnimationEvent();
     }
@@ -605,6 +692,11 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
 
     protected void DealDamageToTarget()
     {
+        // Proteksi ganda: Jangan berikan damage jika tipe SUPPORT atau NONE
+        if (enemyData != null && (enemyData.targetPriority == EnemyTargetPriority.SUPPORT || 
+                                  enemyData.targetPriority == EnemyTargetPriority.NONE))
+            return;
+
         if (targetPlayer != null)
         {
             targetPlayer.TakeDamage(Mathf.RoundToInt(GetAttackDamage()));
@@ -662,6 +754,10 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
     /// </summary>
     private void FaceTarget()
     {
+        // Tipe NONE rotasinya diatur otomatis oleh PatrolGranaryArea
+        if (enemyData != null && enemyData.targetPriority == EnemyTargetPriority.NONE)
+            return;
+
         if (_isAttacking || !HasTarget) return;
 
         Vector2 origin = AttackOrigin;
@@ -669,8 +765,6 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
             ? targetPlayer.transform.position.x
             : targetBuilding.transform.position.x;
 
-        // Measure distance from the attack origin (where movement is directed), not the sprite center,
-        // so the facing direction matches the forward motion.
         float dx = targetX - origin.x;
         if (Mathf.Abs(dx) < _facingDeadZone) return;
 
