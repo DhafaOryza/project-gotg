@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: WaveData_Night_Test
   m_EditorClassIdentifier: Assembly-CSharp::NightWaveDataSO
   nameWaves: Night Test
-  timerPerWave: 180
+  timerPerWave: 20
   spawnIntervals:
   - 3
   - 5
@@ -40,5 +40,5 @@ MonoBehaviour:
   - 20
   miniBossIds:
   - {fileID: 11400000, guid: d881fd7ceb5818b48b8364b7e9fb2f88, type: 2}
-  maxMiniBossSpawn: 2
+  maxMiniBossSpawn: 1
   lastBossIds: {fileID: 11400000, guid: aae4b75d764a63140a70d4f79565c230, type: 2}

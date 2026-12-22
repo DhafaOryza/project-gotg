@@ -17,16 +17,25 @@ MonoBehaviour:
   hpPerVitality: 200
   skillCooldownMultiplier: 2
   moveSpeed: 3
-  enemyType: 5
+  enemyType: 4
   attackDamage: 100
   attackRange: 1.5
   attackCooldown: 1.2
   healerHealAmount: 25
+  healerHealRadius: 6
+  healerHealInterval: 10
+  healerStopFollowDistance: 2.5
   scoutSummonCount: 3
+  scoutSummonInterval: 10
   scoutSummonRadius: 2
   scoutSummonPoolId: {fileID: 0}
+  killBonusMoney: 100
   armorHealth: 200
   miniBossDamageMultiplier: 1.5
   bossDamageMultiplier: 2
   targetPriority: 0
+  granaryPatrolRadius: 4
+  patrolWaitTime: 1.5
   threatTier: 3
+  bossTitle: Boss
+  isImmuneToKnockback: 1

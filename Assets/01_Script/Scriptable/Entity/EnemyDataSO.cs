@@ -52,6 +52,12 @@ public class EnemyDataSO : EntityDataSO
     [Header("Threat Level")]
     public ThreatTier threatTier = ThreatTier.LOW;
 
+    [Header("Boss Settings")]
+    public string bossTitle = "Boss";
+
+    [Tooltip("Jika true, bos tidak terpental saat dipukul skill pemain.")]
+    public bool isImmuneToKnockback = true;
+
     private void OnEnable()
     {
         _faction = FactionType.ENEMY;

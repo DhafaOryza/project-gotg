@@ -17,7 +17,7 @@ MonoBehaviour:
   hpPerVitality: 170
   skillCooldownMultiplier: 1
   moveSpeed: 1.5
-  enemyType: 2
+  enemyType: 1
   attackDamage: 0
   attackRange: 0
   attackCooldown: 10
@@ -34,4 +34,8 @@ MonoBehaviour:
   miniBossDamageMultiplier: 1.5
   bossDamageMultiplier: 2
   targetPriority: 3
+  granaryPatrolRadius: 4
+  patrolWaitTime: 1.5
   threatTier: 1
+  bossTitle: Boss
+  isImmuneToKnockback: 1

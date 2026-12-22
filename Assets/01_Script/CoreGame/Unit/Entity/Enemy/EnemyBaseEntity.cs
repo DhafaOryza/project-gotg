@@ -38,6 +38,7 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
     private EnemyAnimation _enemyAnimation;
     private EnemyDataSO enemyData;
     private int _armorHealth;
+    protected bool IsArmorDepleted => _armorHealth <= 0;
     protected BaseEntity targetPlayer;
     protected BuildingBase targetBuilding;
     protected Collider targetCollider;
@@ -437,7 +438,7 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
         float distToGranary = Mathf.Abs(transform.position.x - granaryX);
 
         // 1. Jika masih di luar radius Granary, dekati Granary terlebih dahulu
-        if (distToGranary > granaryPatrolRadius)
+        if (distToGranary > enemyData.granaryPatrolRadius)
         {
             _hasPatrolPoint = false;
             float dirX = Mathf.Sign(granaryX - transform.position.x);
@@ -455,7 +456,7 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
 
             if (_patrolTimer <= 0f)
             {
-                _patrolTargetX = granaryX + Random.Range(-granaryPatrolRadius, granaryPatrolRadius);
+                _patrolTargetX = granaryX + Random.Range(-enemyData.granaryPatrolRadius, enemyData.granaryPatrolRadius);
                 _hasPatrolPoint = true;
             }
             return;
@@ -465,7 +466,7 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
         if (Mathf.Abs(dx) <= 0.2f)
         {
             _hasPatrolPoint = false;
-            _patrolTimer = patrolWaitTime;
+            _patrolTimer = enemyData.patrolWaitTime;
             StopMoving();
         }
         else

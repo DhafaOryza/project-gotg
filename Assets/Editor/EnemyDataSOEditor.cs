@@ -22,6 +22,8 @@ public class EnemyDataSOEditor : Editor
     private SerializedProperty armorHealthProperty;
     private SerializedProperty miniBossDamageMultiplierProperty;
     private SerializedProperty bossDamageMultiplierProperty;
+    private SerializedProperty bossTitleProperty;
+    private SerializedProperty isImmuneToKnockbackProperty;
 
     // Gold properties
     private SerializedProperty killBonusMoneyProperty;
@@ -47,6 +49,8 @@ public class EnemyDataSOEditor : Editor
         armorHealthProperty = serializedObject.FindProperty("armorHealth");
         miniBossDamageMultiplierProperty = serializedObject.FindProperty("miniBossDamageMultiplier");
         bossDamageMultiplierProperty = serializedObject.FindProperty("bossDamageMultiplier");
+        bossTitleProperty = serializedObject.FindProperty("bossTitle");
+        isImmuneToKnockbackProperty = serializedObject.FindProperty("isImmuneToKnockback");
 
         killBonusMoneyProperty = serializedObject.FindProperty("killBonusMoney");
 
@@ -83,6 +87,8 @@ public class EnemyDataSOEditor : Editor
             "armorHealth",
             "miniBossDamageMultiplier",
             "bossDamageMultiplier",
+            "bossTitle",
+            "isImmuneToKnockback",
             "killBonusMoney",
             "granaryPatrolRadius",
             "patrolWaitTime");
@@ -130,11 +136,13 @@ public class EnemyDataSOEditor : Editor
             case EnemyType.MiniBoss:
                 EditorGUILayout.PropertyField(armorHealthProperty);
                 EditorGUILayout.PropertyField(miniBossDamageMultiplierProperty);
+                DrawBossSettings(enemyType);
                 break;
 
             case EnemyType.Boss:
                 EditorGUILayout.PropertyField(armorHealthProperty);
                 EditorGUILayout.PropertyField(bossDamageMultiplierProperty);
+                DrawBossSettings(enemyType);
                 break;
 
             case EnemyType.Gold:
@@ -153,12 +161,35 @@ public class EnemyDataSOEditor : Editor
 
         if (targetPriority == EnemyTargetPriority.NONE)
         {
-            EditorGUILayout.Space();
-            EditorGUILayout.LabelField("Patrol Settings (For NONE Priority)", EditorStyles.boldLabel);
+            // EditorGUILayout.Space();
+            // EditorGUILayout.LabelField("Patrol Settings (For NONE Priority)", EditorStyles.boldLabel);
             if (granaryPatrolRadiusProperty != null)
                 EditorGUILayout.PropertyField(granaryPatrolRadiusProperty);
             if (patrolWaitTimeProperty != null)
                 EditorGUILayout.PropertyField(patrolWaitTimeProperty);
+        }
+    }
+
+    private void DrawBossSettings(EnemyType enemyType)
+    {
+        EditorGUILayout.Space();
+        EditorGUILayout.LabelField("Boss Settings", EditorStyles.boldLabel);
+        if (bossTitleProperty != null)
+            EditorGUILayout.PropertyField(bossTitleProperty);
+        if (isImmuneToKnockbackProperty != null)
+            EditorGUILayout.PropertyField(isImmuneToKnockbackProperty);
+
+        if (enemyType == EnemyType.MiniBoss)
+        {
+            EditorGUILayout.HelpBox(
+                "MiniBoss: anti-knockback aktif saat armor belum habis. Setelah armor habis, mengikuti toggle Is Immune To Knockback.",
+                MessageType.Info);
+        }
+        else if (enemyType == EnemyType.Boss)
+        {
+            EditorGUILayout.HelpBox(
+                "Boss: knockback sepenuhnya dikontrol oleh toggle Is Immune To Knockback (armor tidak memengaruhi knockback).",
+                MessageType.Info);
         }
     }
 }
