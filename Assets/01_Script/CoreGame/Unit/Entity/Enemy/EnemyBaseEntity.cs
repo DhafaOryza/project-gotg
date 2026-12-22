@@ -25,9 +25,6 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
     [SerializeField] private UnityEvent onHitEvent;
     [SerializeField] private UnityEvent onDieEvent;
 
-    [Header("Patrol Settings (For NONE Priority)")]
-    [SerializeField] private float granaryPatrolRadius = 4f;
-    [SerializeField] private float patrolWaitTime = 1.5f;
     private float _patrolTimer;
     private float _patrolTargetX;
     private bool _hasPatrolPoint;
@@ -830,7 +827,7 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
         onDieEvent?.Invoke();
     }
 
-    private void PlayAttackSfx()
+    public void PlayAttackSfx()
     {
         if (attackClipSfx == null)
         {
