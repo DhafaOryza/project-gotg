@@ -443,18 +443,6 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
-      - m_Target: {fileID: 6792992477827030407}
-        m_TargetAssemblyTypeName: HitEffectHook, Assembly-CSharp
-        m_MethodName: PlayEffects
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
       - m_Target: {fileID: 7377462850690630554}
         m_TargetAssemblyTypeName: SoundEffectHook, Assembly-CSharp
         m_MethodName: PlaySoundEffectAtPoint
@@ -1172,8 +1160,46 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DeathEffectHook
   effects:
-  - VFXPrefab: {fileID: 263893044928996358, guid: ab82cf289e930eb46b2cae0e4753d32b, type: 3}
+  - type: 1
+    hitStopDuration: 0.25
+    cameraEffectsManager: {fileID: 0}
+    currentMeshRenderer: {fileID: 0}
+    hitFlashDuration: 0.1
+    prefab: {fileID: 263893044928996358, guid: ab82cf289e930eb46b2cae0e4753d32b, type: 3}
     spawnPoint: {x: 0, y: 8, z: 0}
+    delay: 0
+  - type: 2
+    hitStopDuration: 1
+    cameraEffectsManager: {fileID: 0}
+    currentMeshRenderer: {fileID: 0}
+    hitFlashDuration: 0.1
+    prefab: {fileID: 263893044928996358, guid: ab82cf289e930eb46b2cae0e4753d32b, type: 3}
+    spawnPoint: {x: 0, y: 8, z: 0}
+    delay: 0
+  - type: 3
+    hitStopDuration: 1
+    cameraEffectsManager: {fileID: 0}
+    currentMeshRenderer: {fileID: 6702133660583296204}
+    hitFlashDuration: 0.1
+    prefab: {fileID: 263893044928996358, guid: ab82cf289e930eb46b2cae0e4753d32b, type: 3}
+    spawnPoint: {x: 0, y: 8, z: 0}
+    delay: 0
+  - type: 4
+    hitStopDuration: 1
+    cameraEffectsManager: {fileID: 0}
+    currentMeshRenderer: {fileID: 6702133660583296204}
+    hitFlashDuration: 1
+    prefab: {fileID: 2722464007582503660, guid: abb4f38ab3456824389decfed180f3e6, type: 3}
+    spawnPoint: {x: 0, y: 8, z: 0}
+    delay: 0
+  - type: 4
+    hitStopDuration: 1
+    cameraEffectsManager: {fileID: 0}
+    currentMeshRenderer: {fileID: 6702133660583296204}
+    hitFlashDuration: 1
+    prefab: {fileID: 263893044928996358, guid: ab82cf289e930eb46b2cae0e4753d32b, type: 3}
+    spawnPoint: {x: 0, y: 8, z: 0}
+    delay: 0
 --- !u!114 &7377462850690630554
 MonoBehaviour:
   m_ObjectHideFlags: 0
