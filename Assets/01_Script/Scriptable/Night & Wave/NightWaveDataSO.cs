@@ -10,17 +10,19 @@ public class NightWaveDataSO : ScriptableObject
 
     public List<WaveEnemy> waveEnemies = new List<WaveEnemy>();
 
-    [Header("Special Enemy Spawn")]
-    [Tooltip("Daftar special enemy (mis. healer, scout). Dipilih secara random saat di-spawn.")]
+    [Header("Special Enemy Spawn Settings")]
+    [Tooltip("Persentase progress (0.25 = 25% / seperempat) saat special enemy pertama kali dipicu untuk spawn.")]
+    [Range(0.05f, 0.95f)] public float specialSpawnTriggerProgress = 0.25f;
+
+    [Tooltip("Daftar Pool ID Special Enemy (misal: GoblinHealer, ScoutGoblin, GoldGoblin).")]
     public List<PoolIdSO> specialEnemyIds = new List<PoolIdSO>();
 
-    [Tooltip("Jeda antar spawn special enemy (detik). Dipilih random dari nilai-nilai ini.")]
+    [Tooltip("Jeda acak antar spawn special enemy berikutnya setelah spawn pertama (detik).")]
     public float[] specialSpawnIntervals = new[] { 15f, 20f };
 
     [Header("Mini Boss Spawn")]
-    [Tooltip("Daftar jenis mini boss. Setiap mini boss yang spawn dipilih random dari daftar ini (id yang sama boleh terpilih berulang).")]
+    [Tooltip("Daftar jenis mini boss. Setiap mini boss yang spawn dipilih random dari daftar ini.")]
     public List<PoolIdSO> miniBossIds = new List<PoolIdSO>();
-    [Tooltip("Jumlah mini boss yang spawn di akhir SETIAP wave. Contoh: 3 wave dan nilai 2 = 2 mini boss di akhir wave 1, 2 di akhir wave 2, dan 2 di akhir wave 3. 0 = tidak ada mini boss.")]
     [Min(0)] public int maxMiniBossSpawn = 0;
 
     [Header("Last Boss Spawn")]
