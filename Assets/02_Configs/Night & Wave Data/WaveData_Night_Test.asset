@@ -38,9 +38,9 @@ MonoBehaviour:
     enemyIds:
     - {fileID: 11400000, guid: d2ce71cf22993914f824808e04b42c16, type: 2}
     - {fileID: 11400000, guid: dcab1568c187547428576da8eaec722d, type: 2}
-  specialSpawnTriggerProgress: 0.95
+  specialSpawnTriggerProgress: 0.25
   specialEnemyIds:
-  - {fileID: 11400000, guid: f7a7ecfb222c2b54ab8d2a28fa1453df, type: 2}
+  - {fileID: 0}
   specialSpawnIntervals:
   - 15
   - 20

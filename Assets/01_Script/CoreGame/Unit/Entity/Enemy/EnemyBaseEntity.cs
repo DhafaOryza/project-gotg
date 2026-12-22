@@ -38,8 +38,12 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
     public bool HasArmor => IsArmoredEnemy && _armorHealth > 0;
     public bool IsArmorDepleted => !IsArmoredEnemy || _armorHealth <= 0;
     private bool HasTarget => targetPlayer != null || targetBuilding != null;
+    // Healer follows its own frontline logic; all other priorities (including SUPPORT)
+    // acquire a movement target so they can advance without necessarily attacking.
+    private bool ShouldAcquireTarget => enemyData != null && enemyData.enemyType != EnemyType.Healer;
 
     private EnemyAnimation _enemyAnimation;
+    private EnemySpecialBaseEntity _special;
     private EnemyDataSO enemyData;
     private int _armorHealth;
     protected BaseEntity targetPlayer;
@@ -56,6 +60,7 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
         enemyData = entityData as EnemyDataSO;
         ResetArmor();
         _enemyAnimation = GetComponentInChildren<EnemyAnimation>(true);
+        _special = GetComponent<EnemySpecialBaseEntity>();
 
         if (_visualRoot == null)
             _visualRoot = _enemyAnimation != null ? _enemyAnimation.transform : transform;
@@ -80,8 +85,10 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
         if (targetBuilding != null && targetBuilding.IsDestroy)
             ClearTarget();
 
-        if (!HasTarget && !IsSupportEnemy)
+        if (!HasTarget && ShouldAcquireTarget)
             AcquireTarget();
+        else if (HasTarget)
+            RefreshSpecialTarget();
 
         FaceTarget();
     }
@@ -180,7 +187,7 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
             _enemyAnimation.ResetAnimation();
 
         GameManager.Instance.trackerBattle?.RegisterEnemySpawned();
-        if (!IsSupportEnemy)
+        if (ShouldAcquireTarget)
             AcquireTarget();
         FaceTarget();
     }
@@ -244,6 +251,9 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
         if (enemyData == null)
             return;
 
+        if (TryApplySpecialPreferredTarget())
+            return;
+
         switch (enemyData.targetPriority)
         {
             case EnemyTargetPriority.PLAYER:
@@ -263,7 +273,7 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
                 break;
 
             case EnemyTargetPriority.SUPPORT:
-                // Bergerak maju mengikuti garis depan/target terdekat bersama minion lain
+                // Bergerak maju ke player/target terdekat untuk memakai skill tanpa menyerang
                 FindClosestTarget();
                 break;
 
@@ -271,6 +281,58 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
                 // Mengunci Granary sebagai titik pusat area patroli
                 SetTargetBuilding(FindClosestBuilding());
                 break;
+        }
+    }
+
+    /// <summary>
+    /// Uses the preferred target chosen by EnemySpecialBaseEntity (e.g. Scout prioritizing
+    /// the player) as the movement target, falling back to normal priority if unavailable.
+    /// </summary>
+    private bool TryApplySpecialPreferredTarget()
+    {
+        if (_special == null) return false;
+
+        Transform preferred = EnemySpecialBaseEntity.GetPreferredTarget(this);
+        if (preferred == null) return false;
+
+        PlayerBaseEntity player = preferred.GetComponentInParent<PlayerBaseEntity>();
+        if (player != null && !player.IsDead)
+        {
+            SetTargetPlayer(player);
+            return true;
+        }
+
+        BuildingBase building = preferred.GetComponentInParent<BuildingBase>();
+        if (building != null && !building.IsDestroy)
+        {
+            SetTargetBuilding(building);
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Keeps the movement target in sync when a special enemy's preferred target changes.
+    /// </summary>
+    private void RefreshSpecialTarget()
+    {
+        if (_special == null) return;
+
+        Transform preferred = EnemySpecialBaseEntity.GetPreferredTarget(this);
+        if (preferred == null) return;
+
+        PlayerBaseEntity preferredPlayer = preferred.GetComponentInParent<PlayerBaseEntity>();
+        if (preferredPlayer != null && targetPlayer != preferredPlayer && !preferredPlayer.IsDead)
+        {
+            SetTargetPlayer(preferredPlayer);
+            return;
+        }
+
+        BuildingBase preferredBuilding = preferred.GetComponentInParent<BuildingBase>();
+        if (preferredBuilding != null && targetBuilding != preferredBuilding && !preferredBuilding.IsDestroy)
+        {
+            SetTargetBuilding(preferredBuilding);
         }
     }
 
@@ -524,7 +586,8 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
         if (enemyData != null && enemyData.targetPriority == EnemyTargetPriority.NONE)
             return;
 
-        // Musuh SUPPORT tidak boleh memukul target (hanya menyembuhkan jika ada Healer biasa)
+        // Musuh SUPPORT tidak boleh menyerang player/Granary; ia hanya mendekat untuk
+        // memakai skill (mis. Scout memanggil minion lewat TickSpawn, Healer menyembuhkan).
         if (enemyData != null && enemyData.targetPriority == EnemyTargetPriority.SUPPORT)
         {
             if (enemyData.enemyType == EnemyType.Healer && attackCooldownRemaining <= 0f)
