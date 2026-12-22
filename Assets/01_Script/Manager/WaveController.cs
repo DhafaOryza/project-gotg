@@ -383,6 +383,10 @@ public class WaveController : MonoBehaviour
         frozenProgress = GetTotalNightProgress();
         isWaveTransitioning = true;
 
+        // Hentikan spawn special selama transisi wave agar sisa musuh bisa benar-benar habis.
+        bool wasSuppressingSpecialSpawn = suppressSpecialSpawn;
+        suppressSpecialSpawn = true;
+
         // Tunggu sampai semua musuh wave ini mati (termasuk miniboss / boss jika ada).
         var wait = new WaitForSeconds(enemyCheckInterval);
         while (spawner != null && spawner.GetAliveEnemyCount() > 0)
@@ -391,6 +395,7 @@ public class WaveController : MonoBehaviour
         // Beri player jeda 2 detik sebelum wave berikutnya dimulai.
         yield return new WaitForSeconds(2f);
 
+        suppressSpecialSpawn = wasSuppressingSpecialSpawn;
         isWaveTransitioning = false;
         frozenProgress = 0f;
     }

@@ -13,16 +13,16 @@ MonoBehaviour:
   m_Name: WaveData_Night_Test
   m_EditorClassIdentifier: Assembly-CSharp::NightWaveDataSO
   nameWaves: Night Test
-  timerPerWave: 20
+  timerPerWave: 15
   spawnIntervals:
   - 3
   - 5
   - 8
   waveEnemies:
   - waveType: 0
-    spawnPerInterval: 3
+    spawnPerInterval: 1
     enemyIds:
-    - {fileID: 11400000, guid: 774b23c3de5dc0d27b0336a00fc9407f, type: 2}
+    - {fileID: 11400000, guid: d2ce71cf22993914f824808e04b42c16, type: 2}
   - waveType: 0
     spawnPerInterval: 4
     enemyIds:
@@ -33,8 +33,16 @@ MonoBehaviour:
     enemyIds:
     - {fileID: 11400000, guid: d2ce71cf22993914f824808e04b42c16, type: 2}
     - {fileID: 11400000, guid: dcab1568c187547428576da8eaec722d, type: 2}
-    - {fileID: 11400000, guid: 74f8a8ad4c5776441ba7c38c3a39e2f6, type: 2}
-  specialEnemyIds: []
+  - waveType: 1
+    spawnPerInterval: 6
+    enemyIds:
+    - {fileID: 11400000, guid: d2ce71cf22993914f824808e04b42c16, type: 2}
+    - {fileID: 11400000, guid: dcab1568c187547428576da8eaec722d, type: 2}
+  specialSpawnTriggerProgress: 0.25
+  specialEnemyIds:
+  - {fileID: 11400000, guid: 75cb2505be0f0e74d95753eb7b0404ae, type: 2}
+  - {fileID: 11400000, guid: 774b23c3de5dc0d27b0336a00fc9407f, type: 2}
+  - {fileID: 11400000, guid: f7a7ecfb222c2b54ab8d2a28fa1453df, type: 2}
   specialSpawnIntervals:
   - 15
   - 20

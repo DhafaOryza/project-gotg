@@ -99000,7 +99000,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1293693202
 RectTransform:
   m_ObjectHideFlags: 0
@@ -101578,7 +101578,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1366889049
 RectTransform:
   m_ObjectHideFlags: 0
@@ -121962,7 +121962,13 @@ MonoBehaviour:
   waveData: {fileID: 0}
   enemyCheckInterval: 0.5
   miniBossPreSpawnDelay: 2
-  specialSpawnStartProgress: 0.25
+  defaultSpecialSpawnStartProgress: 0.25
+  onSpecialThresholdReachedEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  onSpecialEnemySpawnedEvent:
+    m_PersistentCalls:
+      m_Calls: []
   lastEnemySlowmoDuration: 1.5
   slowmoTimeScale: 0.1
   resultDelay: 2
@@ -145224,6 +145230,7 @@ MonoBehaviour:
   preparationUI: {fileID: 68443352}
   resultUI: {fileID: 1625419241}
   dayTransition: {fileID: 755990534}
+  waveTransitionUI: {fileID: 1366889050}
   conversationUI: {fileID: 1004403333}
   shopUI: {fileID: 2006842450}
   skillNodeUI: {fileID: 622420962}

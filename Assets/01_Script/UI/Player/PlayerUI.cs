@@ -15,6 +15,7 @@ public class PlayerUI : MonoBehaviour
     [SerializeField] private PreparationUI preparationUI;
     [SerializeField] private ResultUI resultUI;
     [SerializeField] private DayTransitionUI dayTransition;
+    [SerializeField] private WaveTransitionUI waveTransitionUI;
     [SerializeField] private ConversationUI conversationUI;
 
     [Header("NPC")]
@@ -54,9 +55,11 @@ public class PlayerUI : MonoBehaviour
     public PreparationUI Preparation => preparationUI;
     public ResultUI ResultUI => resultUI;
     public DayTransitionUI DayTransition => dayTransition;
+    public WaveTransitionUI WaveTransitionUI => waveTransitionUI;
     public ConversationUI ConversationUI => conversationUI;
 
     private NPCMovement currentNpcMovement;
+    private WaveController subscribedWaveController;
 
 
     void Awake()
@@ -72,8 +75,15 @@ public class PlayerUI : MonoBehaviour
         Initialize();
     }
 
+    private void Update()
+    {
+        if (subscribedWaveController == null)
+            SubscribeWaveController();
+    }
+
     private void OnDestroy()
     {
+        UnsubscribeWaveController();
         SetInputMode(false);
         RestoreUINavigation();
         if (Instance == this)
@@ -87,12 +97,15 @@ public class PlayerUI : MonoBehaviour
         if (conversationUI == null) conversationUI = FindAnyObjectByType<ConversationUI>();
         if (resultUI == null) resultUI = FindFirstObjectByType<ResultUI>();
         if (dayTransition == null) dayTransition = FindFirstObjectByType<DayTransitionUI>();
+        if (waveTransitionUI == null) waveTransitionUI = FindFirstObjectByType<WaveTransitionUI>(FindObjectsInactive.Include);
         if (shopUI == null) shopUI = FindFirstObjectByType<ShopUI>();
         if (LevelNodeUI == null) LevelNodeUI = FindAnyObjectByType<LevelAndStatsUI>();
 
         if (_playerHUD != null) _playerHUD.Initialize();
+        if (waveTransitionUI != null) waveTransitionUI.Initialize();
 
         InitializeUINavigation();
+        SubscribeWaveController();
 
         DeactivateAllPanel();
     }
@@ -104,6 +117,63 @@ public class PlayerUI : MonoBehaviour
         preparationUI.ActivateSelf();
         SetInputMode(true);
         SetSelectedObject(preparationUI.FirstSelectedButton);
+    }
+
+    private void SubscribeWaveController()
+    {
+        WaveController current = GameManager.Instance?.waveController;
+        if (current == null) return;
+
+        if (subscribedWaveController == current) return;
+
+        UnsubscribeWaveController();
+        subscribedWaveController = current;
+        subscribedWaveController.OnWaveStarted += HandleWaveStarted;
+        subscribedWaveController.OnWaveCompleted += HandleWaveCompleted;
+    }
+
+    private void UnsubscribeWaveController()
+    {
+        if (subscribedWaveController == null) return;
+
+        subscribedWaveController.OnWaveStarted -= HandleWaveStarted;
+        subscribedWaveController.OnWaveCompleted -= HandleWaveCompleted;
+        subscribedWaveController = null;
+    }
+
+    private void HandleWaveStarted(int waveIndex)
+    {
+        // Pastikan langganan mengikuti instance waveController aktif (mis. setelah scene/setup berubah).
+        if (subscribedWaveController == null || subscribedWaveController != GameManager.Instance?.waveController)
+            SubscribeWaveController();
+
+        if (waveTransitionUI == null)
+            waveTransitionUI = FindFirstObjectByType<WaveTransitionUI>(FindObjectsInactive.Include);
+
+        if (waveTransitionUI == null)
+        {
+            Debug.LogWarning("[PlayerUI] WaveTransitionUI tidak ditemukan, notifikasi wave dimulai tidak ditampilkan.", this);
+            return;
+        }
+
+        waveTransitionUI.ShowWaveStarted(waveIndex);
+    }
+
+    private void HandleWaveCompleted(int waveIndex)
+    {
+        if (subscribedWaveController == null || subscribedWaveController != GameManager.Instance?.waveController)
+            SubscribeWaveController();
+
+        if (waveTransitionUI == null)
+            waveTransitionUI = FindFirstObjectByType<WaveTransitionUI>(FindObjectsInactive.Include);
+
+        if (waveTransitionUI == null)
+        {
+            Debug.LogWarning("[PlayerUI] WaveTransitionUI tidak ditemukan, notifikasi wave selesai tidak ditampilkan.", this);
+            return;
+        }
+
+        waveTransitionUI.ShowWaveCompleted(waveIndex);
     }
 
     public void DeactivatePreparationUI()

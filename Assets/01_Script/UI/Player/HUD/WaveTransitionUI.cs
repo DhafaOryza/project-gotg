@@ -9,6 +9,7 @@ using TMPro;
 /// Muncul slide-in + fade-in dengan teks:
 ///   - "Wave (n) dimulai!"   saat wave baru dimulai
 ///   - "Wave (n) selesai" / "Complete" saat wave selesai dan semua musuh wave itu dikalahkan.
+/// Dikontrol oleh PlayerUI saat pergantian wave.
 /// </summary>
 [RequireComponent(typeof(CanvasGroup))]
 public class WaveTransitionUI : MonoBehaviour
@@ -36,52 +37,22 @@ public class WaveTransitionUI : MonoBehaviour
     private CanvasGroup canvasGroup;
     private Vector2 startAnchoredPos;
     private Coroutine showRoutine;
-
-    private WaveController waveController;
+    private bool isInitialized;
 
     private void Awake()
     {
-        canvasGroup = GetComponent<CanvasGroup>();
-        if (canvasGroup == null)
-            canvasGroup = gameObject.AddComponent<CanvasGroup>();
-
-        // Awalnya disembunyikan.
-        canvasGroup.alpha = 0f;
-
-        if (panelRect == null)
-            panelRect = GetComponent<RectTransform>();
-
-        if (panelRect != null)
-            startAnchoredPos = panelRect.anchoredPosition;
-
-        waveController = GameManager.Instance?.waveController;
+        Initialize();
+        HideImmediate();
     }
 
     private void OnEnable()
     {
-        if (waveController == null)
-            waveController = GameManager.Instance?.waveController;
-
-        if (waveController != null)
-        {
-            waveController.OnWaveStarted += HandleWaveStarted;
-            waveController.OnWaveCompleted += HandleWaveCompleted;
-        }
-
-        // Pastikan mulai dalam keadaan tersembunyi.
-        canvasGroup.alpha = 0f;
-        if (panelRect != null)
-            panelRect.anchoredPosition = startAnchoredPos + new Vector2(0f, -slideDistance);
+        // Pastikan mulai dalam keadaan tersembunyi saat diaktifkan.
+        HideImmediate();
     }
 
     private void OnDisable()
     {
-        if (waveController != null)
-        {
-            waveController.OnWaveStarted -= HandleWaveStarted;
-            waveController.OnWaveCompleted -= HandleWaveCompleted;
-        }
-
         if (showRoutine != null)
         {
             StopCoroutine(showRoutine);
@@ -89,25 +60,65 @@ public class WaveTransitionUI : MonoBehaviour
         }
     }
 
-    private void HandleWaveStarted(int waveIndex)
+    public void Initialize()
+    {
+        if (isInitialized) return;
+
+        canvasGroup = GetComponent<CanvasGroup>();
+        if (canvasGroup == null)
+            canvasGroup = gameObject.AddComponent<CanvasGroup>();
+
+        if (panelRect == null)
+        {
+            // Struktur umum: WaveTransitionUI (root) -> Panel (child)
+            Transform panel = transform.Find("Panel");
+            panelRect = panel != null ? panel.GetComponent<RectTransform>() : GetComponent<RectTransform>();
+        }
+
+        if (waveText == null)
+            waveText = GetComponentInChildren<TextMeshProUGUI>(true);
+
+        if (panelRect != null)
+            startAnchoredPos = panelRect.anchoredPosition;
+
+        isInitialized = true;
+    }
+
+    public void ShowWaveStarted(int waveIndex)
     {
         ShowNotification(string.Format(startedFormat, waveIndex));
     }
 
-    private void HandleWaveCompleted(int waveIndex)
+    public void ShowWaveCompleted(int waveIndex)
     {
         ShowNotification(string.Format(completedFormat, waveIndex) + "  " + completedSuffix);
     }
 
-    private void ShowNotification(string text)
+    public void ShowNotification(string text)
     {
+        Initialize();
+
         if (waveText != null)
             waveText.text = text;
+
+        if (!gameObject.activeInHierarchy)
+            gameObject.SetActive(true);
 
         if (showRoutine != null)
             StopCoroutine(showRoutine);
 
         showRoutine = StartCoroutine(ShowRoutine());
+    }
+
+    private void HideImmediate()
+    {
+        Initialize();
+
+        if (canvasGroup != null)
+            canvasGroup.alpha = 0f;
+
+        if (panelRect != null)
+            panelRect.anchoredPosition = startAnchoredPos + new Vector2(0f, -slideDistance);
     }
 
     private IEnumerator ShowRoutine()
