@@ -1,6 +1,7 @@
-using System;
+﻿using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 
 public class PlayerController : MonoBehaviour
 {
@@ -36,12 +37,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float movementDeadzone = 0.15f;
     [SerializeField] private bool negativeScaleFacesRight = true;
 
-    [Header("Ghost Preview & Snapping Settings")]
-    private SkillGhostPreview currentGhost;
-
     [Header ("Skill Settings & AttackPoint")]
-    [Range(0.05f, 1f)]
-    [SerializeField] private float slowMoScale = 0.5f;
     [SerializeField] private Transform attackPoint;
 
     [Header("Skill Keys")]
@@ -57,18 +53,15 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float interactRange = 2f;
     [SerializeField] private LayerMask interactLayers = ~0;
 
-    [Header("Aim Settings")]
-    [SerializeField, Min(0f)] private float _safeZoneRadius = 0.5f;
-
     private const int SkillSlotCount = 4;
 
     private InputActionAsset runtimeInputActions;
     private InputActionMap playerActionMap;
     private string activeBindingGroup;
+    private InputDevice currentController;
     private InputAction moveAction;
     private InputAction interactAction;
     private InputAction cancelAction;
-    private InputAction virtualCursorAction;
     private readonly InputAction[] skillActions = new InputAction[SkillSlotCount];
     private readonly InputAction[] itemActions = new InputAction[SkillSlotCount];
 
@@ -81,27 +74,27 @@ public class PlayerController : MonoBehaviour
     private bool hasTarget;
     private float facingDirection = 1f;
     private bool gameplayInputEnabled = true;
+    private bool wasDashingToEnemy;
 
     // Buffer untuk OverlapSphereNonAlloc supaya tidak membuat array baru tiap interact.
     private readonly Collider[] interactBuffer = new Collider[16];
 
-    //Tracking Mode
-    private bool isAiming = false;
-    private int activeAimSlot = -1;
-    private Vector2 currentAimDirection = Vector2.right;
-    private Vector2 _mouseWorldPosition;
-
     public bool IsMoving => hasTarget;
-    public bool IsAiming => isAiming;
-    public Vector2 CurrentAimDirection => currentAimDirection;
-    public InputAction VirtualCursorAction => virtualCursorAction;
     public InputActionAsset RuntimeInputActions => runtimeInputActions;
-    public bool IsUsingController => activeBindingGroup == controllerBindingGroup;
+    public InputDevice CurrentController => currentController;
+    public bool IsUsingController => currentController is Gamepad;
+    /// <summary>Arah hadap untuk preview raycast di editor (mengikuti flip scale player).</summary>
+    public Vector2 EditorFacingAim =>
+        (playerObject != null && playerObject.transform.localScale.x < 0f) == negativeScaleFacesRight
+            ? Vector2.right
+            : Vector2.left;
 
     private void OnEnable()
     {
         InputSystem.onDeviceChange += HandleDeviceChange;
         KeybindManager.OnOverridesChanged += ApplyKeybindOverrides;
+        InputSystem.onEvent += HandleInputEvent;
+        SelectInitialController();
         InitializeInputActions();
     }
 
@@ -109,21 +102,17 @@ public class PlayerController : MonoBehaviour
     {
         InputSystem.onDeviceChange -= HandleDeviceChange;
         KeybindManager.OnOverridesChanged -= ApplyKeybindOverrides;
-
-        CancelAiming();
+        InputSystem.onEvent -= HandleInputEvent;
 
         if (playerActionMap != null)
         {
             if (moveAction != null) moveAction.Disable();
             if (interactAction != null) interactAction.performed -= HandleInteract;
             if (cancelAction != null) cancelAction.performed -= HandleCancel;
-            if (virtualCursorAction != null) virtualCursorAction.Disable();
-
             foreach (var action in skillActions)
             {
                 if (action == null) continue;
                 action.started -= HandleSkillStarted;
-                action.canceled -= HandleSkillCanceled;
             }
 
             foreach (var action in itemActions)
@@ -140,10 +129,10 @@ public class PlayerController : MonoBehaviour
         runtimeInputActions = null;
         playerActionMap = null;
         activeBindingGroup = null;
+        currentController = null;
         moveAction = null;
         interactAction = null;
         cancelAction = null;
-        virtualCursorAction = null;
         System.Array.Clear(skillActions, 0, skillActions.Length);
         System.Array.Clear(itemActions, 0, itemActions.Length);
     }
@@ -170,24 +159,6 @@ public class PlayerController : MonoBehaviour
         moveAction = playerActionMap.FindAction("Move", false);
         interactAction = playerActionMap.FindAction("Interact", false);
         cancelAction = playerActionMap.FindAction("Cancel", false);
-        virtualCursorAction = runtimeInputActions.FindAction("Virtual Cursor", false);
-
-
-        //Virtual Cursor
-        if (virtualCursorAction == null)
-            virtualCursorAction = runtimeInputActions.FindAction("Virtual Cursor", false);
-
-        if (virtualCursorAction != null)
-        {
-            virtualCursorAction.Enable();
-            Debug.Log("<color=green>[PlayerController] Sukses menemukan dan mengaktifkan Action 'Virtual Cursor'!</color>");
-        }
-        else
-        {
-            Debug.LogError("[PlayerController] GAGAL: Action 'Virtual Cursor' tidak ditemukan di InputActionAsset!");
-        }
-        //
-        
         if (interactAction != null)
             interactAction.performed += HandleInteract;
 
@@ -200,7 +171,6 @@ public class PlayerController : MonoBehaviour
             if (skillActions[slot] != null)
             {
                 skillActions[slot].started += HandleSkillStarted;
-                skillActions[slot].canceled += HandleSkillCanceled;
             }
 
             itemActions[slot] = playerActionMap.FindAction($"Item {slot + 1}", false);
@@ -223,8 +193,8 @@ public class PlayerController : MonoBehaviour
         gameplayInputEnabled = enabled;
         if (!enabled)
         {
+            playerEntity?.CancelPendingSkill();
             hasTarget = false;
-            CancelAiming();
         }
 
         if (playerActionMap == null || !isActiveAndEnabled) return;
@@ -237,37 +207,123 @@ public class PlayerController : MonoBehaviour
 
     private void HandleDeviceChange(InputDevice device, InputDeviceChange change)
     {
-        if (device is not Gamepad) return;
-
-        if (change == InputDeviceChange.Added || change == InputDeviceChange.Reconnected)
+        if (device is Gamepad)
         {
-            SetBindingGroup(controllerBindingGroup);
+            if (change == InputDeviceChange.Added ||
+                change == InputDeviceChange.Reconnected)
+            {
+                SetCurrentController(device);
+                return;
+            }
+
+            if (change == InputDeviceChange.Removed ||
+                change == InputDeviceChange.Disconnected ||
+                change == InputDeviceChange.Disabled)
+            {
+                UpdateBindingGroupForConnectedDevices(device);
+                return;
+            }
+
+            UpdateBindingGroupForConnectedDevices();
             return;
         }
 
-        if (change == InputDeviceChange.Removed || change == InputDeviceChange.Disconnected ||
-            change == InputDeviceChange.Disabled)
+        if (device is Keyboard)
         {
-            UpdateBindingGroupForConnectedDevices(device);
-            return;
-        }
+            if (change == InputDeviceChange.Added ||
+                change == InputDeviceChange.Reconnected)
+            {
+                if (currentController is not Gamepad)
+                    SetCurrentController(device);
+                return;
+            }
 
-        UpdateBindingGroupForConnectedDevices();
+            if (change == InputDeviceChange.Removed ||
+                change == InputDeviceChange.Disconnected ||
+                change == InputDeviceChange.Disabled)
+            {
+                UpdateBindingGroupForConnectedDevices(device);
+            }
+        }
     }
 
     private void UpdateBindingGroupForConnectedDevices(InputDevice unavailableDevice = null)
     {
-        bool hasGamepad = false;
+        if (currentController != null &&
+            currentController != unavailableDevice &&
+            currentController.added &&
+            currentController.enabled)
+        {
+            SetCurrentController(currentController);
+            return;
+        }
+
         foreach (var gamepad in Gamepad.all)
         {
             if (gamepad != unavailableDevice && gamepad.added && gamepad.enabled)
             {
-                hasGamepad = true;
-                break;
+                SetCurrentController(gamepad);
+                return;
             }
         }
 
-        SetBindingGroup(hasGamepad ? controllerBindingGroup : keyboardBindingGroup);
+        if (Keyboard.current != null &&
+            Keyboard.current != unavailableDevice &&
+            Keyboard.current.added &&
+            Keyboard.current.enabled)
+        {
+            SetCurrentController(Keyboard.current);
+        }
+    }
+
+    private void SelectInitialController()
+    {
+        if (Gamepad.current != null)
+            SetCurrentController(Gamepad.current);
+        else if (Keyboard.current != null)
+            SetCurrentController(Keyboard.current);
+    }
+
+    private void HandleInputEvent(InputEventPtr eventPtr, InputDevice device)
+    {
+        if (device is not Gamepad && device is not Keyboard)
+            return;
+
+        if (eventPtr.type != StateEvent.Type &&
+            eventPtr.type != DeltaStateEvent.Type)
+        {
+            return;
+        }
+
+        float inputThreshold = Mathf.Min(
+            InputSystem.settings.defaultButtonPressPoint,
+            Mathf.Max(0.01f, movementDeadzone));
+
+        foreach (var control in eventPtr.EnumerateChangedControls(
+                     device,
+                     inputThreshold))
+        {
+            if (control != null)
+            {
+                SetCurrentController(device);
+                break;
+            }
+        }
+    }
+
+    private void SetCurrentController(InputDevice device)
+    {
+        if (device == null) return;
+
+        string bindingGroup = device is Gamepad
+            ? controllerBindingGroup
+            : keyboardBindingGroup;
+
+        if (currentController == device && activeBindingGroup == bindingGroup)
+            return;
+
+        currentController = device;
+        SetBindingGroup(bindingGroup);
     }
 
     private void SetBindingGroup(string bindingGroup)
@@ -275,7 +331,6 @@ public class PlayerController : MonoBehaviour
         if (runtimeInputActions == null || playerActionMap == null || activeBindingGroup == bindingGroup)
             return;
 
-        CancelAiming();
         bool mapWasEnabled = playerActionMap.enabled;
         if (mapWasEnabled)
             playerActionMap.Disable();
@@ -454,22 +509,6 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    private void Update()
-    {
-        if (playerEntity == null || playerRb == null) return;
-
-        // Player yang knockdown atau mati tidak boleh bergerak maupun memakai skill.
-        if (!playerEntity.CanAct)
-        {
-            hasTarget = false;
-            if (isAiming) CancelAiming();
-            return;
-        }
-
-        if (isAiming)
-            CalculateAimDirection();
-    }
-
     // Cari IInteractable terdekat dalam interactRange, lalu panggil Interact()-nya.
     private void TryInteract()
     {
@@ -509,8 +548,8 @@ public class PlayerController : MonoBehaviour
 
     private void HandleCancel(InputAction.CallbackContext context)
     {
-        if (isAiming)
-            CancelAiming();
+        Stop();
+        playerEntity?.CancelPendingSkill();
     }
 
     private void HandleSkillStarted(InputAction.CallbackContext context)
@@ -530,34 +569,7 @@ public class PlayerController : MonoBehaviour
         var skillData = playerEntity.GetEquippedSkillData(slot);
         if (skillData == null) return;
 
-        if (skillData.targetType == SkillTargetType.Self)
-            QueueSkillForAttack(slot, GetFacingAimDirection());
-        else
-            StartAiming(slot);
-    }
-
-    private void HandleSkillCanceled(InputAction.CallbackContext context)
-    {
-        if (!IsNightCombatActive())
-        {
-            CancelAiming();
-            return;
-        }
-
-        // Hanya tombol yang sedang dipakai untuk aim yang memicu eksekusi skill.
-        if (!isAiming || activeAimSlot != GetActionSlot(context.action.name, "Skill "))
-            return;
-
-        // Kalau skill lain sudah pending atau player tidak bisa bertindak,
-        // tetap bersihkan aiming supaya slow-mo TIDAK nyangkut.
-        if (playerEntity == null || playerEntity.HasPendingSkill || !playerEntity.CanAct)
-        {
-            CancelAiming();
-            return;
-        }
-
-        CalculateAimDirection();
-        ExecuteActiveSkill();
+        QueueSkillForAttack(slot, GetFacingAimDirection());
     }
 
     private void HandleItemPerformed(InputAction.CallbackContext context)
@@ -578,103 +590,6 @@ public class PlayerController : MonoBehaviour
         return oneBasedSlot - 1;
     }
 
-#region  Aiming System
-
-    private void StartAiming(int slotIndex)
-    {
-        Stop();
-
-        isAiming = true;
-        activeAimSlot = slotIndex;
-        currentAimDirection = GetFacingAimDirection();
-
-        TimeScaleManager.SetBaseScale(slowMoScale);
-
-        CalculateAimDirection();
-
-        var skillData = playerEntity.GetEquippedSkillData(slotIndex);
-        if (skillData != null)
-            SpawnGhost(skillData);
-    }
-
-    private void CalculateAimDirection()
-    {
-        if (playerEntity == null || playerRb == null) return;
-        Camera mainCamera = Camera.main;
-        if (mainCamera == null) return;
-        Vector3 origin = attackPoint != null ? attackPoint.position : playerRb.position;
-
-        Vector2 screenMousePos;
-        if (IsUsingController && virtualCursorAction != null)
-            screenMousePos = virtualCursorAction.ReadValue<Vector2>();
-        else if (Mouse.current != null)
-            screenMousePos = Mouse.current.position.ReadValue();
-        else
-            screenMousePos = Input.mousePosition;
-
-        Plane playerPlane = new Plane(Vector3.forward, new Vector3(0, 0, origin.z));
-        Ray ray = mainCamera.ScreenPointToRay(screenMousePos);
-        if (playerPlane.Raycast(ray, out float enter))
-        {
-            _mouseWorldPosition = ray.GetPoint(enter);
-        }
-        else
-        {
-            float distanceToPlane = Mathf.Abs(mainCamera.transform.position.z - origin.z);
-            Vector3 mouseWithZ = new Vector3(screenMousePos.x, screenMousePos.y, distanceToPlane);
-            _mouseWorldPosition = mainCamera.ScreenToWorldPoint(mouseWithZ);
-        }
-
-        // Pusat player tidak ikut pindah saat sprite membalik.
-        Vector2 playerCenter = playerRb.position;
-        Vector2 rawDirection = (Vector2)_mouseWorldPosition - playerCenter;
-
-        float attackReach = 0f;
-        if (attackPoint != null && playerObject != null)
-            attackReach = Mathf.Abs(attackPoint.localPosition.x) * Mathf.Abs(playerObject.transform.lossyScale.x);
-
-        float safeRadius = Mathf.Max(_safeZoneRadius, attackReach);
-        if (rawDirection.sqrMagnitude < safeRadius * safeRadius)
-        {
-            PlaceAimGhost(origin);
-            return;
-        }
-
-        if (rawDirection.y < 0f)
-            rawDirection.y = 0f;
-
-        if (rawDirection.sqrMagnitude < 0.0001f)
-        {
-            PlaceAimGhost(origin);
-            return;
-        }
-
-        currentAimDirection = rawDirection.normalized;
-        SetFacingDirection(currentAimDirection.x);
-
-        if (attackPoint != null && attackPoint != playerObject.transform)
-        {
-            Vector3 localPos = attackPoint.localPosition;
-            float absX = Mathf.Abs(localPos.x);
-            float scaleDirection = Mathf.Sign(playerObject.transform.lossyScale.x);
-            localPos.x = facingDirection * scaleDirection >= 0f ? absX : -absX;
-            attackPoint.localPosition = localPos;
-        }
-
-        PlaceAimGhost(attackPoint != null ? attackPoint.position : origin);
-    }
-
-    private void PlaceAimGhost(Vector3 origin)
-    {
-        if (currentGhost == null) return;
-
-        float angle = Mathf.Atan2(currentAimDirection.y, currentAimDirection.x) * Mathf.Rad2Deg;
-        float ghostDistance = 1.5f;
-        Vector3 ghostPosition = origin + (Vector3)(currentAimDirection * ghostDistance);
-        ghostPosition.z = origin.z;
-        currentGhost.SetPositionandRotation(ghostPosition, Quaternion.Euler(0f, 0f, angle));
-    }
-
     private Vector2 GetFacingAimDirection()
     {
         return facingDirection >= 0f ? Vector2.right : Vector2.left;
@@ -693,17 +608,6 @@ public class PlayerController : MonoBehaviour
         playerObject.transform.localScale = scale;
     }
 
-    private void ExecuteActiveSkill()
-    {
-        int slot = activeAimSlot;
-        Vector2 direction = currentAimDirection;
-        DestroyGhost();
-        ResetTimeScale();
-        isAiming = false;
-        activeAimSlot = -1;
-        QueueSkillForAttack(slot, direction);
-    }
-
     private void QueueSkillForAttack(int slot, Vector2 direction)
     {
         if (playerEntity == null || !playerEntity.CanAct) return;
@@ -711,18 +615,10 @@ public class PlayerController : MonoBehaviour
         playerEntity.RequestSkillWithAnimation(slot, attackPoint, direction);
     }
 
-    private void CancelAiming()
-    {
-        DestroyGhost();
-        ResetTimeScale();
-        isAiming = false;
-        activeAimSlot = -1;
-    }
-
-    /// <summary>Batalkan cast skill yang sedang berjalan (aiming / pending animation).</summary>
+    /// <summary>Batalkan cast skill yang sedang berjalan (termasuk fase mendekat melee).</summary>
     public void CancelSkillCast()
     {
-        CancelAiming();
+        Stop();
         playerEntity?.CancelPendingSkill();
     }
 
@@ -731,25 +627,6 @@ public class PlayerController : MonoBehaviour
         var gameManager = GameManager.Instance;
         return gameManager != null && gameManager.gameState == GameState.Combat && !gameManager.IsTransitioning;
     }
-
-    private void SpawnGhost(SkillDataSO data)
-    {
-        if (data.ghostPreviewPrefab == null) return;
-
-        GameObject ghostGO = Instantiate(data.ghostPreviewPrefab, attackPoint.position, Quaternion.identity);
-        currentGhost = ghostGO.GetComponent<SkillGhostPreview>();
-    }
-
-    private void DestroyGhost()
-    {
-        if (currentGhost != null)
-        {
-            Destroy(currentGhost.gameObject);
-            currentGhost = null;
-        }
-    }
-
-#endregion
 
 #region Keybind
 
@@ -891,11 +768,6 @@ public class PlayerController : MonoBehaviour
     
 #endregion
 
-    private void ResetTimeScale()
-    {
-        TimeScaleManager.SetBaseScale(1f);
-    }
-
     private KeyCode GetSkillKey(int slot)
     {
         switch (slot)
@@ -927,12 +799,58 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
-        Vector2 movement = isAiming || moveAction == null ? Vector2.zero : moveAction.ReadValue<Vector2>();
+        // Dash-on-attack: melesat cepat ke musuh sementara animasi attack berjalan.
+        bool dashing = playerEntity.IsApproachingEnemy;
+        if (wasDashingToEnemy && !dashing)
+        {
+            wasDashingToEnemy = false;
+            Stop();
+            return;
+        }
+        wasDashingToEnemy = dashing;
+
+        if (dashing)
+        {
+            hasTarget = false; // dash pakai target sendiri, jangan pakai movement state biasa
+            targetX = playerEntity.ApproachTargetX;
+        }
+
+        Vector2 movement = dashing || moveAction == null
+            ? Vector2.zero
+            : moveAction.ReadValue<Vector2>();
         if (Mathf.Abs(movement.x) > movementDeadzone)
         {
+            if (dashing) playerEntity.StopApproachDash();
             hasTarget = false;
             SetFacingDirection(movement.x);
             vel.x = movement.x * playerEntity.MoveSpeed;
+            playerRb.linearVelocity = vel;
+            return;
+        }
+
+        if (dashing)
+        {
+            float deltaDash = targetX - playerRb.position.x;
+            float arrival = Mathf.Max(stopDistance, 0.05f);
+            float dashSpeed = playerEntity.ApproachDashSpeed;
+            float step = dashSpeed * Time.fixedDeltaTime;
+
+            // Snap ke target jika sudah dekat / satu langkah lagi akan melewati target.
+            // Ini mencegah overshoot bolak-balik (flicker facing kanan-kiri).
+            if (Mathf.Abs(deltaDash) <= arrival || step >= Mathf.Abs(deltaDash))
+            {
+                Vector3 snapPos = playerRb.position;
+                snapPos.x = targetX;
+                playerRb.position = snapPos;
+                vel.x = 0f;
+                playerRb.linearVelocity = vel;
+                playerEntity.StopApproachDash();
+                wasDashingToEnemy = false;
+                return;
+            }
+
+            SetFacingDirection(deltaDash);
+            vel.x = Mathf.Sign(deltaDash) * dashSpeed;
             playerRb.linearVelocity = vel;
             return;
         }
@@ -966,8 +884,7 @@ public class PlayerController : MonoBehaviour
     public void Stop()
     {
         hasTarget = false;
-        if (isAiming) CancelAiming();
-
+        wasDashingToEnemy = false;
         if (playerRb != null)
         {
             Vector3 vel = playerRb.linearVelocity;
@@ -988,5 +905,4 @@ public class PlayerController : MonoBehaviour
         Vector3 pos = playerRb != null ? playerRb.position : transform.position;
         Gizmos.DrawWireSphere(pos, interactRange);
     }
-
 }
