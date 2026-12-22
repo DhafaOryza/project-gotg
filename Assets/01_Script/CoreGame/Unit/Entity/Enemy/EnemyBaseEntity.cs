@@ -254,6 +254,16 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
             case EnemyTargetPriority.CLOSEST:
                 FindClosestTarget();
                 break;
+
+            case EnemyTargetPriority.SUPPORT:
+                // Unit support tidak menargetkan player atau bangunan untuk diserang
+                ClearTarget();
+                break;
+
+            case EnemyTargetPriority.NONE:
+                // Unit netral/pasif sama sekali tidak mencari target serang
+                ClearTarget();
+                break;
         }
     }
 
@@ -499,8 +509,8 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
     }
 
     private bool IsSupportEnemy =>
-        enemyData != null &&
-        enemyData.enemyType == EnemyType.Healer;
+            enemyData != null &&
+            (enemyData.enemyType == EnemyType.Healer || enemyData.targetPriority == EnemyTargetPriority.SUPPORT);
 
     private bool IsArmoredEnemy =>
         enemyData != null &&
