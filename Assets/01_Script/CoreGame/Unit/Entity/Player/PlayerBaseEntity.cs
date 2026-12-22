@@ -78,6 +78,20 @@ public class PlayerBaseEntity : BaseEntity
         return PlayerData != null ? PlayerData.GetMaxHealthAtLevel(targetLevel, bonusMaxHP) : MaxHealth;
     }
 
+/// <summary>
+    /// Pengali kecepatan animasi cast skill. 1f = normal, 4f = animasi 4x lebih cepat.
+    /// Diperoleh dari PlayerDataSO.
+    /// </summary>
+    public float SkillAnimationSpeedMultiplier
+    {
+        get
+        {
+            if (PlayerData != null)
+                return PlayerData.GetSkillAnimationSpeedMultiplier();
+            return 1f;
+        }
+    }
+
     public float GetCharacterCooldownMultiplierAtLevel(int targetLevel)
     {
         return PlayerData != null ? PlayerData.GetCooldownMultiplierAtLevel(targetLevel) : CooldownMultiplier;

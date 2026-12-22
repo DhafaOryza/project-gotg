@@ -100,6 +100,11 @@ public class PlayerAnimation : MonoBehaviour
         if (_animator == null || !_hasSkillParameter)
             return false;
 
+        // Percepat animasi skill sesuai multiplier (default 4x dari PlayerDataSO).
+        // Speed asli disimpan dan dikembalikan di OnAttackAnimationEvent() / ClearPendingSkill().
+        if (_playerBaseEntity != null && _playerBaseEntity.SkillAnimationSpeedMultiplier > 0f)
+            _animator.speed = _playerBaseEntity.SkillAnimationSpeedMultiplier;
+
         _animator.SetInteger(SkillVariantHash, Mathf.Max(1, skillVariant));
         _animator.ResetTrigger(SkillHash);
         _animator.SetTrigger(SkillHash);
@@ -132,6 +137,10 @@ public class PlayerAnimation : MonoBehaviour
             _playerBaseEntity = GetComponentInParent<PlayerBaseEntity>();
 
         _playerBaseEntity?.ExecutePendingSkillFromAnimationEvent();
+        
+        // Restore original animator speed
+        if (_playerBaseEntity != null && _playerBaseEntity.SkillAnimationSpeedMultiplier > 0f)
+            _animator.speed = 1f;
     }
 
     private void HandleDamaged(int amount)

@@ -20,6 +20,10 @@ public class PlayerDataSO : EntityDataSO
     [Min(0)] [SerializeField] private int levelUpBasePrice = 250;
     [Min(1f)] [SerializeField] private float levelUpPriceGrowth = 1.5f;
 
+    [Header("Skill Cast Speed")]
+    [Tooltip("Pengali kecepatan animasi cast skill pemain. 1f = normal, 4f = animasi berjalan 4x lebih cepat (1 detik jadi 0.25 detik).")]
+    [SerializeField, Range(0.01f, 10f)] private float skillAnimationSpeedMultiplier = 4f;
+
     [Header("Additional Stats")]
     [SerializeField] private List<AdditionalStatsSO> additionalStats = new List<AdditionalStatsSO>();
 
@@ -179,6 +183,14 @@ public class PlayerDataSO : EntityDataSO
     public float GetCooldownMultiplier()
     {
         return GetCooldownMultiplierAtLevel(CurrentLevel);
+    }
+
+    /// <summary>
+    /// Pengali kecepatan animasi cast skill. 1f = normal, 4f = animasi 4x lebih cepat.
+    /// </summary>
+    public float GetSkillAnimationSpeedMultiplier()
+    {
+        return skillAnimationSpeedMultiplier;
     }
 
     public float GetCooldownMultiplierAtLevel(int targetLevel)
