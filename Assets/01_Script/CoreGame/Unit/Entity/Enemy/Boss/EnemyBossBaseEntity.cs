@@ -6,32 +6,16 @@ public class EnemyBossBaseEntity : EnemyBaseEntity
 
     public override void ApplyKnockback(Vector3 sourcePosition, float force)
     {
-        bool immune = false;
-
         if (bossData != null)
         {
+            // Final Boss: Selalu kebal knockback tanpa syarat
             if (bossData.enemyType == EnemyType.Boss)
-            {
-                // Boss: sepenuhnya mengikuti pengaturan isImmuneToKnockback
-                immune = bossData.isImmuneToKnockback;
-            }
-            else if (bossData.enemyType == EnemyType.MiniBoss)
-            {
-                // MiniBoss: armor melindungi dari knockback sampai habis
-                if (!IsArmorDepleted)
-                {
-                    immune = true;
-                }
-                else
-                {
-                    // Armor habis -> mengikuti pengaturan isImmuneToKnockback
-                    immune = bossData.isImmuneToKnockback;
-                }
-            }
-        }
+                return;
 
-        if (immune)
-            return;
+            // MiniBoss: Kebal selama armor masih ada; terkena knockback saat armor habis
+            if (bossData.enemyType == EnemyType.MiniBoss && !IsArmorDepleted)
+                return;
+        }
 
         base.ApplyKnockback(sourcePosition, force);
     }

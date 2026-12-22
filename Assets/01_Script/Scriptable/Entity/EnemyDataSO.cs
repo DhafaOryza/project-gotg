@@ -45,7 +45,7 @@ public class EnemyDataSO : EntityDataSO
     [Header("Target Priority")]
     public EnemyTargetPriority targetPriority = EnemyTargetPriority.CLOSEST;
 
-    [Header("Patrol Settings (For NONE Priority)")]
+    [Header("Patrol Settings")]
     [Min(0f)] public float granaryPatrolRadius = 4f;
     [Min(0f)] public float patrolWaitTime = 1.5f;
 

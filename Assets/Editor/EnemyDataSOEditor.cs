@@ -63,6 +63,7 @@ public class EnemyDataSOEditor : Editor
         serializedObject.Update();
 
         EditorGUILayout.PropertyField(enemyTypeProperty);
+        EditorGUILayout.PropertyField(targetPriorityProperty);
 
         EnemyType enemyType = (EnemyType)enemyTypeProperty.enumValueIndex;
         DrawEnemyTypeSettings(enemyType);

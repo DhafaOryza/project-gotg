@@ -35,15 +35,17 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
     private float _attackPointBaseX;
     private bool _isAttackPointInsideVisual;
 
+    public bool HasArmor => IsArmoredEnemy && _armorHealth > 0;
+    public bool IsArmorDepleted => !IsArmoredEnemy || _armorHealth <= 0;
+    private bool HasTarget => targetPlayer != null || targetBuilding != null;
+
     private EnemyAnimation _enemyAnimation;
     private EnemyDataSO enemyData;
     private int _armorHealth;
-    protected bool IsArmorDepleted => _armorHealth <= 0;
     protected BaseEntity targetPlayer;
     protected BuildingBase targetBuilding;
     protected Collider targetCollider;
     protected Vector2 AttackOrigin => attackPoint != null ? (Vector2)attackPoint.position : (Vector2)transform.position;
-    private bool HasTarget => targetPlayer != null || targetBuilding != null;
 
     // Buffer bersama supaya GetSolidCollider tidak membuat array baru tiap dipanggil.
     private static readonly List<Collider> colliderBuffer = new List<Collider>();
