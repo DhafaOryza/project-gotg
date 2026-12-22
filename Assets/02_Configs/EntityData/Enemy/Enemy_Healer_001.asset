@@ -13,18 +13,23 @@ MonoBehaviour:
   m_Name: Enemy_Healer_001
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDataSO
   _faction: 2
-  baseVitality: 10
+  baseVitality: 1
   hpPerVitality: 170
   skillCooldownMultiplier: 1
-  moveSpeed: 5
+  moveSpeed: 1.5
   enemyType: 1
   attackDamage: 90
   attackRange: 1.5
   attackCooldown: 1.2
   healerHealAmount: 50
+  healerHealRadius: 6
+  healerHealInterval: 10
+  healerStopFollowDistance: 2.5
   scoutSummonCount: 3
+  scoutSummonInterval: 10
   scoutSummonRadius: 2
   scoutSummonPoolId: {fileID: 0}
+  killBonusMoney: 100
   armorHealth: 100
   miniBossDamageMultiplier: 1.5
   bossDamageMultiplier: 2

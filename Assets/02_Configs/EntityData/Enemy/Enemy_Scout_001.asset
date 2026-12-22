@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Enemy_Scout_001
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDataSO
   _faction: 2
-  baseVitality: 10
+  baseVitality: 1
   hpPerVitality: 170
   skillCooldownMultiplier: 1
   moveSpeed: 1.5
@@ -22,11 +22,16 @@ MonoBehaviour:
   attackRange: 0
   attackCooldown: 10
   healerHealAmount: 25
+  healerHealRadius: 6
+  healerHealInterval: 10
+  healerStopFollowDistance: 2.5
   scoutSummonCount: 1
+  scoutSummonInterval: 10
   scoutSummonRadius: 2
   scoutSummonPoolId: {fileID: 11400000, guid: d2ce71cf22993914f824808e04b42c16, type: 2}
+  killBonusMoney: 100
   armorHealth: 100
   miniBossDamageMultiplier: 1.5
   bossDamageMultiplier: 2
-  targetPriority: 0
+  targetPriority: 3
   threatTier: 1
