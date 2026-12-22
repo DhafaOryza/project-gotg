@@ -7,7 +7,8 @@ public enum EnemyType
     Scout,
     Tanker,
     MiniBoss,
-    Boss
+    Boss,
+    Gold
 }
 
 [CreateAssetMenu(fileName = "NewEnemyData", menuName = "Data/Entity/Enemy Data")]
@@ -16,12 +17,16 @@ public class EnemyDataSO : EntityDataSO
     [Header("Type")]
     public EnemyType enemyType;
 
-    [Header ("Execute Settings")]
+    [Header("Execute Settings")]
     public float attackDamage = 90f;
     public float attackRange = 1.5f;
     public float attackCooldown = 1.2f;
 
-    [Min(0)] public int healerHealAmount = 25;
+    [Header("Healer Settings")]
+    [Min(0)] public int healerHealAmount = 30;
+    [Min(0f)] public float healerHealRadius = 6f;
+    [Min(0f)] public float healerHealInterval = 10f;
+    [Min(0f)] public float healerStopFollowDistance = 2.5f; // Dipindahkan ke sini
 
     [Header("Scout Summon")]
     [Min(0)] public int scoutSummonCount = 10;
@@ -29,14 +34,20 @@ public class EnemyDataSO : EntityDataSO
     [Min(0f)] public float scoutSummonRadius = 2f;
     public PoolIdSO scoutSummonPoolId;
 
+    [Header("Kill Bonus Settings")]
+    [Min(0)] public int killBonusMoney = 100;
+
+    [Header("Boss / Armored Settings")]
     [Min(0)] public int armorHealth = 100;
     [Min(1f)] public float miniBossDamageMultiplier = 1.5f;
     [Min(1f)] public float bossDamageMultiplier = 2f;
 
-    [Header ("Target Priority")]
+    [Header("Target Priority")]
     public EnemyTargetPriority targetPriority = EnemyTargetPriority.CLOSEST;
-    [Header ("Threat Level")]
+
+    [Header("Threat Level")]
     public ThreatTier threatTier = ThreatTier.LOW;
+
     private void OnEnable()
     {
         _faction = FactionType.ENEMY;

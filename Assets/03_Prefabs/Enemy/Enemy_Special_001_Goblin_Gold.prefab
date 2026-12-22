@@ -604,7 +604,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAnimation
   _animator: {fileID: 3624008318207971059}
-  _enemyBaseEntity: {fileID: 3388405951516847988}
+  _enemyBaseEntity: {fileID: 6011775971662054911}
   _movementThreshold: 0.1
   _deathStateName: Death
   _deathStateEnterTimeout: 1
@@ -1157,7 +1157,7 @@ GameObject:
   - component: {fileID: 3225727289656480239}
   - component: {fileID: 4324289622221382978}
   - component: {fileID: 5111567313059480689}
-  - component: {fileID: 3388405951516847988}
+  - component: {fileID: 6011775971662054911}
   m_Layer: 11
   m_Name: Enemy_Special_001_Goblin_Gold
   m_TagString: Untagged
@@ -1233,7 +1233,7 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 112
   m_CollisionDetection: 0
---- !u!114 &3388405951516847988
+--- !u!114 &6011775971662054911
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1242,10 +1242,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 8599817115405887551}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: eeede288de72161418c722a2466ecd9d, type: 3}
+  m_Script: {fileID: 11500000, guid: 023ccb2c5c6de526590c53f4c05d74b5, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ScoutGoblin
-  entityData: {fileID: 0}
+  m_EditorClassIdentifier: Assembly-CSharp::GoldGoblin
+  entityData: {fileID: 11400000, guid: 5d29e0ffe1a612304860c004e6ee7123, type: 2}
   bonusMaxHP: 0
   currentHealth: 0
   defaultKnockbackDuration: 0.2
@@ -1323,6 +1323,7 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+  currency: {fileID: 0}
 --- !u!1 &8715279727663768188
 GameObject:
   m_ObjectHideFlags: 0

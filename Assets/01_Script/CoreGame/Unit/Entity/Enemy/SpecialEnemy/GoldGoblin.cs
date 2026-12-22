@@ -2,16 +2,17 @@ using UnityEngine;
 
 /// <summary>
 /// Goblin spesial. Tidak menyerang player maupun Granary.
-/// Saat mati, menambah uang player di luar reward akhir battle.
+/// Saat mati, memberikan bonus uang ke player yang datanya diambil dari EnemyDataSO.
 /// </summary>
 public class GoldGoblin : EnemySpecialBaseEntity
 {
-    [Header("Kill Bonus")]
-    [SerializeField] int bonusMoney = 100;
-    [SerializeField] CurrencyManager currency;
+    [SerializeField] private CurrencyManager currency;
 
     public override bool CanAttackPlayer => false;
     public override bool CanAttackGranary => false;
+
+    private EnemyDataSO Data => entityData as EnemyDataSO;
+    private int BonusMoney => Data != null ? Data.killBonusMoney : 100;
 
     protected override void Awake()
     {
@@ -27,19 +28,21 @@ public class GoldGoblin : EnemySpecialBaseEntity
         base.Die();
     }
 
-    void PayBonus()
+    private void PayBonus()
     {
-        if (bonusMoney <= 0) return;
+        int bonus = BonusMoney;
+        if (bonus <= 0) return;
 
         if (currency == null)
             currency = FindAnyObjectByType<CurrencyManager>();
 
         if (currency == null)
         {
-            Debug.LogError($"[{name}] CurrencyManager tidak ketemu. Bonus GoldGoblin tidak dibayar.");
+            Debug.LogError($"[{name}] CurrencyManager tidak ditemukan. Bonus GoldGoblin tidak dibayarkan.");
             return;
         }
 
-        currency.AddMoney(bonusMoney);
+        currency.AddMoney(bonus);
+        Debug.Log($"[{name}] Memberikan kill bonus sebesar {bonus} koin.");
     }
 }

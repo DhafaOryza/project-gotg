@@ -429,7 +429,7 @@ CanvasGroup:
   m_Interactable: 0
   m_BlocksRaycasts: 0
   m_IgnoreParentGroups: 0
---- !u!1 &2685068348578781713
+--- !u!1 &4396695107605416457
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -437,28 +437,29 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 5618920712542056354}
-  - component: {fileID: 1972625525187937113}
-  - component: {fileID: 2990990121769566534}
-  - component: {fileID: 3233189206672146045}
-  - component: {fileID: 3739687283316880334}
-  - component: {fileID: 4756453906176665770}
-  - component: {fileID: 1848603982334423583}
-  - component: {fileID: 7699224639867165019}
+  - component: {fileID: 1356711800977468}
+  - component: {fileID: 610839525770556619}
+  - component: {fileID: 5944558118300169783}
+  - component: {fileID: 3624008318207971059}
+  - component: {fileID: 9047603990056294892}
+  - component: {fileID: 5495099415456444949}
+  - component: {fileID: 665871889307007002}
+  - component: {fileID: 3602353082485524783}
+  - component: {fileID: 2229866376747916672}
   m_Layer: 11
-  m_Name: Spine Mecanim Goblin_Healer (base)
+  m_Name: Spine Mecanim GameObject (base)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &5618920712542056354
+--- !u!4 &1356711800977468
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2685068348578781713}
+  m_GameObject: {fileID: 4396695107605416457}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -467,21 +468,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 3225727289656480239}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &1972625525187937113
+--- !u!33 &610839525770556619
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2685068348578781713}
+  m_GameObject: {fileID: 4396695107605416457}
   m_Mesh: {fileID: 0}
---- !u!23 &2990990121769566534
+--- !u!23 &5944558118300169783
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2685068348578781713}
+  m_GameObject: {fileID: 4396695107605416457}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -524,17 +525,17 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!95 &3233189206672146045
+--- !u!95 &3624008318207971059
 Animator:
   serializedVersion: 7
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2685068348578781713}
+  m_GameObject: {fileID: 4396695107605416457}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: ddcee89d097e5a44b8f5c224675b8a33, type: 2}
+  m_Controller: {fileID: 22100000, guid: cdca944225ea0664d80f9453925a4ece, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -546,13 +547,13 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
---- !u!114 &3739687283316880334
+--- !u!114 &9047603990056294892
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2685068348578781713}
+  m_GameObject: {fileID: 4396695107605416457}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f9db98c60740638449864eb028fbe7ad, type: 3}
@@ -590,49 +591,95 @@ MonoBehaviour:
     layerMixModes: 01000000
     layerBlendModes: 01000000
   updateTiming: 1
---- !u!114 &4756453906176665770
+--- !u!114 &5495099415456444949
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2685068348578781713}
+  m_GameObject: {fileID: 4396695107605416457}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ef4bbf70fdbfd8110be5ab49547c635d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAnimation
-  _animator: {fileID: 3233189206672146045}
-  _enemyBaseEntity: {fileID: 4542694265124475065}
+  _animator: {fileID: 3624008318207971059}
+  _enemyBaseEntity: {fileID: 0}
   _movementThreshold: 0.1
   _deathStateName: Death
   _deathStateEnterTimeout: 1
---- !u!114 &1848603982334423583
+--- !u!114 &665871889307007002
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2685068348578781713}
+  m_GameObject: {fileID: 4396695107605416457}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 55006158015ff014cbfd0d329ac3fd30, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HitEffectHook
-  effects: []
---- !u!114 &7699224639867165019
+  effects:
+  - type: 1
+    hitStopDuration: 0.1
+    cameraEffectsManager: {fileID: 0}
+    currentMeshRenderer: {fileID: 0}
+    hitFlashDuration: 0
+    prefab: {fileID: 0}
+    spawnPoint: {x: 0, y: 0, z: 0}
+    delay: 0
+  - type: 2
+    hitStopDuration: 0.1
+    cameraEffectsManager: {fileID: 0}
+    currentMeshRenderer: {fileID: 0}
+    hitFlashDuration: 0
+    prefab: {fileID: 0}
+    spawnPoint: {x: 0, y: 0, z: 0}
+    delay: 0
+  - type: 3
+    hitStopDuration: 0.1
+    cameraEffectsManager: {fileID: 0}
+    currentMeshRenderer: {fileID: 5944558118300169783}
+    hitFlashDuration: 0.1
+    prefab: {fileID: 0}
+    spawnPoint: {x: 0, y: 0, z: 0}
+    delay: 0
+  - type: 4
+    hitStopDuration: 0.1
+    cameraEffectsManager: {fileID: 0}
+    currentMeshRenderer: {fileID: 5944558118300169783}
+    hitFlashDuration: 0.1
+    prefab: {fileID: 2722464007582503660, guid: abb4f38ab3456824389decfed180f3e6, type: 3}
+    spawnPoint: {x: 0, y: 8, z: 0}
+    delay: 0
+--- !u!114 &3602353082485524783
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2685068348578781713}
+  m_GameObject: {fileID: 4396695107605416457}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a2befff6db19e2445a1ee243d144dc43, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DeathEffectHook
-  effects: []
+  effects:
+  - VFXPrefab: {fileID: 263893044928996358, guid: ab82cf289e930eb46b2cae0e4753d32b, type: 3}
+    spawnPoint: {x: 0, y: 0, z: 0}
+--- !u!114 &2229866376747916672
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4396695107605416457}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0567f7f1d283ec6438b882070fc8e55c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SoundEffectHook
 --- !u!1 &4919714959471583550
 GameObject:
   m_ObjectHideFlags: 0
@@ -1110,7 +1157,7 @@ GameObject:
   - component: {fileID: 3225727289656480239}
   - component: {fileID: 4324289622221382978}
   - component: {fileID: 5111567313059480689}
-  - component: {fileID: 4542694265124475065}
+  - component: {fileID: 8891792506393214568}
   m_Layer: 11
   m_Name: Enemy_Special_001_Goblin_Healer
   m_TagString: Untagged
@@ -1132,7 +1179,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 5931868235049786493}
-  - {fileID: 5618920712542056354}
+  - {fileID: 1356711800977468}
   - {fileID: 8788159872995465376}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -1186,7 +1233,7 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 112
   m_CollisionDetection: 0
---- !u!114 &4542694265124475065
+--- !u!114 &8891792506393214568
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1195,9 +1242,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 8599817115405887551}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 18a1a9f54b2d29c4e9df28a1747c6557, type: 3}
+  m_Script: {fileID: 11500000, guid: ef0496623d256eec1aee3a4115f18e24, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyBaseEntity
+  m_EditorClassIdentifier: Assembly-CSharp::GoblinHealer
   entityData: {fileID: 11400000, guid: 112e33f2e7fb7bc4d98d793e84e90c2f, type: 2}
   bonusMaxHP: 0
   currentHealth: 0
@@ -1206,16 +1253,76 @@ MonoBehaviour:
   attackPoint: {fileID: 5931868235049786493}
   _attackEventFallbackTime: 1.5
   _deathDespawnDelay: 0.5
-  _visualRoot: {fileID: 5618920712542056354}
+  _visualRoot: {fileID: 1356711800977468}
   _spriteFacesRight: 0
   _facingDeadZone: 0.05
-  attackClipSfx: {fileID: 0}
+  attackClipSfx: {fileID: 8300000, guid: e8aeba67c5855474787f7828fbf009c3, type: 3}
   onHitEvent:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 665871889307007002}
+        m_TargetAssemblyTypeName: HitEffectHook, Assembly-CSharp
+        m_MethodName: PlayEffects
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 2229866376747916672}
+        m_TargetAssemblyTypeName: SoundEffectHook, Assembly-CSharp
+        m_MethodName: PlaySoundEffect
+        m_Mode: 2
+        m_Arguments:
+          m_ObjectArgument: {fileID: 8300000, guid: b40406f99a630fa4c97ffd757b6ec849, type: 3}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.AudioClip, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
   onDieEvent:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 3602353082485524783}
+        m_TargetAssemblyTypeName: DeathEffectHook, Assembly-CSharp
+        m_MethodName: PlayDeathEffect
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 665871889307007002}
+        m_TargetAssemblyTypeName: HitEffectHook, Assembly-CSharp
+        m_MethodName: PlayEffects
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 2229866376747916672}
+        m_TargetAssemblyTypeName: SoundEffectHook, Assembly-CSharp
+        m_MethodName: PlaySoundEffect
+        m_Mode: 2
+        m_Arguments:
+          m_ObjectArgument: {fileID: 8300000, guid: b40406f99a630fa4c97ffd757b6ec849, type: 3}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.AudioClip, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &8715279727663768188
 GameObject:
   m_ObjectHideFlags: 0
