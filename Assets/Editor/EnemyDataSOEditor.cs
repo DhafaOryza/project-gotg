@@ -5,7 +5,8 @@ using UnityEngine;
 public class EnemyDataSOEditor : Editor
 {
     private SerializedProperty enemyTypeProperty;
-    
+    private SerializedProperty targetPriorityProperty;
+
     // Healer properties
     private SerializedProperty healerHealAmountProperty;
     private SerializedProperty healerHealRadiusProperty;
@@ -25,9 +26,14 @@ public class EnemyDataSOEditor : Editor
     // Gold properties
     private SerializedProperty killBonusMoneyProperty;
 
+    // Patrol settings (for NONE priority)
+    private SerializedProperty granaryPatrolRadiusProperty;
+    private SerializedProperty patrolWaitTimeProperty;
+
     private void OnEnable()
     {
         enemyTypeProperty = serializedObject.FindProperty("enemyType");
+        targetPriorityProperty = serializedObject.FindProperty("targetPriority");
 
         healerHealAmountProperty = serializedObject.FindProperty("healerHealAmount");
         healerHealRadiusProperty = serializedObject.FindProperty("healerHealRadius");
@@ -43,6 +49,9 @@ public class EnemyDataSOEditor : Editor
         bossDamageMultiplierProperty = serializedObject.FindProperty("bossDamageMultiplier");
 
         killBonusMoneyProperty = serializedObject.FindProperty("killBonusMoney");
+
+        granaryPatrolRadiusProperty = serializedObject.FindProperty("granaryPatrolRadius");
+        patrolWaitTimeProperty = serializedObject.FindProperty("patrolWaitTime");
     }
 
     public override void OnInspectorGUI()
@@ -54,6 +63,8 @@ public class EnemyDataSOEditor : Editor
         EnemyType enemyType = (EnemyType)enemyTypeProperty.enumValueIndex;
         DrawEnemyTypeSettings(enemyType);
 
+        DrawPatrolSettings();
+
         EditorGUILayout.Space();
 
         // Kecualikan properti spesifik agar tidak ter-render dua kali atau muncul di tipe lain
@@ -61,6 +72,7 @@ public class EnemyDataSOEditor : Editor
             serializedObject,
             "m_Script",
             "enemyType",
+            "targetPriority",
             "healerHealAmount",
             "healerHealRadius",
             "healerHealInterval",
@@ -71,7 +83,9 @@ public class EnemyDataSOEditor : Editor
             "armorHealth",
             "miniBossDamageMultiplier",
             "bossDamageMultiplier",
-            "killBonusMoney");
+            "killBonusMoney",
+            "granaryPatrolRadius",
+            "patrolWaitTime");
 
         serializedObject.ApplyModifiedProperties();
     }
@@ -127,6 +141,24 @@ public class EnemyDataSOEditor : Editor
                 // Hanya dimunculkan saat tipe musuh bernilai Gold
                 EditorGUILayout.PropertyField(killBonusMoneyProperty);
                 break;
+        }
+    }
+
+    private void DrawPatrolSettings()
+    {
+        if (targetPriorityProperty == null)
+            return;
+
+        EnemyTargetPriority targetPriority = (EnemyTargetPriority)targetPriorityProperty.enumValueIndex;
+
+        if (targetPriority == EnemyTargetPriority.NONE)
+        {
+            EditorGUILayout.Space();
+            EditorGUILayout.LabelField("Patrol Settings (For NONE Priority)", EditorStyles.boldLabel);
+            if (granaryPatrolRadiusProperty != null)
+                EditorGUILayout.PropertyField(granaryPatrolRadiusProperty);
+            if (patrolWaitTimeProperty != null)
+                EditorGUILayout.PropertyField(patrolWaitTimeProperty);
         }
     }
 }
