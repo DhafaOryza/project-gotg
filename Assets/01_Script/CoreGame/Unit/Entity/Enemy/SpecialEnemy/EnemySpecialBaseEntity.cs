@@ -107,7 +107,7 @@ public abstract class EnemySpecialBaseEntity : EnemyBaseEntity
         }
     }
 
-    internal void TickTargeting()
+    internal virtual void TickTargeting()
     {
         if (IsDead) return;
         RefreshPreferredTarget();

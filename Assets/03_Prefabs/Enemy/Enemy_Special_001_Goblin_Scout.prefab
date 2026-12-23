@@ -666,8 +666,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DeathEffectHook
   effects:
-  - VFXPrefab: {fileID: 263893044928996358, guid: ab82cf289e930eb46b2cae0e4753d32b, type: 3}
+  - type: 0
+    hitStopDuration: 0.05
+    cameraEffectsManager: {fileID: 0}
+    currentMeshRenderer: {fileID: 0}
+    hitFlashDuration: 0.1
+    prefab: {fileID: 263893044928996358, guid: ab82cf289e930eb46b2cae0e4753d32b, type: 3}
     spawnPoint: {x: 0, y: 0, z: 0}
+    delay: 0
 --- !u!114 &2229866376747916672
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1323,6 +1329,12 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+  safeDistanceFromGranary: 10
+  initialSummonCount: 3
+  repeatSummonCount: 2
+  respawnCooldownSeconds: 10
+  minionAheadDistance: 0.75
+  sideResolveFallbackDistance: 0.1
 --- !u!1 &8715279727663768188
 GameObject:
   m_ObjectHideFlags: 0

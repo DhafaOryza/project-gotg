@@ -1,6 +1,9 @@
 using UnityEngine;
 
-public class PoolSpawnAdapter : MonoBehaviour, IPoolSpawn
+/// <summary>
+/// Legacy adapter; kept for scene/prefab compatibility. Scout spawning now uses LevelSpawnerManager.
+/// </summary>
+public class PoolSpawnAdapter : MonoBehaviour
 {
     [SerializeField] PoolManager pool;
 

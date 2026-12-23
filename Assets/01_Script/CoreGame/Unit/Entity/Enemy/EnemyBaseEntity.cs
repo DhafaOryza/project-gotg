@@ -45,6 +45,7 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
     private EnemyAnimation _enemyAnimation;
     private EnemySpecialBaseEntity _special;
     private EnemyDataSO enemyData;
+    protected EnemyDataSO EnemyData => enemyData;
     private int _armorHealth;
     protected BaseEntity targetPlayer;
     protected BuildingBase targetBuilding;
@@ -176,7 +177,7 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
         ReturnToPool();
     }
 
-    public void OnSpawn()
+    public virtual void OnSpawn()
     {
         ResetState();
         CancelAttack();
@@ -192,7 +193,7 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
         FaceTarget();
     }
 
-    public void OnDespawn()
+    public virtual void OnDespawn()
     {
         ClearTarget();
         CancelAttack();
@@ -451,7 +452,7 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
 
     #region Movement & Attack
 
-    private void MoveOrAttack()
+    protected virtual void MoveOrAttack()
     {
         // Jika prioritas NONE: Jalankan patroli di area Granary
         if (enemyData != null && enemyData.targetPriority == EnemyTargetPriority.NONE)
@@ -542,7 +543,7 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
         }
     }
 
-    private void StopMoving()
+    protected void StopMoving()
     {
         if (rb != null)
         {
@@ -815,7 +816,7 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
     /// <summary>
     /// Turns the enemy toward its current target. The facing is locked while an attack animation plays.
     /// </summary>
-    private void FaceTarget()
+    protected virtual void FaceTarget()
     {
         // Tipe NONE rotasinya diatur otomatis oleh PatrolGranaryArea
         if (enemyData != null && enemyData.targetPriority == EnemyTargetPriority.NONE)
@@ -837,7 +838,7 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
     /// <summary>
     /// Flips the visual so the enemy looks to the right (true) or to the left (false).
     /// </summary>
-    private void SetFacing(bool faceRight)
+    protected void SetFacing(bool faceRight)
     {
         // Positive scale means "default direction", so the sign depends on which way the sprite was drawn.
         float desiredSign = faceRight == _spriteFacesRight ? 1f : -1f;

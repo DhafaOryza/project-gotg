@@ -114,6 +114,11 @@ public class LevelSpawnerManager : MonoBehaviour
             enemies.Add(enemy);
     }
 
+    public IReadOnlyList<Transform> GetEnemySpawnPositions()
+    {
+        return enemySpawnPositions;
+    }
+
     /// <summary>
     /// Spawn a specific enemy id at a random spawn point. Returns the spawned entity (or null).
     /// </summary>
@@ -136,7 +141,23 @@ public class LevelSpawnerManager : MonoBehaviour
         Transform position = enemySpawnPositions[Random.Range(0, enemySpawnPositions.Count)];
         if (position == null) return null;
 
-        var currentEnemy = poolManager.Spawn(enemyId, position.position, Quaternion.identity);
+        return SpawnEnemyByIdAtPosition(enemyId, position.position);
+    }
+
+    /// <summary>
+    /// Spawn a specific enemy id at a given position. Returns the spawned entity (or null).
+    /// </summary>
+    public EnemyBaseEntity SpawnEnemyByIdAtPosition(PoolIdSO enemyId, Vector3 position)
+    {
+        if (enemyId == null) return null;
+        if (poolManager == null) poolManager = GameManager.Instance?.poolManager;
+        if (poolManager == null)
+        {
+            Debug.LogWarning("[LevelSpawnerManager] PoolManager not ready.");
+            return null;
+        }
+
+        var currentEnemy = poolManager.Spawn(enemyId, position, Quaternion.identity);
         if (currentEnemy == null) return null;
 
         var enemy = currentEnemy.GetComponent<EnemyBaseEntity>();
