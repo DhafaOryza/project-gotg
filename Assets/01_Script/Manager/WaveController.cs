@@ -15,16 +15,11 @@ public class WaveController : MonoBehaviour
     [Header("Special / Boss Spawn")]
     [Tooltip("Jeda (detik) sebelum mini boss spawn di akhir wave, agar player sempat merapikan sisa enemy.")]
     [SerializeField, Min(0f)] private float miniBossPreSpawnDelay = 2f;
-    [Tooltip("Special enemy mulai spawn setelah progress night melewati nilai ini (0.25 = 1/4 durasi night).")]
-    [SerializeField, Range(0f, 1f)] private float defaultSpecialSpawnStartProgress = 0.25f;
 
-    [Header("Special Enemy Trigger & Events")]
-    [Tooltip("Event Unity yang dipicu saat progress mencapai batas 25% (atau sesuai settingan).")]
-    [SerializeField] private UnityEvent onSpecialThresholdReachedEvent;
-    [Tooltip("Event Unity yang dipicu setiap kali special enemy berhasil di-spawn.")]
+    [Header("Special Event")]
+    [Tooltip("Event Unity yang dipicu setiap kali musuh special/event berhasil di-spawn.")]
     [SerializeField] private UnityEvent<PoolIdSO> onSpecialEnemySpawnedEvent;
 
-    public event Action OnSpecialSpawnThresholdReached;
     public event Action<PoolIdSO> OnSpecialEnemySpawned;
     
     private bool lastBossSpawned = false;
@@ -151,9 +146,6 @@ public class WaveController : MonoBehaviour
     {
         IsWaveRunning = true;
 
-        if (HasSpecialEnemiesConfigured())
-            specialSpawnRoutine = StartCoroutine(SpecialEnemyRoutine());
-
         // jalankan wave satu per satu sampai waveEnemies habis
         while (currentWaveIndex < waveData.waveEnemies.Count)
         {
@@ -161,6 +153,9 @@ public class WaveController : MonoBehaviour
 
             // Beri tahu UI bahwa wave baru dimulai (indeks 1-based untuk tampilan).
             OnWaveStarted?.Invoke(currentWaveIndex + 1);
+
+            // Trigger event/special spawn khusus wave ini (jika ada). Berjalan independen dari spawn biasa.
+            StartSpecialSpawnForWave(currentWaveIndex);
 
             if (isLastWave)
             {
@@ -173,6 +168,7 @@ public class WaveController : MonoBehaviour
                     yield return wait;
 
                 lastBossDefeated = true;
+                StopSpecialSpawnRoutine();
 
                 // Beri tahu UI bahwa wave ini selesai.
                 OnWaveCompleted?.Invoke(currentWaveIndex + 1);
@@ -190,6 +186,7 @@ public class WaveController : MonoBehaviour
             // Di-yield langsung (bukan StartCoroutine) supaya StopCoroutine(nightRoutine)
             // ikut menghentikan wave yang sedang berjalan.
             yield return WaveRoutine(currentWaveIndex);
+            StopSpecialSpawnRoutine();
             yield return WaveTransitionGate(currentWaveIndex);
 
             // Beri tahu UI bahwa wave ini selesai (semua musuh wave itu telah dikalahkan).
@@ -201,18 +198,13 @@ public class WaveController : MonoBehaviour
         // Semua wave selesai. Tunggu sampai semua musuh yang sudah di-spawn dibersihkan.
         IsClearingEnemies = true;
         suppressSpecialSpawn = true;
+        StopSpecialSpawnRoutine();
         WaveTimeRemaining = 0f;
         OnEnemyClearPhaseStarted?.Invoke();
 
         var waitClear = new WaitForSeconds(enemyCheckInterval);
         while (spawner != null && spawner.GetAliveEnemyCount() > 0)
             yield return waitClear;
-
-        if (specialSpawnRoutine != null)
-        {
-            StopCoroutine(specialSpawnRoutine);
-            specialSpawnRoutine = null;
-        }
 
         IsClearingEnemies = false;
 
@@ -276,42 +268,54 @@ public class WaveController : MonoBehaviour
         return spawnedCount;
     }
 
-    private bool HasSpecialEnemiesConfigured()
+    private void StartSpecialSpawnForWave(int waveIndex)
     {
-        return waveData != null && waveData.specialEnemyIds != null && waveData.specialEnemyIds.Count > 0;
+        StopSpecialSpawnRoutine();
+
+        var eventSO = GetEventForWave(waveIndex);
+        if (!IsEventValid(eventSO)) return;
+
+        specialSpawnRoutine = StartCoroutine(SpecialEnemyRoutine(eventSO));
+    }
+
+    private void StopSpecialSpawnRoutine()
+    {
+        if (specialSpawnRoutine != null)
+        {
+            StopCoroutine(specialSpawnRoutine);
+            specialSpawnRoutine = null;
+        }
+    }
+
+    private EventSO GetEventForWave(int waveIndex)
+    {
+        if (waveData == null || waveData.waveEnemies == null) return null;
+        if (waveIndex < 0 || waveIndex >= waveData.waveEnemies.Count) return null;
+        return waveData.waveEnemies[waveIndex].eventSO;
+    }
+
+    private bool IsEventValid(EventSO eventSO)
+    {
+        return eventSO != null && eventSO.enemyIds != null && eventSO.enemyIds.Count > 0;
     }
 
     /// <summary>
-    /// Menunggu hingga progres mencapai batas persentase (mis. 25%), langsung men-spawn satu musuh,
-    /// lalu melanjutkan interval spawn berkala.
+    /// Menjalankan event untuk wave aktif: langsung spawn satu musuh event saat wave mulai,
+    /// lalu lanjut spawn berkala dengan interval milik EventSO (independen dari spawn wave biasa).
     /// </summary>
-    private IEnumerator SpecialEnemyRoutine()
+    private IEnumerator SpecialEnemyRoutine(EventSO eventSO)
     {
-        float targetProgressThreshold = waveData != null 
-            ? waveData.specialSpawnTriggerProgress 
-            : defaultSpecialSpawnStartProgress;
+        if (!IsEventValid(eventSO)) yield break;
 
-        // 1. Tunggu hingga progres malam mencapai batas (misal 25%)
-        while (!nightEnded && GetTotalNightProgress() < targetProgressThreshold)
-            yield return null;
-
-        if (nightEnded || !IsWaveRunning) yield break;
-
-        // 2. Memicu Trigger Event bahwa batas progres special enemy tercapai
-        OnSpecialSpawnThresholdReached?.Invoke();
-        onSpecialThresholdReachedEvent?.Invoke();
-        Debug.Log($"[WaveController] Threshold {targetProgressThreshold * 100}% tercapai! Memicu Special Enemy.");
-
-        // 3. SEGERA spawn Special Enemy pertama tanpa menunggu interval
-        if (!IsClearingEnemies && !suppressSpecialSpawn)
+        // Spawn pertama saat wave mulai.
+        if (!nightEnded && IsWaveRunning && !IsClearingEnemies && !suppressSpecialSpawn)
         {
-            SpawnRandomSpecialEnemy();
+            SpawnRandomSpecialEnemy(eventSO);
         }
 
-        // 4. Lanjutkan spawn berkala berikutnya sesuai interval acak
         while (!nightEnded && IsWaveRunning)
         {
-            float wait = GetRandomSpecialSpawnInterval();
+            float wait = Mathf.Max(0.1f, eventSO.spawnInterval);
             float t = 0f;
             while (t < wait && !nightEnded && IsWaveRunning)
             {
@@ -322,16 +326,15 @@ public class WaveController : MonoBehaviour
             if (nightEnded || !IsWaveRunning) yield break;
             if (IsClearingEnemies || suppressSpecialSpawn) continue;
 
-            SpawnRandomSpecialEnemy();
+            SpawnRandomSpecialEnemy(eventSO);
         }
     }
 
-    private EnemyBaseEntity SpawnRandomSpecialEnemy()
+    private EnemyBaseEntity SpawnRandomSpecialEnemy(EventSO eventSO)
     {
-        if (waveData == null || spawner == null) return null;
-        if (waveData.specialEnemyIds == null || waveData.specialEnemyIds.Count == 0) return null;
+        if (spawner == null || !IsEventValid(eventSO)) return null;
 
-        PoolIdSO enemyId = waveData.specialEnemyIds[UnityEngine.Random.Range(0, waveData.specialEnemyIds.Count)];
+        PoolIdSO enemyId = eventSO.enemyIds[UnityEngine.Random.Range(0, eventSO.enemyIds.Count)];
         if (enemyId == null) return null;
 
         var spawned = spawner.SpawnEnemyById(enemyId);
@@ -339,20 +342,10 @@ public class WaveController : MonoBehaviour
         {
             OnSpecialEnemySpawned?.Invoke(enemyId);
             onSpecialEnemySpawnedEvent?.Invoke(enemyId);
-            Debug.Log($"[WaveController] Special enemy spawned: {enemyId.name}");
+            Debug.Log($"[WaveController] Event enemy spawned: {enemyId.name} (event: {eventSO.EventName})");
         }
 
         return spawned;
-    }
-
-    private float GetRandomSpecialSpawnInterval()
-    {
-        float[] intervals = waveData != null ? waveData.specialSpawnIntervals : null;
-        if (intervals == null || intervals.Length == 0)
-            return 15f;
-
-        float picked = intervals[UnityEngine.Random.Range(0, intervals.Length)];
-        return Mathf.Max(0.1f, picked);
     }
 
     private float GetTotalNightDuration()
@@ -449,8 +442,10 @@ public class WaveController : MonoBehaviour
             StopCoroutine(nightRoutine);
             nightRoutine = null;
         }
+        StopSpecialSpawnRoutine();
         IsWaveRunning = false;
         IsClearingEnemies = false;
+        suppressSpecialSpawn = false;
 
         Debug.Log($"[WaveController] Night berakhir: {result}");
 

@@ -10,16 +10,6 @@ public class NightWaveDataSO : ScriptableObject
 
     public List<WaveEnemy> waveEnemies = new List<WaveEnemy>();
 
-    [Header("Special Enemy Spawn Settings")]
-    [Tooltip("Persentase progress (0.25 = 25% / seperempat) saat special enemy pertama kali dipicu untuk spawn.")]
-    [Range(0.05f, 0.95f)] public float specialSpawnTriggerProgress = 0.25f;
-
-    [Tooltip("Daftar Pool ID Special Enemy (misal: GoblinHealer, ScoutGoblin, GoldGoblin).")]
-    public List<PoolIdSO> specialEnemyIds = new List<PoolIdSO>();
-
-    [Tooltip("Jeda acak antar spawn special enemy berikutnya setelah spawn pertama (detik).")]
-    public float[] specialSpawnIntervals = new[] { 15f, 20f };
-
     [Header("Mini Boss Spawn")]
     [Tooltip("Daftar jenis mini boss. Setiap mini boss yang spawn dipilih random dari daftar ini.")]
     public List<PoolIdSO> miniBossIds = new List<PoolIdSO>();
@@ -34,5 +24,9 @@ public class NightWaveDataSO : ScriptableObject
         public WaveType waveType = WaveType.USUAL;
         public int spawnPerInterval = 3;
         public List<PoolIdSO> enemyIds = new List<PoolIdSO>();
+
+        [Header("Special Event")]
+        [Tooltip("Event yang di-trigger saat wave ini mulai. Kosongkan jika wave ini tidak punya event.")]
+        public EventSO eventSO;
     }
 }
