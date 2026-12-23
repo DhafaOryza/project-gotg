@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "newEventSO", menuName = "EventSO")]
+[CreateAssetMenu(fileName = "newEventSO", menuName = "EventSO/Event")]
 public class EventSO : ScriptableObject 
 {
     [Header("Event Information")]
@@ -9,6 +9,9 @@ public class EventSO : ScriptableObject
     [SerializeField] private string _eventName;
 
     [Header("Spawn Settings")]
+    [Tooltip("Durasi event (detik). Event berhenti setelah waktu ini habis, terlepas dari durasi wave.")]
+    [Min(0.1f)] public float eventDuration = 30f;
+
     [Tooltip("Interval spawn (detik) untuk musuh special/event ini. Berjalan independen dari interval spawn wave biasa.")]
     [Min(0.1f)] public float spawnInterval = 5f;
 

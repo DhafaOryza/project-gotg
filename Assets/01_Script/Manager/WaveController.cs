@@ -186,7 +186,6 @@ public class WaveController : MonoBehaviour
             // Di-yield langsung (bukan StartCoroutine) supaya StopCoroutine(nightRoutine)
             // ikut menghentikan wave yang sedang berjalan.
             yield return WaveRoutine(currentWaveIndex);
-            StopSpecialSpawnRoutine();
             yield return WaveTransitionGate(currentWaveIndex);
 
             // Beri tahu UI bahwa wave ini selesai (semua musuh wave itu telah dikalahkan).
@@ -302,10 +301,14 @@ public class WaveController : MonoBehaviour
     /// <summary>
     /// Menjalankan event untuk wave aktif: langsung spawn satu musuh event saat wave mulai,
     /// lalu lanjut spawn berkala dengan interval milik EventSO (independen dari spawn wave biasa).
+    /// Durasi event mengikuti eventSO.eventDuration (terpisah dari durasi wave).
     /// </summary>
     private IEnumerator SpecialEnemyRoutine(EventSO eventSO)
     {
         if (!IsEventValid(eventSO)) yield break;
+
+        float duration = Mathf.Max(0.1f, eventSO.eventDuration);
+        float elapsed = 0f;
 
         // Spawn pertama saat wave mulai.
         if (!nightEnded && IsWaveRunning && !IsClearingEnemies && !suppressSpecialSpawn)
@@ -313,17 +316,20 @@ public class WaveController : MonoBehaviour
             SpawnRandomSpecialEnemy(eventSO);
         }
 
-        while (!nightEnded && IsWaveRunning)
+        while (!nightEnded && IsWaveRunning && elapsed < duration)
         {
             float wait = Mathf.Max(0.1f, eventSO.spawnInterval);
             float t = 0f;
-            while (t < wait && !nightEnded && IsWaveRunning)
+            while (t < wait && !nightEnded && IsWaveRunning && elapsed < duration)
             {
-                t += Time.deltaTime;
+                float dt = Time.deltaTime;
+                t += dt;
+                elapsed += dt;
                 yield return null;
             }
 
             if (nightEnded || !IsWaveRunning) yield break;
+            if (elapsed >= duration) break;
             if (IsClearingEnemies || suppressSpecialSpawn) continue;
 
             SpawnRandomSpecialEnemy(eventSO);
