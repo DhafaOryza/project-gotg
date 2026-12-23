@@ -108219,7 +108219,6 @@ MonoBehaviour:
   stopDistance: 0.1
   movementDeadzone: 0.15
   negativeScaleFacesRight: 1
-  slowMoScale: 0.2
   attackPoint: {fileID: 0}
   skill1: 113
   skill2: 119
@@ -108230,7 +108229,6 @@ MonoBehaviour:
   interactLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  _safeZoneRadius: 0.5
 --- !u!1 &1461419084
 GameObject:
   m_ObjectHideFlags: 0
@@ -121859,10 +121857,6 @@ MonoBehaviour:
   waveData: {fileID: 0}
   enemyCheckInterval: 0.5
   miniBossPreSpawnDelay: 2
-  defaultSpecialSpawnStartProgress: 0.25
-  onSpecialThresholdReachedEvent:
-    m_PersistentCalls:
-      m_Calls: []
   onSpecialEnemySpawnedEvent:
     m_PersistentCalls:
       m_Calls: []

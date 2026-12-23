@@ -12,7 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3606906f39730fd4f8532acd6bd94016, type: 3}
   m_Name: GoldRush
   m_EditorClassIdentifier: Assembly-CSharp::EventSO
-  _eventId: 
-  _eventName: 
+  _eventId: Event_001
+  _eventName: GoldRush
+  eventDuration: 15
   spawnInterval: 5
-  enemyIds: []
+  enemyIds:
+  - {fileID: 11400000, guid: 774b23c3de5dc0d27b0336a00fc9407f, type: 2}
