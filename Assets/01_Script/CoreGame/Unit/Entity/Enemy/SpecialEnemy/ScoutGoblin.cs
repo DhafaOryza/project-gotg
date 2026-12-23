@@ -11,13 +11,6 @@ using UnityEngine;
 /// </summary>
 public class ScoutGoblin : EnemySpecialBaseEntity
 {
-    [Header("Scout Behavior")]
-    [SerializeField] private float safeDistanceFromGranary = 4f;
-    [SerializeField] private int initialSummonCount = 3;
-    [SerializeField] private int repeatSummonCount = 2;
-    [SerializeField] private float respawnCooldownSeconds = 10f;
-    [SerializeField] private float minionAheadDistance = 0.75f;
-    [SerializeField] private float sideResolveFallbackDistance = 0.1f;
 
     private readonly List<EnemyBaseEntity> _batch = new List<EnemyBaseEntity>(10);
     private readonly Dictionary<EnemyBaseEntity, Action> _onDied = new Dictionary<EnemyBaseEntity, Action>();
@@ -103,13 +96,15 @@ public class ScoutGoblin : EnemySpecialBaseEntity
             if (_cooldownTimer > 0f) return;
         }
 
-        int count = _hasSpawnedInitialBatch ? repeatSummonCount : initialSummonCount;
+        int count = _hasSpawnedInitialBatch
+            ? (data != null ? data.scoutRepeatSummonCount : 2)
+            : (data != null ? data.scoutInitialSummonCount : 3);
         if (count <= 0) return;
 
         if (!SpawnBatch(data, count)) return;
 
         _hasSpawnedInitialBatch = true;
-        _cooldownTimer = respawnCooldownSeconds;
+        _cooldownTimer = data != null ? data.scoutRespawnCooldownSeconds : 10f;
     }
 
     protected override void MoveOrAttack()
@@ -128,7 +123,10 @@ public class ScoutGoblin : EnemySpecialBaseEntity
         float dirToGranary = Mathf.Abs(dxToGranary) > 0.01f ? Mathf.Sign(dxToGranary) : (_spawnedOnRightSide ? -1f : 1f);
 
         // Keep a safe distance from Granary (never hug it).
-        if (distToGranary < safeDistanceFromGranary)
+        float safeDistance = GetSafeDistanceFromGranary();
+
+        // Keep a safe distance from Granary (never hug it).
+        if (distToGranary < safeDistance)
         {
             MoveHorizontal(-dirToGranary, moveSpeed);
             return;
@@ -143,7 +141,7 @@ public class ScoutGoblin : EnemySpecialBaseEntity
         }
 
         // Close in only until the safe distance is reached.
-        if (distToGranary > safeDistanceFromGranary + 0.05f)
+        if (distToGranary > safeDistance + 0.05f)
         {
             MoveHorizontal(dirToGranary, moveSpeed);
             return;
@@ -168,6 +166,11 @@ public class ScoutGoblin : EnemySpecialBaseEntity
         // Scout does not attack; it only summons minions via TickSpawn.
     }
 
+
+    private float GetSafeDistanceFromGranary()
+    {
+        return Data != null ? Data.scoutSafeDistanceFromGranary : 4f;
+    }
     private void MoveHorizontal(float dirX, float speed)
     {
         if (rb == null) return;
@@ -188,7 +191,8 @@ public class ScoutGoblin : EnemySpecialBaseEntity
         if (granary == null) return false;
 
         float dist = Mathf.Abs(granary.position.x - transform.position.x);
-        return dist <= safeDistanceFromGranary + 0.15f && dist >= safeDistanceFromGranary - 0.5f;
+        float safeDistance = GetSafeDistanceFromGranary();
+        return dist <= safeDistance + 0.15f && dist >= safeDistance - 0.5f;
     }
 
     private bool MinionsAheadOfScout(float granaryX)
@@ -204,7 +208,8 @@ public class ScoutGoblin : EnemySpecialBaseEntity
 
             float minionDist = Mathf.Abs(granaryX - minion.transform.position.x);
             // "Ahead of GoblinScout" = closer to Granary than the scout by a small margin.
-            if (minionDist + minionAheadDistance < scoutDist)
+            float aheadDistance = Data != null ? Data.scoutMinionAheadDistance : 0.75f;
+            if (minionDist + aheadDistance < scoutDist)
                 return true;
         }
 
@@ -230,7 +235,8 @@ public class ScoutGoblin : EnemySpecialBaseEntity
         if (granary != null)
         {
             float delta = _spawnX - granary.position.x;
-            if (Mathf.Abs(delta) >= sideResolveFallbackDistance)
+            float fallback = Data != null ? Data.scoutSideResolveFallbackDistance : 0.1f;
+            if (Mathf.Abs(delta) >= fallback)
             {
                 _spawnedOnRightSide = delta > 0f;
                 _spawnSideResolved = true;

@@ -9,12 +9,6 @@ public class GoldGoblin : EnemySpecialBaseEntity
     [SerializeField] private CurrencyManager currency;
     [SerializeField] private GameObject moneyPopupPrefab;
 
-    [Header("Steal Behavior")]
-    [SerializeField, Min(1)] private int stealAttackCount = 3;
-    [SerializeField, Min(1)] private int moneyPerSteal = 1;
-    [SerializeField, Min(0.1f)] private float stealAttackRange = 1.5f;
-    [SerializeField, Min(0.1f)] private float retreatArriveDistance = 0.2f;
-
     private Vector3 _spawnPosition;
     private int _stealCount;
     private bool _isRetreating;
@@ -129,7 +123,8 @@ public class GoldGoblin : EnemySpecialBaseEntity
         GranaryBase granary = ResolveGranary();
         if (granary == null || granary.IsDestroy) return;
 
-        if (_stealCount >= stealAttackCount)
+        int maxSteals = Data != null ? Data.goldStealAttackCount : 3;
+        if (_stealCount >= maxSteals)
         {
             BeginRetreat();
             return;
@@ -138,7 +133,7 @@ public class GoldGoblin : EnemySpecialBaseEntity
         StealOneMoney();
         _stealCount++;
 
-        if (_stealCount >= stealAttackCount)
+        if (_stealCount >= maxSteals)
             BeginRetreat();
     }
 
@@ -152,7 +147,8 @@ public class GoldGoblin : EnemySpecialBaseEntity
     private void MoveToSpawnPoint()
     {
         float dx = _spawnPosition.x - transform.position.x;
-        if (Mathf.Abs(dx) <= retreatArriveDistance)
+        float arriveDistance = Data != null ? Data.goldRetreatArriveDistance : 0.2f;
+        if (Mathf.Abs(dx) <= arriveDistance)
         {
             StopMoving();
             DespawnSelf();
@@ -202,6 +198,7 @@ public class GoldGoblin : EnemySpecialBaseEntity
     {
         ResolveCurrencyManager();
         if (currency == null) return;
+        int moneyPerSteal = Data != null ? Data.goldMoneyPerSteal : 1;
         if (moneyPerSteal <= 0) return;
 
         if (currency.Money <= 0)
@@ -266,8 +263,9 @@ public class GoldGoblin : EnemySpecialBaseEntity
 
     private float GetStealRange()
     {
+        if (Data != null && Data.goldStealAttackRange > 0f) return Data.goldStealAttackRange;
         if (Data != null && Data.attackRange > 0f) return Data.attackRange;
-        return stealAttackRange;
+        return 1.5f;
     }
 
     private void ResolveCurrencyManager()

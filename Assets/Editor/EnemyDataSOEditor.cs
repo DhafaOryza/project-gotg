@@ -17,6 +17,12 @@ public class EnemyDataSOEditor : Editor
     private SerializedProperty scoutSummonCountProperty;
     private SerializedProperty scoutSummonRadiusProperty;
     private SerializedProperty scoutSummonPoolIdProperty;
+    private SerializedProperty scoutSafeDistanceFromGranaryProperty;
+    private SerializedProperty scoutInitialSummonCountProperty;
+    private SerializedProperty scoutRepeatSummonCountProperty;
+    private SerializedProperty scoutRespawnCooldownSecondsProperty;
+    private SerializedProperty scoutMinionAheadDistanceProperty;
+    private SerializedProperty scoutSideResolveFallbackDistanceProperty;
 
     // Armored / Boss properties
     private SerializedProperty armorHealthProperty;
@@ -27,6 +33,10 @@ public class EnemyDataSOEditor : Editor
 
     // Gold properties
     private SerializedProperty killBonusMoneyProperty;
+    private SerializedProperty goldStealAttackCountProperty;
+    private SerializedProperty goldMoneyPerStealProperty;
+    private SerializedProperty goldStealAttackRangeProperty;
+    private SerializedProperty goldRetreatArriveDistanceProperty;
 
     // Patrol settings (for NONE priority)
     private SerializedProperty granaryPatrolRadiusProperty;
@@ -45,6 +55,12 @@ public class EnemyDataSOEditor : Editor
         scoutSummonCountProperty = serializedObject.FindProperty("scoutSummonCount");
         scoutSummonRadiusProperty = serializedObject.FindProperty("scoutSummonRadius");
         scoutSummonPoolIdProperty = serializedObject.FindProperty("scoutSummonPoolId");
+        scoutSafeDistanceFromGranaryProperty = serializedObject.FindProperty("scoutSafeDistanceFromGranary");
+        scoutInitialSummonCountProperty = serializedObject.FindProperty("scoutInitialSummonCount");
+        scoutRepeatSummonCountProperty = serializedObject.FindProperty("scoutRepeatSummonCount");
+        scoutRespawnCooldownSecondsProperty = serializedObject.FindProperty("scoutRespawnCooldownSeconds");
+        scoutMinionAheadDistanceProperty = serializedObject.FindProperty("scoutMinionAheadDistance");
+        scoutSideResolveFallbackDistanceProperty = serializedObject.FindProperty("scoutSideResolveFallbackDistance");
 
         armorHealthProperty = serializedObject.FindProperty("armorHealth");
         miniBossDamageMultiplierProperty = serializedObject.FindProperty("miniBossDamageMultiplier");
@@ -53,6 +69,10 @@ public class EnemyDataSOEditor : Editor
         isImmuneToKnockbackProperty = serializedObject.FindProperty("isImmuneToKnockback");
 
         killBonusMoneyProperty = serializedObject.FindProperty("killBonusMoney");
+        goldStealAttackCountProperty = serializedObject.FindProperty("goldStealAttackCount");
+        goldMoneyPerStealProperty = serializedObject.FindProperty("goldMoneyPerSteal");
+        goldStealAttackRangeProperty = serializedObject.FindProperty("goldStealAttackRange");
+        goldRetreatArriveDistanceProperty = serializedObject.FindProperty("goldRetreatArriveDistance");
 
         granaryPatrolRadiusProperty = serializedObject.FindProperty("granaryPatrolRadius");
         patrolWaitTimeProperty = serializedObject.FindProperty("patrolWaitTime");
@@ -85,12 +105,22 @@ public class EnemyDataSOEditor : Editor
             "scoutSummonCount",
             "scoutSummonRadius",
             "scoutSummonPoolId",
+            "scoutSafeDistanceFromGranary",
+            "scoutInitialSummonCount",
+            "scoutRepeatSummonCount",
+            "scoutRespawnCooldownSeconds",
+            "scoutMinionAheadDistance",
+            "scoutSideResolveFallbackDistance",
             "armorHealth",
             "miniBossDamageMultiplier",
             "bossDamageMultiplier",
             "bossTitle",
             "isImmuneToKnockback",
             "killBonusMoney",
+            "goldStealAttackCount",
+            "goldMoneyPerSteal",
+            "goldStealAttackRange",
+            "goldRetreatArriveDistance",
             "granaryPatrolRadius",
             "patrolWaitTime");
 
@@ -118,9 +148,19 @@ public class EnemyDataSOEditor : Editor
                 break;
 
             case EnemyType.Scout:
+                EditorGUILayout.LabelField("Scout Summon", EditorStyles.miniBoldLabel);
                 EditorGUILayout.PropertyField(scoutSummonCountProperty);
                 EditorGUILayout.PropertyField(scoutSummonRadiusProperty);
                 EditorGUILayout.PropertyField(scoutSummonPoolIdProperty);
+
+                EditorGUILayout.Space(4);
+                EditorGUILayout.LabelField("Scout Behavior", EditorStyles.miniBoldLabel);
+                if (scoutSafeDistanceFromGranaryProperty != null) EditorGUILayout.PropertyField(scoutSafeDistanceFromGranaryProperty);
+                if (scoutInitialSummonCountProperty != null) EditorGUILayout.PropertyField(scoutInitialSummonCountProperty);
+                if (scoutRepeatSummonCountProperty != null) EditorGUILayout.PropertyField(scoutRepeatSummonCountProperty);
+                if (scoutRespawnCooldownSecondsProperty != null) EditorGUILayout.PropertyField(scoutRespawnCooldownSecondsProperty);
+                if (scoutMinionAheadDistanceProperty != null) EditorGUILayout.PropertyField(scoutMinionAheadDistanceProperty);
+                if (scoutSideResolveFallbackDistanceProperty != null) EditorGUILayout.PropertyField(scoutSideResolveFallbackDistanceProperty);
 
                 if (scoutSummonPoolIdProperty.objectReferenceValue == null)
                 {
@@ -149,6 +189,12 @@ public class EnemyDataSOEditor : Editor
             case EnemyType.Gold:
                 // Hanya dimunculkan saat tipe musuh bernilai Gold
                 EditorGUILayout.PropertyField(killBonusMoneyProperty);
+                EditorGUILayout.Space(4);
+                EditorGUILayout.LabelField("Gold Steal Behavior", EditorStyles.miniBoldLabel);
+                if (goldStealAttackCountProperty != null) EditorGUILayout.PropertyField(goldStealAttackCountProperty);
+                if (goldMoneyPerStealProperty != null) EditorGUILayout.PropertyField(goldMoneyPerStealProperty);
+                if (goldStealAttackRangeProperty != null) EditorGUILayout.PropertyField(goldStealAttackRangeProperty);
+                if (goldRetreatArriveDistanceProperty != null) EditorGUILayout.PropertyField(goldRetreatArriveDistanceProperty);
                 break;
         }
     }

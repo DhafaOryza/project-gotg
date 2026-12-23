@@ -34,8 +34,22 @@ public class EnemyDataSO : EntityDataSO
     [Min(0f)] public float scoutSummonRadius = 2f;
     public PoolIdSO scoutSummonPoolId;
 
+    [Header("Scout Behavior")]
+    [Min(0f)] public float scoutSafeDistanceFromGranary = 4f;
+    [Min(0)] public int scoutInitialSummonCount = 3;
+    [Min(0)] public int scoutRepeatSummonCount = 2;
+    [Min(0f)] public float scoutRespawnCooldownSeconds = 10f;
+    [Min(0f)] public float scoutMinionAheadDistance = 0.75f;
+    [Min(0f)] public float scoutSideResolveFallbackDistance = 0.1f;
+
     [Header("Kill Bonus Settings")]
     [Min(0)] public int killBonusMoney = 100;
+
+    [Header("Gold Steal Behavior")]
+    [Min(1)] public int goldStealAttackCount = 3;
+    [Min(1)] public int goldMoneyPerSteal = 1;
+    [Min(0.1f)] public float goldStealAttackRange = 1.5f;
+    [Min(0.1f)] public float goldRetreatArriveDistance = 0.2f;
 
     [Header("Boss / Armored Settings")]
     [Min(0)] public int armorHealth = 100;
