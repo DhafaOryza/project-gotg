@@ -16,7 +16,7 @@ MonoBehaviour:
   baseVitality: 1
   hpPerVitality: 170
   skillCooldownMultiplier: 1
-  moveSpeed: 1.5
+  moveSpeed: 3
   enemyType: 6
   attackDamage: 90
   attackRange: 1.5
@@ -33,5 +33,5 @@ MonoBehaviour:
   armorHealth: 100
   miniBossDamageMultiplier: 1.5
   bossDamageMultiplier: 2
-  targetPriority: 4
+  targetPriority: 2
   threatTier: 0

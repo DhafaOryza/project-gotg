@@ -39,6 +39,17 @@ public class FloatingDamageText : MonoBehaviour
         textMesh.color = textColor;
     }
 
+    public void SetupCustom(string text, Color color, float fontSize = 4f)
+    {
+        if (textMesh == null) return;
+
+        currentTimer = 0f;
+        textMesh.text = text;
+        textMesh.fontSize = fontSize;
+        textColor = color;
+        textMesh.color = textColor;
+    }
+
     private void Update()
     {
         transform.position += Vector3.up * (moveSpeed * Time.deltaTime);

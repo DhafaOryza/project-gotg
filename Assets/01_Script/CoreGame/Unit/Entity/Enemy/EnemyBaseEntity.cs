@@ -229,13 +229,13 @@ public class EnemyBaseEntity : BaseEntity, IPoolable
     /// <summary>
     /// Set target sekaligus cache collider-nya. Panggil dengan null untuk menghapus target.
     /// </summary>
-    private void SetTargetPlayer(BaseEntity player)
+    protected void SetTargetPlayer(BaseEntity player)
     {
         targetPlayer = player;
         targetBuilding = null;
         targetCollider = GetSolidCollider(player);
     }
-    private void SetTargetBuilding(BuildingBase building)
+    protected void SetTargetBuilding(BuildingBase building)
     {
         targetBuilding = building;
         targetPlayer = null;

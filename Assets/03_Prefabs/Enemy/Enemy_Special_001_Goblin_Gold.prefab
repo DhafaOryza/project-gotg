@@ -666,8 +666,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DeathEffectHook
   effects:
-  - VFXPrefab: {fileID: 263893044928996358, guid: ab82cf289e930eb46b2cae0e4753d32b, type: 3}
+  - type: 0
+    hitStopDuration: 0.05
+    cameraEffectsManager: {fileID: 0}
+    currentMeshRenderer: {fileID: 0}
+    hitFlashDuration: 0.1
+    prefab: {fileID: 263893044928996358, guid: ab82cf289e930eb46b2cae0e4753d32b, type: 3}
     spawnPoint: {x: 0, y: 0, z: 0}
+    delay: 0
 --- !u!114 &2229866376747916672
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1324,6 +1330,11 @@ MonoBehaviour:
           m_BoolArgument: 0
         m_CallState: 2
   currency: {fileID: 0}
+  moneyPopupPrefab: {fileID: 8646505233883929273, guid: dc73de2b050e0fc439ff4a7d651a424e, type: 3}
+  stealAttackCount: 3
+  moneyPerSteal: 1
+  stealAttackRange: 1.5
+  retreatArriveDistance: 0.2
 --- !u!1 &8715279727663768188
 GameObject:
   m_ObjectHideFlags: 0
