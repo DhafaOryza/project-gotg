@@ -18,6 +18,13 @@ public class GoldGoblin : EnemySpecialBaseEntity
     {
         base.Awake();
         DisableChildAttackTriggers();
+        ResolveCurrencyManager();
+    }
+
+    private void OnEnable()
+    {
+        // Pooled enemies can be spawned before/after scene wiring; resolve on each spawn/enable.
+        ResolveCurrencyManager();
     }
 
     protected override void Die()
@@ -33,8 +40,7 @@ public class GoldGoblin : EnemySpecialBaseEntity
         int bonus = BonusMoney;
         if (bonus <= 0) return;
 
-        if (currency == null)
-            currency = FindAnyObjectByType<CurrencyManager>();
+        ResolveCurrencyManager();
 
         if (currency == null)
         {
@@ -44,5 +50,15 @@ public class GoldGoblin : EnemySpecialBaseEntity
 
         currency.AddMoney(bonus);
         Debug.Log($"[{name}] Memberikan kill bonus sebesar {bonus} koin.");
+    }
+
+    private void ResolveCurrencyManager()
+    {
+        if (currency != null) return;
+
+        currency = GameManager.Instance != null ? GameManager.Instance.currencyManager : null;
+        if (currency != null) return;
+
+        currency = FindAnyObjectByType<CurrencyManager>(FindObjectsInactive.Include);
     }
 }
