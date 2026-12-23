@@ -116,7 +116,6 @@ MonoBehaviour:
   stopDistance: 0.1
   movementDeadzone: 0.15
   negativeScaleFacesRight: 1
-  slowMoScale: 0.5
   attackPoint: {fileID: 7619502829271626080}
   skill1: 113
   skill2: 119
@@ -127,7 +126,6 @@ MonoBehaviour:
   interactLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  _safeZoneRadius: 10
 --- !u!114 &2793046601936813404
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -150,6 +148,23 @@ MonoBehaviour:
   reviveDuration: 10
   reviveHpPercentage: 0.15
   attackEventFallbackTime: 1.5
+  autoApproachOnEnemy: 1
+  raycastOrigin: {fileID: 7619502829271626080}
+  raycastOriginOffset: {x: 0, y: 1, z: 0}
+  raycastRange: 2
+  approachStopDistance: 1
+  approachDashSpeed: 18
+  raycastLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  approachTimeout: 0.1
+  drawRaycastGizmos: 1
+  lastRayHitEnemy: 0
+  lastRayTarget: {fileID: 0}
+  lastRayOrigin: {x: 0, y: 0, z: 0}
+  lastRayDirection: {x: 1, y: 0, z: 0}
+  lastRayHitPoint: {x: 0, y: 0, z: 0}
+  lastRayDistance: 0
   onHitEvent:
     m_PersistentCalls:
       m_Calls:

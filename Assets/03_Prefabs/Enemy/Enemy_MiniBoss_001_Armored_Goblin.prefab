@@ -1005,13 +1005,61 @@ MonoBehaviour:
   _visualRoot: {fileID: 7199052826468420806}
   _spriteFacesRight: 0
   _facingDeadZone: 0.05
-  attackClipSfx: {fileID: 0}
+  attackClipSfx: {fileID: 8300000, guid: e8aeba67c5855474787f7828fbf009c3, type: 3}
   onHitEvent:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 5255600568458232436}
+        m_TargetAssemblyTypeName: HitEffectHook, Assembly-CSharp
+        m_MethodName: PlayEffects
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 4929442544446525852}
+        m_TargetAssemblyTypeName: SoundEffectHook, Assembly-CSharp
+        m_MethodName: PlaySoundEffectAtPoint
+        m_Mode: 2
+        m_Arguments:
+          m_ObjectArgument: {fileID: 8300000, guid: b40406f99a630fa4c97ffd757b6ec849, type: 3}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.AudioClip, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
   onDieEvent:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 4789439589830515923}
+        m_TargetAssemblyTypeName: DeathEffectHook, Assembly-CSharp
+        m_MethodName: PlayDeathEffect
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 4929442544446525852}
+        m_TargetAssemblyTypeName: SoundEffectHook, Assembly-CSharp
+        m_MethodName: PlaySoundEffectAtPoint
+        m_Mode: 2
+        m_Arguments:
+          m_ObjectArgument: {fileID: 8300000, guid: b40406f99a630fa4c97ffd757b6ec849, type: 3}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.AudioClip, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &8715279727663768188
 GameObject:
   m_ObjectHideFlags: 0
@@ -1101,6 +1149,9 @@ GameObject:
   - component: {fileID: 5393859277274085946}
   - component: {fileID: 2663090071477205966}
   - component: {fileID: 3928206541849058708}
+  - component: {fileID: 5255600568458232436}
+  - component: {fileID: 4789439589830515923}
+  - component: {fileID: 4929442544446525852}
   m_Layer: 11
   m_Name: Spine Mecanim Armored_Goblin (base)
   m_TagString: Untagged
@@ -1263,3 +1314,113 @@ MonoBehaviour:
   _movementThreshold: 0.1
   _deathStateName: Death
   _deathStateEnterTimeout: 1
+--- !u!114 &5255600568458232436
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9114188059387055383}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55006158015ff014cbfd0d329ac3fd30, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HitEffectHook
+  effects:
+  - type: 1
+    hitStopDuration: 0.1
+    cameraEffectsManager: {fileID: 0}
+    currentMeshRenderer: {fileID: 0}
+    hitFlashDuration: 0.1
+    prefab: {fileID: 0}
+    spawnPoint: {x: 0, y: 0, z: 0}
+    delay: 0
+  - type: 2
+    hitStopDuration: 0.05
+    cameraEffectsManager: {fileID: 0}
+    currentMeshRenderer: {fileID: 0}
+    hitFlashDuration: 0.1
+    prefab: {fileID: 0}
+    spawnPoint: {x: 0, y: 0, z: 0}
+    delay: 0
+  - type: 3
+    hitStopDuration: 0.05
+    cameraEffectsManager: {fileID: 0}
+    currentMeshRenderer: {fileID: 0}
+    hitFlashDuration: 0.1
+    prefab: {fileID: 2722464007582503660, guid: abb4f38ab3456824389decfed180f3e6, type: 3}
+    spawnPoint: {x: 0, y: 1, z: 0}
+    delay: 0
+  - type: 4
+    hitStopDuration: 0.05
+    cameraEffectsManager: {fileID: 0}
+    currentMeshRenderer: {fileID: 0}
+    hitFlashDuration: 0.1
+    prefab: {fileID: 2722464007582503660, guid: abb4f38ab3456824389decfed180f3e6, type: 3}
+    spawnPoint: {x: 0, y: 8, z: 0}
+    delay: 0
+--- !u!114 &4789439589830515923
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9114188059387055383}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a2befff6db19e2445a1ee243d144dc43, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeathEffectHook
+  effects:
+  - type: 1
+    hitStopDuration: 0.25
+    cameraEffectsManager: {fileID: 0}
+    currentMeshRenderer: {fileID: 0}
+    hitFlashDuration: 0
+    prefab: {fileID: 0}
+    spawnPoint: {x: 0, y: 0, z: 0}
+    delay: 0
+  - type: 2
+    hitStopDuration: 0
+    cameraEffectsManager: {fileID: 0}
+    currentMeshRenderer: {fileID: 0}
+    hitFlashDuration: 0
+    prefab: {fileID: 0}
+    spawnPoint: {x: 0, y: 0, z: 0}
+    delay: 0
+  - type: 3
+    hitStopDuration: 0
+    cameraEffectsManager: {fileID: 0}
+    currentMeshRenderer: {fileID: 3538539842398444516}
+    hitFlashDuration: 0.1
+    prefab: {fileID: 0}
+    spawnPoint: {x: 0, y: 0, z: 0}
+    delay: 0
+  - type: 4
+    hitStopDuration: 0
+    cameraEffectsManager: {fileID: 0}
+    currentMeshRenderer: {fileID: 3538539842398444516}
+    hitFlashDuration: 0.1
+    prefab: {fileID: 2722464007582503660, guid: abb4f38ab3456824389decfed180f3e6, type: 3}
+    spawnPoint: {x: 0, y: 8, z: 0}
+    delay: 0
+  - type: 4
+    hitStopDuration: 0
+    cameraEffectsManager: {fileID: 0}
+    currentMeshRenderer: {fileID: 3538539842398444516}
+    hitFlashDuration: 0.1
+    prefab: {fileID: 263893044928996358, guid: ab82cf289e930eb46b2cae0e4753d32b, type: 3}
+    spawnPoint: {x: 0, y: 8, z: 0}
+    delay: 0
+--- !u!114 &4929442544446525852
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9114188059387055383}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0567f7f1d283ec6438b882070fc8e55c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SoundEffectHook
