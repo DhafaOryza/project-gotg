@@ -37,7 +37,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float movementDeadzone = 0.15f;
     [SerializeField] private bool negativeScaleFacesRight = true;
 
-    [Header ("Skill Settings & AttackPoint")]
+    [Header("Skill Settings & AttackPoint")]
     [SerializeField] private Transform attackPoint;
 
     [Header("Skill Keys")]
@@ -74,7 +74,6 @@ public class PlayerController : MonoBehaviour
     private bool hasTarget;
     private float facingDirection = 1f;
     private bool gameplayInputEnabled = true;
-    private bool wasDashingToEnemy;
 
     // Buffer untuk OverlapSphereNonAlloc supaya tidak membuat array baru tiap interact.
     private readonly Collider[] interactBuffer = new Collider[16];
@@ -193,7 +192,7 @@ public class PlayerController : MonoBehaviour
         gameplayInputEnabled = enabled;
         if (!enabled)
         {
-            playerEntity?.CancelPendingSkill();
+            playerEntity?.CancelAttack();
             hasTarget = false;
         }
 
@@ -505,7 +504,7 @@ public class PlayerController : MonoBehaviour
             {
                 Debug.Log($"[PlayerController] Berhasil mengaitkan AttackPoint di posisi Y: {attackPoint.localPosition.y}");
             }
-            
+
         }
     }
 
@@ -549,26 +548,15 @@ public class PlayerController : MonoBehaviour
     private void HandleCancel(InputAction.CallbackContext context)
     {
         Stop();
-        playerEntity?.CancelPendingSkill();
+        playerEntity?.CancelAttack();
     }
 
     private void HandleSkillStarted(InputAction.CallbackContext context)
     {
-        if (playerEntity == null || !playerEntity.CanAct || playerEntity.HasPendingSkill) return;
-        if (!IsNightCombatActive()) return;
+        if (playerEntity == null || !playerEntity.CanAct || !IsNightCombatActive()) return;
 
         int slot = GetActionSlot(context.action.name, "Skill ");
         if (slot < 0 || slot >= SkillSlotCount) return;
-
-        if (playerEntity.GetSkillCooldownRemaining(slot) > 0f)
-        {
-            Debug.Log($"[Skill] slot {slot} masih cooldown");
-            return;
-        }
-
-        var skillData = playerEntity.GetEquippedSkillData(slot);
-        if (skillData == null) return;
-
         QueueSkillForAttack(slot, GetFacingAimDirection());
     }
 
@@ -611,15 +599,14 @@ public class PlayerController : MonoBehaviour
     private void QueueSkillForAttack(int slot, Vector2 direction)
     {
         if (playerEntity == null || !playerEntity.CanAct) return;
-
-        playerEntity.RequestSkillWithAnimation(slot, attackPoint, direction);
+        playerEntity.RequestAttack(slot, attackPoint, direction);
     }
 
-    /// <summary>Batalkan cast skill yang sedang berjalan (termasuk fase mendekat melee).</summary>
+    /// <summary>Membatalkan serangan yang menunggu animation event.</summary>
     public void CancelSkillCast()
     {
         Stop();
-        playerEntity?.CancelPendingSkill();
+        playerEntity?.CancelAttack();
     }
 
     private static bool IsNightCombatActive()
@@ -628,24 +615,24 @@ public class PlayerController : MonoBehaviour
         return gameManager != null && gameManager.gameState == GameState.Combat && !gameManager.IsTransitioning;
     }
 
-#region Keybind
+    #region Keybind
 
     private void ApplyKeybindOverrides()
     {
         if (runtimeInputActions == null) return;
-    
+
         var mapWasEnabled = playerActionMap != null && playerActionMap.enabled;
         if (mapWasEnabled)
             playerActionMap.Disable();
-    
+
         foreach (var map in runtimeInputActions.actionMaps)
         {
             foreach (var action in map.actions)
                 action.RemoveAllBindingOverrides();
         }
-    
+
         CopyOverridesFrom(inputActions);
-    
+
         var applied = 0;
         if (KeybindManager.Instance != null)
         {
@@ -654,38 +641,38 @@ public class PlayerController : MonoBehaviour
                 if (!TryParseOverrideKey(kvp.Key, out var actionName, out var partName, out var schemeName))
                     continue;
                 if (string.IsNullOrEmpty(kvp.Value)) continue;
-    
+
                 var action = runtimeInputActions.FindAction(actionName, false);
                 if (action == null) continue;
-    
+
                 var bindingIndex = FindOverrideBindingIndex(action, schemeName, partName);
                 if (bindingIndex < 0) continue;
-    
+
                 action.ApplyBindingOverride(bindingIndex, kvp.Value);
                 applied++;
             }
         }
-    
+
         if (mapWasEnabled)
             playerActionMap.Enable();
-    
+
         Debug.Log($"[PlayerController] Keybind override aktif: {applied}", this);
     }
-    
+
     private void CopyOverridesFrom(InputActionAsset source)
     {
         if (source == null || source == runtimeInputActions) return;
-    
+
         foreach (var sourceMap in source.actionMaps)
         {
             var destMap = runtimeInputActions.FindActionMap(sourceMap.name, false);
             if (destMap == null) continue;
-    
+
             foreach (var sourceAction in sourceMap.actions)
             {
                 var destAction = destMap.FindAction(sourceAction.name, false);
                 if (destAction == null) continue;
-    
+
                 var count = Mathf.Min(sourceAction.bindings.Count, destAction.bindings.Count);
                 for (var i = 0; i < count; i++)
                 {
@@ -696,17 +683,17 @@ public class PlayerController : MonoBehaviour
             }
         }
     }
-    
+
     private static bool TryParseOverrideKey(string key, out string actionName, out string partName, out string schemeName)
     {
         actionName = null;
         partName = null;
         schemeName = null;
         if (string.IsNullOrEmpty(key)) return false;
-    
+
         var schemeSplit = key.LastIndexOf('_');
         if (schemeSplit <= 0 || schemeSplit >= key.Length - 1) return false;
-    
+
         schemeName = key.Substring(schemeSplit + 1);
         var body = key.Substring(0, schemeSplit);
         var partSplit = body.IndexOf('|');
@@ -719,17 +706,17 @@ public class PlayerController : MonoBehaviour
         {
             actionName = body;
         }
-    
+
         return !string.IsNullOrEmpty(actionName);
     }
-    
+
     private int FindOverrideBindingIndex(InputAction action, string schemeName, string partName)
     {
         for (int i = 0; i < action.bindings.Count; i++)
         {
             var binding = action.bindings[i];
             if (binding.isComposite) continue;
-    
+
             if (string.IsNullOrEmpty(partName))
             {
                 if (binding.isPartOfComposite) continue;
@@ -738,14 +725,14 @@ public class PlayerController : MonoBehaviour
             {
                 continue;
             }
-    
+
             if (BindingMatchesScheme(action, i, schemeName))
                 return i;
         }
-    
+
         return -1;
     }
-    
+
     private bool BindingMatchesScheme(InputAction action, int bindingIndex, string schemeName)
     {
         var groups = action.bindings[bindingIndex].groups;
@@ -758,15 +745,15 @@ public class PlayerController : MonoBehaviour
                 break;
             }
         }
-    
+
         if (string.IsNullOrEmpty(groups)) return false;
         if (groups.Contains(schemeName)) return true;
         if (schemeName == controllerBindingGroup && groups.Contains("Gamepad")) return true;
         if (schemeName == keyboardBindingGroup && groups.Contains("Keyboard")) return true;
         return false;
     }
-    
-#endregion
+
+    #endregion
 
     private KeyCode GetSkillKey(int slot)
     {
@@ -799,28 +786,15 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
-        // Dash-on-attack: melesat cepat ke musuh sementara animasi attack berjalan.
-        bool dashing = playerEntity.IsApproachingEnemy;
-        if (wasDashingToEnemy && !dashing)
-        {
-            wasDashingToEnemy = false;
-            Stop();
+        if (playerEntity.IsAttackDashing)
             return;
-        }
-        wasDashingToEnemy = dashing;
 
-        if (dashing)
-        {
-            hasTarget = false; // dash pakai target sendiri, jangan pakai movement state biasa
-            targetX = playerEntity.ApproachTargetX;
-        }
+        Vector2 movement = moveAction != null
+                    ? moveAction.ReadValue<Vector2>()
+                    : Vector2.zero;
 
-        Vector2 movement = dashing || moveAction == null
-            ? Vector2.zero
-            : moveAction.ReadValue<Vector2>();
         if (Mathf.Abs(movement.x) > movementDeadzone)
         {
-            if (dashing) playerEntity.StopApproachDash();
             hasTarget = false;
             SetFacingDirection(movement.x);
             vel.x = movement.x * playerEntity.MoveSpeed;
@@ -828,32 +802,61 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
-        if (dashing)
-        {
-            float deltaDash = targetX - playerRb.position.x;
-            float arrival = Mathf.Max(stopDistance, 0.05f);
-            float dashSpeed = playerEntity.ApproachDashSpeed;
-            float step = dashSpeed * Time.fixedDeltaTime;
+        // Dash-on-attack: melesat cepat ke musuh sementara animasi attack berjalan.
+        // bool dashing = weaponSkillController != null && weaponSkillController.IsApproachingEnemy;
+        // if (wasDashingToEnemy && !dashing)
+        // {
+        //     wasDashingToEnemy = false;
+        //     Stop();
+        //     return;
+        // }
+        // wasDashingToEnemy = dashing;
 
-            // Snap ke target jika sudah dekat / satu langkah lagi akan melewati target.
-            // Ini mencegah overshoot bolak-balik (flicker facing kanan-kiri).
-            if (Mathf.Abs(deltaDash) <= arrival || step >= Mathf.Abs(deltaDash))
-            {
-                Vector3 snapPos = playerRb.position;
-                snapPos.x = targetX;
-                playerRb.position = snapPos;
-                vel.x = 0f;
-                playerRb.linearVelocity = vel;
-                playerEntity.StopApproachDash();
-                wasDashingToEnemy = false;
-                return;
-            }
+        // if (dashing)
+        // {
+        //     hasTarget = false; // dash pakai target sendiri, jangan pakai movement state biasa
+        //     targetX = weaponSkillController.ApproachTargetX;
+        // }
 
-            SetFacingDirection(deltaDash);
-            vel.x = Mathf.Sign(deltaDash) * dashSpeed;
-            playerRb.linearVelocity = vel;
-            return;
-        }
+        // Vector2 movement = dashing || moveAction == null
+        //     ? Vector2.zero
+        //     : moveAction.ReadValue<Vector2>();
+        // if (Mathf.Abs(movement.x) > movementDeadzone)
+        // {
+        //     if (dashing) weaponSkillController.StopApproachDash();
+        //     hasTarget = false;
+        //     SetFacingDirection(movement.x);
+        //     vel.x = movement.x * playerEntity.MoveSpeed;
+        //     playerRb.linearVelocity = vel;
+        //     return;
+        // }
+
+        // if (dashing)
+        // {
+        //     float deltaDash = targetX - playerRb.position.x;
+        //     float arrival = Mathf.Max(stopDistance, 0.05f);
+        //     float dashSpeed = weaponSkillController.ApproachDashSpeed;
+        //     float step = dashSpeed * Time.fixedDeltaTime;
+
+        //     // Snap ke target jika sudah dekat / satu langkah lagi akan melewati target.
+        //     // Ini mencegah overshoot bolak-balik (flicker facing kanan-kiri).
+        //     if (Mathf.Abs(deltaDash) <= arrival || step >= Mathf.Abs(deltaDash))
+        //     {
+        //         Vector3 snapPos = playerRb.position;
+        //         snapPos.x = targetX;
+        //         playerRb.position = snapPos;
+        //         vel.x = 0f;
+        //         playerRb.linearVelocity = vel;
+        //         weaponSkillController.StopApproachDash();
+        //         wasDashingToEnemy = false;
+        //         return;
+        //     }
+
+        //     SetFacingDirection(deltaDash);
+        //     vel.x = Mathf.Sign(deltaDash) * dashSpeed;
+        //     playerRb.linearVelocity = vel;
+        //     return;
+        // }
 
         if (!hasTarget)
         {
@@ -884,7 +887,6 @@ public class PlayerController : MonoBehaviour
     public void Stop()
     {
         hasTarget = false;
-        wasDashingToEnemy = false;
         if (playerRb != null)
         {
             Vector3 vel = playerRb.linearVelocity;

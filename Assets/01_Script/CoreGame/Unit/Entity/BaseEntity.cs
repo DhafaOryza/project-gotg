@@ -126,7 +126,7 @@ public class BaseEntity : MonoBehaviour, IDamageable, IHealthSource
             float dirX = transform.position.x - sourcePosition.x;
             float SignX = Mathf.Abs(dirX) > 0.01f ? Mathf.Sign(dirX) : 1f;
 
-            Vector3 knockbackDir = new Vector3(dirX, 0.4f, 0f).normalized;
+            Vector3 knockbackDir = new Vector3(dirX, 0.2f, 0f).normalized;
 
             Vector3 vel = rb.linearVelocity;
             vel.x = knockbackDir.x * force;

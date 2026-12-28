@@ -29,13 +29,14 @@ public class EnemyRangedEntity : EnemyBaseEntity
         Transform originTransform  = attackPoint != null ? attackPoint : transform;
         Vector2 aimDirection = ((Vector2)targetCenterPos - AttackOrigin).normalized;
 
-        if (_rangedData.castSkill != null)
-        {
-            _rangedData.castSkill.Activate(this, originTransform , aimDirection);
-        }
-        else
-        {
-            base.PerformAttack();
-        }
+        // if (_rangedData.castSkill != null)
+        // {
+        //     _rangedData.castSkill.Execute(this, originTransform, aimDirection,
+        //         _rangedData.castBaseDamage, _rangedData.castAttackType);
+        // }
+        // else
+        // {
+        //     base.PerformAttack();
+        // }
     }
 }

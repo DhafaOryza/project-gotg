@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26c1066927ef57c4e98b00df9a1434cc, type: 3}
+  m_Name: SKL_001_Pitchfork
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponSkillDataSO
+  skillId: SKL_001_Pitchfork
+  icon: {fileID: 21300000, guid: 8d767ada3016dc841a0aa7b64f3fbaef, type: 3}
+  damageBonus: 10
+  attackVariant: 2
+  cooldown: 1
+  hitboxSize: {x: 2, y: 2, z: 1}
+  vfxPrefab: {fileID: 6928064279034406456, guid: fb1058b1c11be1442ab91b2283541b62, type: 3}
+  damageTextPrefab: {fileID: 8646505233883929273, guid: dc73de2b050e0fc439ff4a7d651a424e, type: 3}
+  soundEffect: {fileID: 0}

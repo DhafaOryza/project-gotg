@@ -5,6 +5,7 @@ using System.Collections;
 public class PlayerPassiveController : MonoBehaviour
 {
     private PlayerBaseEntity player;
+    [SerializeField] private SkillPassiveSO passiveSkill;
     private Coroutine currentRegenCouroutine;
 
     private void Awake()
@@ -14,8 +15,19 @@ public class PlayerPassiveController : MonoBehaviour
 
     private SkillPassiveSO GetEquippedPassive()
     {
-        var skills = player.GetEquippedPassiveSkill();
-        return skills as SkillPassiveSO;
+        return passiveSkill;
+    }
+
+    public void SetPassiveSkill(SkillPassiveSO data)
+    {
+        if (passiveSkill == data) return;
+        StopAllPassiveEffect();
+        passiveSkill = data;
+        if (passiveSkill != null && passiveSkill.triggerType == PassiveTriggerType.ConstantBuff)
+        {
+            SpawnHealVfx();
+            currentRegenCouroutine = StartCoroutine(RegendHPRoutine(passiveSkill.duration, passiveSkill.effectValue));
+        }
     }
 
     public bool CheckDodgeTrigger()
@@ -73,7 +85,7 @@ public class PlayerPassiveController : MonoBehaviour
     private IEnumerator RegendHPRoutine(float duration, int healPerSecond)
     {
         float timer = 0f;
-        while (timer < duration && !player.IsDead)
+        while ((duration <= 0f || timer < duration) && player != null && !player.IsDead)
         {
             yield return new WaitForSeconds(1f);
             timer += 1f;

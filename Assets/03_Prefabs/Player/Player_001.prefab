@@ -12,9 +12,9 @@ GameObject:
   - component: {fileID: 5059634555884622837}
   - component: {fileID: 7033644194725901257}
   - component: {fileID: 4096640060194444647}
-  - component: {fileID: 7932791369395194012}
   - component: {fileID: 2793046601936813404}
   - component: {fileID: 4179606040825472333}
+  - component: {fileID: 7932791369395194012}
   m_Layer: 12
   m_Name: Player_001
   m_TagString: Untagged
@@ -97,35 +97,6 @@ AudioListener:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 992265127889532007}
   m_Enabled: 1
---- !u!114 &7932791369395194012
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 992265127889532007}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6ef9ca2a3926b03438a641722bbca1d3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerController
-  inputActions: {fileID: -944628639613478452, guid: 6eb6d91bf1899884099fab393c77330b, type: 3}
-  actionMapName: Player
-  controllerBindingGroup: Controller
-  keyboardBindingGroup: Keyboard
-  stopDistance: 0.1
-  movementDeadzone: 0.15
-  negativeScaleFacesRight: 1
-  attackPoint: {fileID: 7619502829271626080}
-  skill1: 113
-  skill2: 119
-  skill3: 101
-  skill4: 114
-  interact: 102
-  interactRange: 2
-  interactLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
 --- !u!114 &2793046601936813404
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -143,28 +114,9 @@ MonoBehaviour:
   currentHealth: 0
   defaultKnockbackDuration: 0.2
   defaultAttackCooldown: 0.5
-  equippedSkills: []
   equippedItems: []
   reviveDuration: 10
   reviveHpPercentage: 0.15
-  attackEventFallbackTime: 1.5
-  autoApproachOnEnemy: 1
-  raycastOrigin: {fileID: 7619502829271626080}
-  raycastOriginOffset: {x: 0, y: 1, z: 0}
-  raycastRange: 2
-  approachStopDistance: 1
-  approachDashSpeed: 18
-  raycastLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  approachTimeout: 0.1
-  drawRaycastGizmos: 1
-  lastRayHitEnemy: 0
-  lastRayTarget: {fileID: 0}
-  lastRayOrigin: {x: 0, y: 0, z: 0}
-  lastRayDirection: {x: 1, y: 0, z: 0}
-  lastRayHitPoint: {x: 0, y: 0, z: 0}
-  lastRayDistance: 0
   onHitEvent:
     m_PersistentCalls:
       m_Calls:
@@ -231,6 +183,21 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+  equippedWeapon: {fileID: 0}
+  equippedSkills:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  attackEventFallbackTime: 1.25
+  dashToEnemyBeforeMeleeAttack: 1
+  attackDashRaycastDistance: 5
+  attackDashStopDistance: 1
+  attackDashSpeed: 18
+  attackDashTimeout: 0.1
+  attackDashLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!114 &4179606040825472333
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -243,7 +210,37 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b1a249aaab510f44fa11924fcbea4ecd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerPassiveController
+  passiveSkill: {fileID: 0}
   healVfxPrefab: {fileID: 8741029974788037966, guid: 8116d8741f96e9c43b145f40a5d87c7d, type: 3}
+--- !u!114 &7932791369395194012
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 992265127889532007}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ef9ca2a3926b03438a641722bbca1d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerController
+  inputActions: {fileID: -944628639613478452, guid: 6eb6d91bf1899884099fab393c77330b, type: 3}
+  actionMapName: Player
+  controllerBindingGroup: Controller
+  keyboardBindingGroup: Keyboard
+  stopDistance: 0.1
+  movementDeadzone: 0.15
+  negativeScaleFacesRight: 1
+  attackPoint: {fileID: 7619502829271626080}
+  skill1: 113
+  skill2: 119
+  skill3: 101
+  skill4: 114
+  interact: 102
+  interactRange: 2
+  interactLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!1 &3685134623162153791
 GameObject:
   m_ObjectHideFlags: 0
@@ -418,9 +415,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 900ea1cb0d9cbf74d8f3b288a74f99ca, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerAnimation
-  _animator: {fileID: 3982140572332087266}
-  _playerBaseEntity: {fileID: 2793046601936813404}
-  _movementThreshold: 0.1
+  animator: {fileID: 0}
+  playerBaseEntity: {fileID: 0}
+  movementThreshold: 0.1
 --- !u!114 &5593212722021777799
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -487,8 +484,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DeathEffectHook
   effects:
-  - VFXPrefab: {fileID: 263893044928996358, guid: ab82cf289e930eb46b2cae0e4753d32b, type: 3}
+  - type: 0
+    hitStopDuration: 0.05
+    cameraEffectsManager: {fileID: 0}
+    currentMeshRenderer: {fileID: 0}
+    hitFlashDuration: 0.1
+    prefab: {fileID: 263893044928996358, guid: ab82cf289e930eb46b2cae0e4753d32b, type: 3}
     spawnPoint: {x: 0, y: 8, z: 0}
+    delay: 0
 --- !u!114 &7885196116447670698
 MonoBehaviour:
   m_ObjectHideFlags: 0

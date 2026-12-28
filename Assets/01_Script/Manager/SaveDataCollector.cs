@@ -28,7 +28,7 @@ public static class SaveDataCollector
         CollectProgress(saveManager, gameManager);
         CollectPlayer(saveManager, gameManager);
         CollectEconomy(saveManager, gameManager);
-        CollectSkills(saveManager, gameManager);
+        CollectWeapon(saveManager, gameManager);
         CollectItems(saveManager, gameManager);
         CollectQuests(saveManager, gameManager);
         CollectGranary(saveManager, gameManager);
@@ -69,56 +69,15 @@ public static class SaveDataCollector
         saveManager.SetEconomy(money);
     }
 
-    private static void CollectSkills(SaveManager saveManager, GameManager gameManager)
+    private static void CollectWeapon(SaveManager saveManager, GameManager gameManager)
     {
-        var skillIds = new List<string>();
-        var skillLevels = new List<int>();
-        var skillPurchased = new List<bool>();
-        var skillCooldownRemaining = new List<float>();
-        var skillCooldownTotal = new List<float>();
-
-        GameSessionData session = GameSessionData.GetOrCreate();
-        IReadOnlyList<SkillDataSO> allSkills = session != null ? session.skills : null;
-
-        if (allSkills != null)
-        {
-            foreach (var skill in allSkills)
-            {
-                if (skill == null) continue;
-
-                var runtime = session.GetSkillRuntime(skill);
-
-                skillIds.Add(GetAssetId(skill));
-                skillLevels.Add(runtime != null
-                    ? runtime.CurrentLevel
-                    : Mathf.Clamp(skill.currentLevel, 1, Mathf.Max(1, skill.maxLevel)));
-                skillPurchased.Add(runtime != null ? runtime.IsPurchased : !skill.locked);
-                skillCooldownRemaining.Add(runtime != null ? runtime.RemainingCooldown : 0f);
-                skillCooldownTotal.Add(runtime != null ? runtime.TotalCooldown : Mathf.Max(0f, skill.cooldown));
-            }
-        }
-
-        var equippedSkillIds = new List<string>();
-        IReadOnlyList<SkillDataSO> equippedSkills = gameManager.skillsManager != null
-            ? gameManager.skillsManager.ChosenSkills
+        PlayerBaseEntity player = gameManager.levelSpawnerManager != null
+            ? gameManager.levelSpawnerManager.GetCurrentPlayer()
             : null;
-
-        if (equippedSkills != null)
-        {
-            foreach (var skill in equippedSkills)
-            {
-                if (skill == null) continue;
-                equippedSkillIds.Add(GetAssetId(skill));
-            }
-        }
-
-        saveManager.SetSkills(
-            skillIds,
-            skillLevels,
-            skillPurchased,
-            skillCooldownRemaining,
-            skillCooldownTotal,
-            equippedSkillIds);
+        WeaponDataSO weapon = player != null ? player.EquippedWeapon : null;
+        saveManager.SetSelectedWeapon(weapon != null
+            ? (!string.IsNullOrWhiteSpace(weapon.weaponId) ? weapon.weaponId : weapon.name)
+            : string.Empty);
     }
 
     private static void CollectItems(SaveManager saveManager, GameManager gameManager)
@@ -189,8 +148,8 @@ public static class SaveDataCollector
     {
         if (asset == null) return string.Empty;
 
-        if (asset is SkillDataSO skill && !string.IsNullOrWhiteSpace(skill.skillId))
-            return skill.skillId;
+        if (asset is WeaponDataSO weapon && !string.IsNullOrWhiteSpace(weapon.weaponId))
+            return weapon.weaponId;
 
         if (asset is ItemDataSO item && !string.IsNullOrWhiteSpace(item.itemId))
             return item.itemId;

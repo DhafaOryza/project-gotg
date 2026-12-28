@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 677930fb005b2ad45adac05ad88eda74, type: 3}
+  m_Name: Pitchfork
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponDataSO
+  isLocked: 0
+  weaponType: 0
+  weaponId: weapon_pitchfork
+  displayName: Pitchfork
+  description: A balanced weapon with four attacks for close combat.
+  baseDamage: 100
+  icon: {fileID: 21300000, guid: 8d767ada3016dc841a0aa7b64f3fbaef, type: 3}
+  skills:
+  - {fileID: 11400000, guid: f2ddc2ca83704ef4a9e321ef1a57c001, type: 2}
+  - {fileID: 11400000, guid: 90a0c1a507b74041b9e73d24ccf1f002, type: 2}
+  - {fileID: 11400000, guid: 8b570d930b9f42f9a3c23d5b04783003, type: 2}
+  - {fileID: 11400000, guid: 4dcebe97d4a44dcda6cc1228caaee004, type: 2}
+  weaponVariant: 1
+  WeaponName: Pitchfork

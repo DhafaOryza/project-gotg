@@ -110,12 +110,13 @@ public class PreparationUI : MonoBehaviour
             return;
         }
 
-        var skillsManager = GameManager.Instance?.skillsManager;
-        var notification = PlayerUI.Instance.HUD.Notification;
+        var player = GameManager.Instance?.levelSpawnerManager?.GetCurrentPlayer();
+        var notification = PlayerUI.Instance != null ? PlayerUI.Instance.HUD?.Notification : null;
 
-        if (skillsManager != null && skillsManager.EquippedCount == 0)
+        if (player == null || player.EquippedWeapon == null || !player.EquippedWeapon.HasCompatibleSkills ||
+            player.EquippedSkillCount != WeaponDataSO.SkillSlotCount)
         {
-            notification.ShowWarning("Skill No Available");
+            notification?.ShowWarning("Pilih weapon dengan 4 skill terlebih dahulu");
             return;
         }
 

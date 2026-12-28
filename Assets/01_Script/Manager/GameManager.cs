@@ -12,7 +12,6 @@ public class GameManager : MonoBehaviour
     public WaveController waveController;
     public QuestManager questManager;
     public PlayerController playerController;
-    public SkillsManager skillsManager;
     public CinemachineCamera cinemachine;
     public PlayerUI playerUI;
     public EnvController envController;
@@ -111,7 +110,6 @@ public class GameManager : MonoBehaviour
         if (waveController == null) waveController = Object.FindFirstObjectByType<WaveController>();
         if (questManager == null) questManager = Object.FindAnyObjectByType<QuestManager>();
         if (playerController == null) playerController = Object.FindFirstObjectByType<PlayerController>();
-        if (skillsManager == null) skillsManager = Object.FindFirstObjectByType<SkillsManager>();
         if (cinemachine == null) cinemachine = Object.FindAnyObjectByType<CinemachineCamera>();
         if (playerUI == null) playerUI = Object.FindAnyObjectByType<PlayerUI>();
         if (envController == null) envController = Object.FindAnyObjectByType<EnvController>();
@@ -257,7 +255,7 @@ public class GameManager : MonoBehaviour
         var player = levelSpawnerManager.GetCurrentPlayer();
         if (player != null)
         {
-            player.RedrawSkill();
+            // player.GetComponent<WeaponSkillController>()?.RedrawWeapon();
             player.RedrawConsumbale();
         }
            
@@ -361,7 +359,7 @@ public class GameManager : MonoBehaviour
         // 1. Hapus save file
         SaveManager.Instance?.ClearSave();
 
-        // 2. Reset runtime state ke default (skills, items, currency)
+        // 2. Reset runtime state ke default (items, currency, and run progress)
         ResetAllRuntimeState();
 
         // 3. Pastikan timeScale normal
@@ -374,11 +372,6 @@ public class GameManager : MonoBehaviour
 
     private void ResetAllRuntimeState()
     {
-        // Reset skills ke baseline (locked, level 1)
-        var session = GameSessionData.Instance;
-        if (session != null)
-            session.ResetSkillStatesToDefault();
-
         // Reset items (clear inventory & loadout)
         itemManager?.ClearAll();
 

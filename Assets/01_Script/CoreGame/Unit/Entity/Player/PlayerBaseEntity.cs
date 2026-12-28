@@ -5,76 +5,65 @@ using UnityEngine.Events;
 
 public class PlayerBaseEntity : BaseEntity
 {
-    [Header("Skill Loadout")]
-    [SerializeField] private List<SkillDataSO> equippedSkills = new List<SkillDataSO>();
-
     [Header("Item Loadout")]
     [SerializeField] private List<ItemDataSO> equippedItems = new List<ItemDataSO>();
-    // [SerializeField] private int defaultItemQuantity = 2;
 
     [Header("Knockdown & Revive Configs")]
-    [SerializeField] private float reviveDuration = 60f;
+    [SerializeField] private float reviveDuration = 9f;
     [SerializeField] private float reviveHpPercentage = 0.15f;
-    [SerializeField, Min(0.1f)] private float attackEventFallbackTime = 1.5f;
-
-    [Header("Melee Dash-On-Attack & Raycast")]
-    [Tooltip("Jika true, skill bukan projectile langsung memicu animasi attack sambil melesat ke musuh terdekat di depan (raycast).")]
-    [SerializeField] private bool autoApproachOnEnemy = true;
-    [Tooltip("Transform titik awal raycast. Kosongkan untuk memakai pivot player + raycastOriginOffset.")]
-    [SerializeField] private Transform raycastOrigin;
-    [Tooltip("Offset titik awal raycast dari pivot player jika raycastOrigin kosong.")]
-    [SerializeField] private Vector3 raycastOriginOffset = new Vector3(0f, 1f, 0f);
-    [Tooltip("Panjang raycast ke depan untuk mencari musuh terdekat.")]
-    [SerializeField, Min(0f)] private float raycastRange = 5f;
-    [Tooltip("Jarak berhenti dari musuh setelah melesat (sekitar jangkauan hitbox attack).")]
-    [SerializeField, Min(0f)] private float approachStopDistance = 1f;
-    [Tooltip("Kecepatan melesat ke musuh saat animasi attack berjalan (unit/detik). 0 = MoveSpeed * 2.")]
-    [SerializeField, Min(0f)] private float approachDashSpeed = 18f;
-    [Tooltip("Layer yang diperiksa raycast. Filter faction ENEMY tetap diterapkan.")]
-    [SerializeField] private LayerMask raycastLayers = ~0;
-    [Tooltip("Pengaman: maksimal durasi melesat; animasi & Animation Event tetap berjalan.")]
-    [SerializeField, Min(0.1f)] private float approachTimeout = 1f;
-    [Tooltip("Gambar raycast dan target di Scene view saat Player dipilih.")]
-    [SerializeField] private bool drawRaycastGizmos = true;
-
-    [Header("Raycast Debug (Runtime)")]
-    [SerializeField] private bool lastRayHitEnemy;
-    [SerializeField] private BaseEntity lastRayTarget;
-    [SerializeField] private Vector3 lastRayOrigin;
-    [SerializeField] private Vector3 lastRayDirection = Vector3.right;
-    [SerializeField] private Vector3 lastRayHitPoint;
-    [SerializeField] private float lastRayDistance;
 
     [Header("Events")]
     [SerializeField] private UnityEvent onHitEvent;
     [SerializeField] private UnityEvent onKnockdownEvent;
 
-    private List<SkillRuntimeData> skillRuntime = new List<SkillRuntimeData>();
     private float currentReviveTimer;
     private PlayerDataSO runtimePlayerData;
-    private PlayerAnimation playerAnimation;
     private PlayerPassiveController passiveController;
-    private int pendingSkillSlot = -1;
+
+    [Header("Weapon Loadout")]
+    [SerializeField] private WeaponDataSO equippedWeapon;
+    [SerializeField] private WeaponSkillDataSO[] equippedSkills = new WeaponSkillDataSO[WeaponDataSO.SkillSlotCount];
+    [SerializeField, Min(0f)] private float attackEventFallbackTime = 1.25f;
+
+    private PlayerAnimation playerAnimation;
+    private Rigidbody playerRigidbody;
+
+    [Header("Melee Attack Dash")]
+    [SerializeField] private bool dashToEnemyBeforeMeleeAttack = true;
+    [SerializeField, Min(0.1f)] private float attackDashRaycastDistance = 7f;
+    [SerializeField, Min(0f)] private float attackDashStopDistance = 1f;
+    [SerializeField, Min(0.1f)] private float attackDashSpeed = 16f;
+    [SerializeField, Min(0.1f)] private float attackDashTimeout = 0.75f;
+    [SerializeField] private LayerMask attackDashLayers = ~0;
+    private bool isAttackDashing;
+    private float attackDashTargetX;
+    private float attackDashTimer;
+    private float attackDashDirectionX;
+    public bool IsAttackDashing => isAttackDashing;
+
+    private float[] skillCooldowns = new float[WeaponDataSO.SkillSlotCount];
+    private int pendingAttackSlot = -1;
     private Transform pendingAttackPoint;
-    private Vector2 pendingSkillDirection;
-    private float pendingSkillTimer;
-
-    // State dash-on-attack (geraknya dijalankan PlayerController lewat IsApproachingEnemy / ApproachTargetX)
-    private bool isDashingToEnemy;
-    private float approachTargetX;
-    private float pendingApproachTimer;
-    private const float ArrivalTolerance = 0.15f;
-
-    public bool IsApproachingEnemy => isDashingToEnemy;
-    public float ApproachTargetX => approachTargetX;
-    public float ApproachDashSpeed => approachDashSpeed > 0f ? approachDashSpeed : MoveSpeed * 2f;
-    public float ApproachStopDistance => Mathf.Max(0f, approachStopDistance);
+    private Vector2 pendingAttackDirection = Vector2.right;
+    private float pendingAttackTimer;
 
     public bool IsKnockDown { get; private set; }
-    public bool HasPendingSkill => pendingSkillSlot >= 0;
     public float CurrentReviveTimer => currentReviveTimer;
     public float ReviveDuration => reviveDuration;
     public bool CanAct => !IsDead && !IsKnockDown;
+    public WeaponDataSO EquippedWeapon => equippedWeapon;
+    public IReadOnlyList<WeaponSkillDataSO> EquippedSkills => equippedSkills;
+    public int EquippedSkillCount
+    {
+        get
+        {
+            int count = 0;
+            if (equippedSkills != null)
+                for (int i = 0; i < equippedSkills.Length; i++)
+                    if (equippedSkills[i] != null) count++;
+            return count;
+        }
+    }
 
     // Semua data stat tambahan (list, angka konversi) ada di PlayerDataSO.
     private PlayerDataSO PlayerData => entityData as PlayerDataSO;
@@ -117,7 +106,7 @@ public class PlayerBaseEntity : BaseEntity
         return PlayerData != null ? PlayerData.GetMaxHealthAtLevel(targetLevel, bonusMaxHP) : MaxHealth;
     }
 
-/// <summary>
+    /// <summary>
     /// Pengali kecepatan animasi cast skill. 1f = normal, 4f = animasi 4x lebih cepat.
     /// Diperoleh dari PlayerDataSO.
     /// </summary>
@@ -155,9 +144,11 @@ public class PlayerBaseEntity : BaseEntity
 
         base.Awake();
 
-        playerAnimation = GetComponentInChildren<PlayerAnimation>(true);
-        InitializeSkillRuntimes();
         passiveController = GetComponent<PlayerPassiveController>();
+        playerAnimation = GetComponentInChildren<PlayerAnimation>(true);
+        if (playerAnimation != null) playerAnimation.Bind(this);
+        EnsureWeaponSlots();
+        EquipWeapon(equippedWeapon);
     }
 
     private void OnDestroy()
@@ -169,33 +160,22 @@ public class PlayerBaseEntity : BaseEntity
     private void Update()
     {
         float deltaTime = Time.deltaTime;
+        for (int i = 0; i < skillCooldowns.Length; i++)
+            skillCooldowns[i] = Mathf.Max(0f, skillCooldowns[i] - deltaTime);
+
+        if (pendingAttackSlot >= 0 && !isAttackDashing && pendingAttackTimer > 0f)
+        {
+            pendingAttackTimer -= deltaTime;
+            if (pendingAttackTimer <= 0f)
+                ExecuteDamage();
+        }
+
         if (IsKnockDown)
         {
-            CancelPendingSkill();
+            CancelAttack();
             currentReviveTimer -= deltaTime;
             if (currentReviveTimer <= 0f)
                 Revive();
-        }
-
-        // Hentikan dash begitu tiba / timeout. Animasi & Animation Event tetap berjalan
-        // karena sudah dipicu sejak tombol skill ditekan.
-        if (isDashingToEnemy)
-        {
-            pendingApproachTimer -= deltaTime;
-            bool arrived = Mathf.Abs(approachTargetX - transform.position.x) <= ArrivalTolerance;
-
-            if (!CanAct || pendingApproachTimer <= 0f || arrived)
-                ClearPendingApproach();
-        }
-
-        if (pendingSkillSlot >= 0)
-        {
-            pendingSkillTimer -= deltaTime;
-            if (pendingSkillTimer <= 0f)
-            {
-                Debug.LogWarning("[PlayerBaseEntity] Attack Animation Event tidak terpanggil; skill dijalankan lewat fallback.", this);
-                ExecutePendingSkillFromAnimationEvent();
-            }
         }
     }
 
@@ -250,46 +230,6 @@ public class PlayerBaseEntity : BaseEntity
     }
 
     #endregion
-
-    // Satu runtime per slot, termasuk slot kosong (null), supaya indeks skillRuntime
-    // selalu sejajar dengan equippedSkills (slot 2 = tombol E walau slot 0 dan 1 kosong).
-    private void InitializeSkillRuntimes()
-    {
-        skillRuntime.Clear();
-
-        if (equippedSkills == null) return;
-
-        var session = GameSessionData.GetOrCreate();
-
-        foreach (var skill in equippedSkills)
-        {
-            if (skill == null)
-            {
-                skillRuntime.Add(null);
-                continue;
-            }
-
-            var runtime = session != null ? session.GetSkillRuntime(skill) : null;
-            skillRuntime.Add(runtime ?? new SkillRuntimeData(skill));
-        }
-    }
-
-    public void RedrawSkill()
-    {
-        var skillsManager = GameManager.Instance?.skillsManager;
-        if (skillsManager == null)
-        {
-            Debug.LogWarning($"[{name}] RedrawSkill: skillsManager tidak ditemukan, loadout tidak diperbarui.");
-            return;
-        }
-
-        // SALIN list-nya (jangan di-assign langsung). Kalau equippedSkills menunjuk list yang sama
-        // dengan skillsManager.choosenSkills, pemanggilan RedrawSkill berikutnya akan menjalankan
-        // equippedSkills.Clear() dan ikut menghapus pilihan skill di SkillsManager.
-        equippedSkills = new List<SkillDataSO>(skillsManager.choosenSkills);
-
-        InitializeSkillRuntimes();
-    }
 
     public void RedrawConsumbale()
     {
@@ -351,248 +291,6 @@ public class PlayerBaseEntity : BaseEntity
         SaveDataCollector.CollectAndSave();
     }
 
-    public bool TryUseSkill(int slotIndex, Transform attackPoint, Vector2 aimDirection)
-    {
-        if (!CanAct) return false;
-
-        if (slotIndex < 0 || slotIndex >= equippedSkills.Count) return false;
-
-        var skill = equippedSkills[slotIndex];
-        if (skill == null) return false;
-
-        // skillRuntime dibuat dari equippedSkills dengan urutan yang sama.
-        if (slotIndex >= skillRuntime.Count) return false;
-
-        var runtime = skillRuntime[slotIndex];
-        if (runtime == null || runtime.isOnCooldown) return false;
-
-        // Gagal (mis. prefab belum diisi) -> cooldown tidak dimulai.
-        if (!skill.Activate(this, attackPoint, aimDirection)) return false;
-
-        // Haste (dan skillCooldownMultiplier bawaan) memengaruhi cooldown.
-        runtime.StartCooldown(skill.cooldown * CooldownMultiplier);
-
-        return true;
-    }
-
-    public bool RequestSkillWithAnimation(int slotIndex, Transform attackPoint, Vector2 aimDirection)
-    {
-        if (!CanAct || pendingSkillSlot >= 0 || isDashingToEnemy || slotIndex < 0 || slotIndex >= equippedSkills.Count)
-            return false;
-
-        var skillData = equippedSkills[slotIndex];
-        if (skillData == null || GetSkillCooldownRemaining(slotIndex) > 0f)
-            return false;
-
-        Vector2 dir = aimDirection.sqrMagnitude > 0f ? aimDirection.normalized : Vector2.right;
-
-        // Skill melee (bukan projectile): langsung picu animasi attack sambil melesat ke musuh terdekat.
-        // Damage tetap dijalankan oleh Animation Event pada clip attack.
-        if (autoApproachOnEnemy && !skillData.isProjectile && skillData.targetType != SkillTargetType.Self)
-        {
-            Vector3 origin = GetRaycastOrigin();
-            var target = FindNearestEnemyInFront(origin, dir);
-            RecordRaycastDebug(origin, dir, target);
-
-            if (target != null)
-            {
-                Vector2 approachAim = BeginApproach(target, dir);
-                return StartSkillWithAnimation(slotIndex, attackPoint, approachAim);
-            }
-        }
-
-        return StartSkillWithAnimation(slotIndex, attackPoint, dir);
-    }
-
-    private bool StartSkillWithAnimation(int slotIndex, Transform attackPoint, Vector2 aimDirection)
-    {
-        var skillData = GetEquippedSkillData(slotIndex);
-        if (!CanAct || skillData == null) return false;
-
-        pendingSkillSlot = slotIndex;
-        pendingAttackPoint = attackPoint;
-        pendingSkillDirection = aimDirection.sqrMagnitude > 0f ? aimDirection.normalized : Vector2.right;
-        pendingSkillTimer = attackEventFallbackTime;
-
-        int variant = skillData.attackVariant;
-        bool animStarted = false;
-
-        if (skillData.animationType == AnimationType.Skill)
-        {
-            animStarted = playerAnimation != null && playerAnimation.PlaySkill(variant);
-        }
-        else
-        {
-            animStarted = playerAnimation != null && playerAnimation.PlayAttack(variant);
-        }
-
-        if (!animStarted)
-            ExecutePendingSkillFromAnimationEvent();
-
-        return true;
-    }
-
-    private Vector3 GetRaycastOrigin()
-    {
-        if (raycastOrigin != null) return raycastOrigin.position;
-        return transform.position + raycastOriginOffset;
-    }
-
-    private BaseEntity FindNearestEnemyInFront(Vector3 origin, Vector2 aim)
-    {
-        if (raycastRange <= 0f) return null;
-
-        Vector3 dir = new Vector3(aim.x, aim.y, 0f);
-        if (dir.sqrMagnitude < 0.0001f) return null;
-        dir.Normalize();
-
-        // RaycastAll supaya musuh tetap ketemu walau ada collider non-musuh (tanah/dekor) di depannya.
-        RaycastHit[] hits = Physics.RaycastAll(origin, dir, raycastRange, raycastLayers, QueryTriggerInteraction.Collide);
-        BaseEntity nearest = null;
-        float nearestDist = float.MaxValue;
-
-        for (int i = 0; i < hits.Length; i++)
-        {
-            var entity = hits[i].collider.GetComponentInParent<BaseEntity>();
-            if (entity == null || entity == this || entity.IsDead) continue;
-            if (entity is PlayerBaseEntity) continue;
-            if (entity.entityData == null || entity.entityData.Faction != FactionType.ENEMY) continue;
-
-            if (hits[i].distance < nearestDist)
-            {
-                nearestDist = hits[i].distance;
-                nearest = entity;
-            }
-        }
-
-        return nearest;
-    }
-
-    private void RecordRaycastDebug(Vector3 origin, Vector2 aim, BaseEntity target)
-    {
-        lastRayOrigin = origin;
-        lastRayDirection = new Vector3(aim.x, aim.y, 0f).normalized;
-        lastRayDistance = Mathf.Max(0f, raycastRange);
-        lastRayHitEnemy = target != null;
-        lastRayTarget = target;
-        lastRayHitPoint = target != null
-            ? target.transform.position
-            : origin + lastRayDirection * lastRayDistance;
-    }
-
-    private Vector2 BeginApproach(BaseEntity target, Vector2 aim)
-    {
-        float sign = Mathf.Sign(target.transform.position.x - transform.position.x);
-        if (sign == 0f) sign = aim.x >= 0f ? 1f : -1f;
-
-        float stop = Mathf.Max(0f, approachStopDistance);
-        float desiredX = target.transform.position.x - sign * stop;
-        // Jangan sampai player lewat ke sisi seberang musuh.
-        if (sign > 0f) desiredX = Mathf.Min(desiredX, target.transform.position.x - 0.1f);
-        else desiredX = Mathf.Max(desiredX, target.transform.position.x + 0.1f);
-
-        isDashingToEnemy = true;
-        pendingApproachTimer = approachTimeout;
-        approachTargetX = desiredX;
-
-        return sign >= 0f ? Vector2.right : Vector2.left;
-    }
-
-    /// <summary>Hentikan dash ke musuh (dipanggil PlayerController saat sudah tiba agar tidak overshoot/flicker).</summary>
-    public void StopApproachDash()
-    {
-        ClearPendingApproach();
-    }
-
-    private void ClearPendingApproach()
-    {
-        isDashingToEnemy = false;
-        pendingApproachTimer = 0f;
-    }
-
-    public void ExecutePendingSkillFromAnimationEvent()
-    {
-        if (pendingSkillSlot < 0) return;
-
-        var gm = GameManager.Instance;
-        if (gm == null || gm.gameState != GameState.Combat || gm.IsTransitioning)
-        {
-            ClearPendingSkill();
-            return;
-        }
-        int slot = pendingSkillSlot;
-        Transform attackOrigin = pendingAttackPoint;
-        Vector2 direction = pendingSkillDirection;
-        ClearPendingSkill();
-
-        if (CanAct)
-            TryUseSkill(slot, attackOrigin, direction);
-    }
-
-    /// <summary>Batalkan skill yang menunggu animation event / fase mendekat (misal saat transisi malam -> siang).</summary>
-    public void CancelPendingSkill()
-    {
-        ClearPendingSkill();
-        ClearPendingApproach();
-    }
-
-    private void ClearPendingSkill()
-    {
-        pendingSkillSlot = -1;
-        pendingAttackPoint = null;
-        pendingSkillDirection = Vector2.zero;
-        pendingSkillTimer = 0f;
-    }
-
-    private void OnDrawGizmosSelected()
-    {
-        if (!drawRaycastGizmos) return;
-
-        Vector3 origin = GetRaycastOrigin();
-        Vector3 dir = Application.isPlaying && lastRayDistance > 0f
-            ? lastRayDirection
-            : ResolveEditorRaycastDirection();
-        Vector3 end = origin + dir * Mathf.Max(0f, raycastRange);
-        Vector3 drawnEnd = Application.isPlaying && lastRayHitEnemy ? lastRayHitPoint : end;
-
-        Gizmos.color = lastRayHitEnemy ? Color.red : Color.yellow;
-        Gizmos.DrawLine(origin, drawnEnd);
-        Gizmos.DrawWireSphere(origin, 0.12f);
-        Gizmos.DrawWireSphere(drawnEnd, lastRayHitEnemy ? 0.25f : 0.12f);
-
-        if (Application.isPlaying && lastRayHitEnemy && lastRayTarget != null)
-        {
-            Gizmos.color = Color.green;
-            Gizmos.DrawWireSphere(lastRayTarget.transform.position, 0.3f);
-        }
-
-        if (IsApproachingEnemy)
-        {
-            Gizmos.color = Color.magenta;
-            Gizmos.DrawWireSphere(new Vector3(approachTargetX, origin.y, origin.z), 0.2f);
-        }
-    }
-
-    private Vector3 ResolveEditorRaycastDirection()
-    {
-        var controller = GetComponentInParent<PlayerController>();
-        if (controller != null)
-            return new Vector3(controller.EditorFacingAim.x, controller.EditorFacingAim.y, 0f);
-
-        return transform.localScale.x < 0f ? Vector3.right : Vector3.left;
-    }
-
-    /// <summary>
-    ///  Helper Methods
-    /// </summary>
-    public float GetSkillCooldownRemaining(int slotIndex)
-    {
-        if (slotIndex >= 0 && slotIndex < skillRuntime.Count)
-            return skillRuntime[slotIndex].RemainingCooldown;
-
-        return 0f;
-    }
-
     public int CalculateDamageWithLucky(int baseDamage, out bool isLucky)
     {
         if (PlayerData != null)
@@ -602,39 +300,206 @@ public class PlayerBaseEntity : BaseEntity
         return baseDamage;
     }
 
-    public void OnEnemyKilledByPlayer() => passiveController?.HandleEnemyKilled();
+    #region Attack Functions
+
+    private void EnsureWeaponSlots()
+    {
+        if (equippedSkills == null || equippedSkills.Length != WeaponDataSO.SkillSlotCount)
+        {
+            var slots = new WeaponSkillDataSO[WeaponDataSO.SkillSlotCount];
+            if (equippedSkills != null)
+                Array.Copy(equippedSkills, slots, Mathf.Min(equippedSkills.Length, slots.Length));
+            equippedSkills = slots;
+        }
+        if (skillCooldowns == null || skillCooldowns.Length != WeaponDataSO.SkillSlotCount)
+            skillCooldowns = new float[WeaponDataSO.SkillSlotCount];
+    }
+
+    public void EquipWeapon(WeaponDataSO weapon)
+    {
+        CancelAttack();
+        EnsureWeaponSlots();
+        equippedWeapon = weapon;
+        Array.Clear(skillCooldowns, 0, skillCooldowns.Length);
+        for (int i = 0; i < equippedSkills.Length; i++)
+            equippedSkills[i] = weapon != null && weapon.skills != null && i < weapon.skills.Length
+                ? weapon.skills[i]
+                : null;
+        playerAnimation?.SetWeaponVariant(weapon != null ? weapon.weaponVariant : 1);
+    }
+
+    public WeaponSkillDataSO GetEquippedSkillData(int slotIndex)
+    {
+        return slotIndex >= 0 && slotIndex < equippedSkills.Length ? equippedSkills[slotIndex] : null;
+    }
+
+    public float GetSkillCooldownRemaining(int slotIndex)
+    {
+        return slotIndex >= 0 && slotIndex < skillCooldowns.Length ? skillCooldowns[slotIndex] : 0f;
+    }
+
+    public float GetSkillCooldownTotal(int slotIndex)
+    {
+        WeaponSkillDataSO skill = GetEquippedSkillData(slotIndex);
+        return skill != null ? skill.cooldown * CooldownMultiplier : 0f;
+    }
+
+    public bool RequestAttack(int slotIndex, Transform attackPoint, Vector2 aimDirection)
+    {
+        if (!CanAct || equippedWeapon == null || pendingAttackSlot >= 0 ||
+            slotIndex < 0 || slotIndex >= equippedSkills.Length || skillCooldowns[slotIndex] > 0f)
+            return false;
+
+        WeaponSkillDataSO skill = equippedSkills[slotIndex];
+        if (skill == null) return false;
+
+        pendingAttackSlot = slotIndex;
+        pendingAttackPoint = attackPoint;
+        pendingAttackDirection = aimDirection.sqrMagnitude > 0.0001f ? aimDirection.normalized : Vector2.right;
+        pendingAttackTimer = 0f;
+
+        // Jalankan animasi attack langsung, bersamaan dengan dash jika target ditemukan.
+        TryStartAttackDash();
+        StartPendingAttackAnimation();
+        return true;
+    }
+
+    private bool TryStartAttackDash()
+    {
+        if (!dashToEnemyBeforeMeleeAttack || equippedWeapon == null ||
+            equippedWeapon.weaponType != WeaponType.Melee)
+            return false;
+
+        if (playerRigidbody == null)
+            playerRigidbody = GetComponent<Rigidbody>();
+        if (playerRigidbody == null) return false;
+
+        float directionX = Mathf.Sign(pendingAttackDirection.x);
+        if (Mathf.Abs(directionX) < 0.01f) return false;
+
+        Vector3 rayOrigin = pendingAttackPoint != null
+            ? pendingAttackPoint.position
+            : transform.position + Vector3.up;
+        Vector3 rayDirection = directionX > 0f ? Vector3.right : Vector3.left;
+        RaycastHit[] hits = Physics.RaycastAll(rayOrigin, rayDirection, attackDashRaycastDistance,
+            attackDashLayers, QueryTriggerInteraction.Ignore);
+
+        RaycastHit nearestHit = default;
+        bool foundHit = false;
+        float nearestDistance = float.MaxValue;
+        foreach (RaycastHit hit in hits)
+        {
+            if (hit.collider == null || hit.collider.GetComponentInParent<PlayerBaseEntity>() == this)
+                continue;
+            if (hit.distance < nearestDistance)
+            {
+                nearestDistance = hit.distance;
+                nearestHit = hit;
+                foundHit = true;
+            }
+        }
+
+        if (!foundHit || nearestHit.collider.GetComponentInParent<EnemyBaseEntity>() == null)
+            return false;
+
+        float targetX = nearestHit.point.x - directionX * attackDashStopDistance;
+        float distanceToTarget = (targetX - playerRigidbody.position.x) * directionX;
+        if (distanceToTarget <= 0.05f) return false;
+
+        attackDashTargetX = targetX;
+        attackDashDirectionX = directionX;
+        attackDashTimer = attackDashTimeout;
+        isAttackDashing = true;
+        return true;
+    }
+
+    private void FixedUpdate()
+    {
+        if (!isAttackDashing) return;
+
+        if (playerRigidbody == null || !CanAct || IsKnockedBack)
+        {
+            StopAttackDash();
+            ClearPendingAttack();
+            return;
+        }
+
+        float deltaX = attackDashTargetX - playerRigidbody.position.x;
+        attackDashTimer -= Time.fixedDeltaTime;
+        bool reachedTarget = Mathf.Abs(deltaX) <= 0.05f || Mathf.Sign(deltaX) != attackDashDirectionX;
+
+        if (reachedTarget || attackDashTimer <= 0f)
+        {
+            StopAttackDash();
+            return;
+        }
+
+        Vector3 velocity = playerRigidbody.linearVelocity;
+        velocity.x = attackDashDirectionX * attackDashSpeed;
+        playerRigidbody.linearVelocity = velocity;
+    }
+
+    private void StopAttackDash()
+    {
+        isAttackDashing = false;
+        attackDashTimer = 0f;
+        if (playerRigidbody == null) return;
+
+        Vector3 velocity = playerRigidbody.linearVelocity;
+        velocity.x = 0f;
+        playerRigidbody.linearVelocity = velocity;
+    }
+
+    private void StartPendingAttackAnimation()
+    {
+        int slot = pendingAttackSlot;
+        if (slot < 0 || slot >= equippedSkills.Length || equippedWeapon == null) return;
+
+        WeaponSkillDataSO skill = equippedSkills[slot];
+        if (skill == null) { ClearPendingAttack(); return; }
+
+        pendingAttackTimer = attackEventFallbackTime;
+        if (playerAnimation == null || !playerAnimation.PlayAttack(equippedWeapon.weaponVariant, skill.attackVariant))
+            ExecuteDamage();
+    }
+
+    public void ExecuteDamage()
+    {
+        int slot = pendingAttackSlot;
+        if (slot < 0 || slot >= equippedSkills.Length) return;
+
+        WeaponSkillDataSO skill = equippedSkills[slot];
+        Transform attackPoint = pendingAttackPoint;
+        Vector2 direction = pendingAttackDirection;
+        ClearPendingAttack();
+
+        if (!CanAct || skill == null || equippedWeapon == null) return;
+        if (skill.Execute(this, attackPoint, direction))
+            skillCooldowns[slot] = skill.cooldown * CooldownMultiplier;
+    }
+
+    public void CancelAttack()
+    {
+        StopAttackDash();
+        ClearPendingAttack();
+    }
+
+    private void ClearPendingAttack()
+    {
+        pendingAttackSlot = -1;
+        pendingAttackPoint = null;
+        pendingAttackTimer = 0f;
+    }
+
+    #endregion
 
     public override void ResetState()
     {
+        CancelAttack();
         IsKnockDown = false;
         currentReviveTimer = 0f;
 
         base.ResetState();
-        passiveController?.StopAllPassiveEffect();
-    }
-
-    /// <summary>
-    /// Memberi tahu player jika drop skill meleset (opsional untuk feedback UI/SFX).
-    /// </summary>
-    public void NotifySkillDropMissed(int slotIndex)
-    {
-        Debug.Log($"[{name}] Skill pada slot {slotIndex} di-drop di tempat yang tidak valid.");
-    }
-
-    public SkillDataSO GetEquippedSkillData(int slotIndex)
-    {
-        if (slotIndex >= 0 && slotIndex < equippedSkills.Count)
-            return equippedSkills[slotIndex];
-
-        return null;
-    }
-
-    public SkillDataSO GetEquippedPassiveSkill()
-    {
-        if (equippedSkills != null && equippedSkills.Count > SkillsManager.PassiveSlotIndex)
-            return equippedSkills[SkillsManager.PassiveSlotIndex];
-
-        return null;
     }
 
     #region Other Functions
@@ -647,6 +512,19 @@ public class PlayerBaseEntity : BaseEntity
     private void TriggerOnKnockdownEvent()
     {
         onKnockdownEvent?.Invoke();
+    }
+
+    private void OnValidate()
+    {
+        if (equippedSkills == null || equippedSkills.Length != WeaponDataSO.SkillSlotCount)
+            equippedSkills = new WeaponSkillDataSO[WeaponDataSO.SkillSlotCount];
+
+        Array.Clear(equippedSkills, 0, equippedSkills.Length);
+        if (equippedWeapon == null || equippedWeapon.skills == null)
+            return;
+
+        int copyCount = Mathf.Min(equippedSkills.Length, equippedWeapon.skills.Length);
+        Array.Copy(equippedWeapon.skills, equippedSkills, copyCount);
     }
 
     #endregion

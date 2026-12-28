@@ -127,7 +127,7 @@ public class SkillProjectile : MonoBehaviour
         if ((target.currentHealth <= 0 || target.IsDead) && _owner is PlayerBaseEntity playerOwner)
         {
             Debug.Log("<color=green>[KILL DETECTED] Proyektil membunuh musuh!</color>");
-            playerOwner.OnEnemyKilledByPlayer();
+            playerOwner.GetComponent<PlayerPassiveController>()?.HandleEnemyKilled();
         }
 
         if (!_isPiercing)

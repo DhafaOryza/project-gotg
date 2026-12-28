@@ -5,8 +5,7 @@ using UnityEngine.UI;
 public class PreparePanel : MonoBehaviour
 {
     [Header("References")]
-    [Header("Skill Loadout Panel")]
-    [SerializeField] private SkillLoadoutPanel skillLoadoutPanel;
+    [Header("Weapon Loadout Panel")]
 
     [Header("Item Loadout Panel")]
     [SerializeField] private ItemLoadoutPanel itemLoadoutPanel;
@@ -63,22 +62,22 @@ public class PreparePanel : MonoBehaviour
         if (itemLoadoutPanel != null)
             itemLoadoutPanel.gameObject.SetActive(false);
 
-        if (skillLoadoutPanel != null)
-            skillLoadoutPanel.gameObject.SetActive(true);
+        // if (skillLoadoutPanel != null)
+        //     skillLoadoutPanel.gameObject.SetActive(true);
 
         RefreshPanelNavigation(gameObject);
     }
 
     public void DeactivateSkillLoadout()
     {
-        if (skillLoadoutPanel != null)
-            skillLoadoutPanel.gameObject.SetActive(false);
+        // if (skillLoadoutPanel != null)
+        //     skillLoadoutPanel.gameObject.SetActive(false);
     }
 
     public void ActivateItemLoadout()
     {
-        if (skillLoadoutPanel != null)
-            skillLoadoutPanel.gameObject.SetActive(false);
+        // if (skillLoadoutPanel != null)
+        //     skillLoadoutPanel.gameObject.SetActive(false);
 
         if (itemLoadoutPanel != null)
             itemLoadoutPanel.gameObject.SetActive(true);

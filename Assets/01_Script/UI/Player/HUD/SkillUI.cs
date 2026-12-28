@@ -15,9 +15,9 @@ public class SkillUI : MonoBehaviour
 
     private int slotIndex;
     private PlayerBaseEntity playerentity;
-    private SkillDataSO currentSkillData;
+    private WeaponSkillDataSO currentSkillData;
 
-    public void Setup(int slot, string keyBindLabel, SkillDataSO currentSkill = null)
+    public void Setup(int slot, string keyBindLabel, WeaponSkillDataSO currentSkill = null)
     {
         slotIndex = slot;
         currentSkillData = currentSkill;
@@ -58,7 +58,7 @@ public class SkillUI : MonoBehaviour
 
     private void Update()
     {
-        if (currentSkillData == null || currentSkillData is SkillPassiveSO) return;
+        if (currentSkillData == null) return;
         if (playerentity == null)
         {
             playerentity = GameManager.Instance?.levelSpawnerManager?.GetCurrentPlayer();
@@ -66,21 +66,15 @@ public class SkillUI : MonoBehaviour
         }
 
         float remainingCD = playerentity.GetSkillCooldownRemaining(slotIndex);
-
         if (remainingCD > 0f)
         {
             if (CooldownImage != null && !CooldownImage.gameObject.activeSelf)
                 CooldownImage.gameObject.SetActive(true);
-
-            float totalCD = GameSessionData.Instance != null
-                    ? GameSessionData.Instance.GetSkillCooldownTotal(currentSkillData)
-                    : Mathf.Max(0f, currentSkillData.cooldown);
-
+            float totalCD = playerentity.GetSkillCooldownTotal(slotIndex);
             if (CooldownImage != null && totalCD > 0f)
                 CooldownImage.fillAmount = remainingCD / totalCD;
-
             if (txtCooldownTime != null)
-                txtCooldownTime.text = remainingCD > 1f ? Mathf.CeilToInt(remainingCD).ToString(): remainingCD.ToString("F1");
+                txtCooldownTime.text = remainingCD > 1f ? Mathf.CeilToInt(remainingCD).ToString() : remainingCD.ToString("F1");
         }
         else
         {

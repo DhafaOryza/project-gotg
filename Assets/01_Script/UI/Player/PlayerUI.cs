@@ -20,7 +20,6 @@ public class PlayerUI : MonoBehaviour
 
     [Header("NPC")]
     [SerializeField] private ShopUI shopUI;
-    [SerializeField] private SkillNodeUI skillNodeUI;
     [SerializeField] private BuilderPanelUI BuilderUI;
     [SerializeField] private LevelAndStatsUI LevelNodeUI;
 
@@ -230,10 +229,6 @@ public class PlayerUI : MonoBehaviour
         {
             SetSelectedObject(BuilderUI.FirstSelectedButton);
         }
-        else if (skillNodeUI != null && skillNodeUI.gameObject.activeInHierarchy)
-        {
-            SetSelectedObject(skillNodeUI.FirstSelectedButton);
-        }
     }
 
     public void SetSelectedObject(Selectable selectedObject)
@@ -279,9 +274,8 @@ public class PlayerUI : MonoBehaviour
                 break;
 
             case NpcRole.Guard:
-                if (skillNodeUI != null)
-                    skillNodeUI.Initialize(npcData);
-                OpenNpcPanel(skillNodeUI, npcMovement);
+                // Individual skill purchases were replaced by choosing a weapon in preparation.
+                ResumeNpcAndInput(npcMovement);
                 break;
 
             case NpcRole.GranaryKeeper:
@@ -360,9 +354,6 @@ public class PlayerUI : MonoBehaviour
     {
         if (shopUI != null && shopUI.gameObject.activeSelf)
             shopUI.gameObject.SetActive(false);
-
-        if (skillNodeUI != null && skillNodeUI.gameObject.activeSelf)
-            skillNodeUI.gameObject.SetActive(false);
 
         if (BuilderUI != null && BuilderUI.gameObject.activeSelf)
             BuilderUI.gameObject.SetActive(false);
@@ -595,7 +586,6 @@ public class PlayerUI : MonoBehaviour
     public bool IsAnyRolePanelOpen()
     {
         if (shopUI != null && shopUI.gameObject.activeSelf) return true;
-        if (skillNodeUI != null && skillNodeUI.gameObject.activeSelf) return true;
         if (BuilderUI != null && BuilderUI.gameObject.activeSelf) return true;
         if (LevelNodeUI != null && LevelNodeUI.gameObject.activeSelf) return true;
         return false;

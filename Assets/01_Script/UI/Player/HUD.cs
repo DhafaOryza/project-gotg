@@ -126,15 +126,15 @@ public class HUD : MonoBehaviour
 
     private void GenerateSkillHUD()
     {
-        var skillsManager = GameManager.Instance?.skillsManager;
+        var player = GameManager.Instance?.levelSpawnerManager?.GetCurrentPlayer();
         var controller = GameManager.Instance?.playerController;
 
-        if (skillsManager == null || controller == null || skillUIPrefab == null || skillContainer == null)
+        if (player == null || controller == null || skillUIPrefab == null || skillContainer == null)
             return;
 
         ClearSkillContainer();
 
-        var skills = skillsManager.choosenSkills;
+        var skills = player.EquippedSkills;
         var keys = new List<string>
         {
           controller.GetSkillDisplayName(0),
@@ -149,13 +149,6 @@ public class HUD : MonoBehaviour
             currentSkill.Setup(i, keys[i], skills[i]);
         }
 
-        if (skills.Count > SkillsManager.PassiveSlotIndex)
-        {
-            var passiveSkillData = skills[SkillsManager.PassiveSlotIndex];
-            SkillUI passiveSkillUI = Instantiate(skillUIPrefab, skillContainer);
-
-            passiveSkillUI.Setup(SkillsManager.PassiveSlotIndex, "", passiveSkillData);
-        }
     }
 
     private void ClearSkillContainer()

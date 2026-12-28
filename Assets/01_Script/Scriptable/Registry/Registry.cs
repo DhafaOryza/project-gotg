@@ -7,8 +7,8 @@ public class Registry : ScriptableObject
     [Header("Enemies")]
     public List<EnemyDataSO> Enemies = new List<EnemyDataSO>();
 
-    [Header("Skills")]
-    public List<SkillDataSO> Skills = new List<SkillDataSO>();
+    [Header("Weapons")]
+    public List<WeaponDataSO> Weapons = new List<WeaponDataSO>();
 
     [Header("Items")]
     public List<ItemDataSO> Items = new List<ItemDataSO>();
