@@ -6,171 +6,78 @@ public class PreparePanel : MonoBehaviour
 {
     [Header("References")]
     [Header("Weapon Loadout Panel")]
+    [SerializeField] private WeaponSkillLoadout _weaponSkillLoadout;
 
     [Header("Item Loadout Panel")]
-    [SerializeField] private ItemLoadoutPanel itemLoadoutPanel;
+    [SerializeField] private ItemLoadout _itemLoadoutPanel;
 
     [Header("Button")]
     [SerializeField] private Button btnBack;
-    [SerializeField] private Button btnSkillTab;
+    [SerializeField] private Button btnWeaponTab;
     [SerializeField] private Button btnItemTab;
-
-    private readonly Dictionary<GameObject, bool> siblingActiveStates = new Dictionary<GameObject, bool>();
 
     private void OnEnable()
     {
-        DeactivateSiblings();
         Initialize();
+        InitializeButton();
     }
 
     private void OnDisable()
     {
-        if (btnBack != null) btnBack.onClick.RemoveListener(HandleBackButton);
-        if (btnSkillTab != null) btnSkillTab.onClick.RemoveListener(ActivateSkillLoadout);
-        if (btnItemTab != null) btnItemTab.onClick.RemoveListener(ActivateItemLoadout);
-
-        RestoreSiblings();
+        DeinitializeButton();
     }
 
     public void Initialize()
     {
-        InitializeButton();
-
-        ActivateSkillLoadout();
+        ActivateWeaponSkill();
     }
-
-    public void RefreshNavigation()
-    {
-        RefreshPanelNavigation(gameObject);
-    }
-
-    public void ActivateSelf()
-    {
-        if (gameObject.activeSelf)
-        {
-            Initialize();
-            return;
-        }
-
-        gameObject.SetActive(true);
-    }
-
-    public void DeactivateSelf() => gameObject.SetActive(false);
-
-    public void ActivateSkillLoadout()
-    {
-        if (itemLoadoutPanel != null)
-            itemLoadoutPanel.gameObject.SetActive(false);
-
-        // if (skillLoadoutPanel != null)
-        //     skillLoadoutPanel.gameObject.SetActive(true);
-
-        RefreshPanelNavigation(gameObject);
-    }
-
-    public void DeactivateSkillLoadout()
-    {
-        // if (skillLoadoutPanel != null)
-        //     skillLoadoutPanel.gameObject.SetActive(false);
-    }
-
-    public void ActivateItemLoadout()
-    {
-        // if (skillLoadoutPanel != null)
-        //     skillLoadoutPanel.gameObject.SetActive(false);
-
-        if (itemLoadoutPanel != null)
-            itemLoadoutPanel.gameObject.SetActive(true);
-
-        RefreshPanelNavigation(gameObject);
-    }
-
-    public void DeactivateItemLoadout()
-    {
-        if (itemLoadoutPanel != null)
-            itemLoadoutPanel.gameObject.SetActive(false);
-    }
-
-    #region Helper
 
     private void InitializeButton()
     {
-        if (btnBack != null)
-        {
-            btnBack.onClick.RemoveListener(HandleBackButton);
-            btnBack.onClick.AddListener(HandleBackButton);
-        }
-
-        if (btnSkillTab != null)
-        {
-            btnSkillTab.onClick.RemoveListener(ActivateSkillLoadout);
-            btnSkillTab.onClick.AddListener(ActivateSkillLoadout);
-        }
-
-        if (btnItemTab != null)
-        {
-            btnItemTab.onClick.RemoveListener(ActivateItemLoadout);
-            btnItemTab.onClick.AddListener(ActivateItemLoadout);
-        }
-
+        btnBack.onClick.AddListener(DeactivateSelf);
+        btnWeaponTab.onClick.AddListener(ActivateWeaponSkill);
+        btnItemTab.onClick.AddListener(ActivateItemsLoadout);
     }
 
-    private void HandleBackButton()
+    private void DeinitializeButton()
     {
-        DeactivateSelf();
-        PlayerUI.Instance?.SelectButtonFirstSelected();
+        btnBack.onClick.RemoveListener(DeactivateSelf);
+        btnWeaponTab.onClick.RemoveListener(ActivateWeaponSkill);
+        btnItemTab.onClick.RemoveListener(ActivateItemsLoadout);
     }
 
-    private static void RefreshPanelNavigation(GameObject panel)
+    #region Public API
+
+    public void ActivateSelf() => gameObject.SetActive(true);
+
+    public void DeactivateSelf() => gameObject.SetActive(false);
+
+    public void ActivateWeaponSkill()
     {
-        if (panel == null) return;
+        if (_weaponSkillLoadout != null)
+            _weaponSkillLoadout.gameObject.SetActive(true);
 
-        var navigationControllers = new HashSet<ParentSelectableNavigation>();
-
-        foreach (var navigationController in panel.GetComponentsInChildren<ParentSelectableNavigation>(true))
-            navigationControllers.Add(navigationController);
-
-        // Navigation controller can live on the shared parent of both loadout panels.
-        for (Transform current = panel.transform; current != null; current = current.parent)
-        {
-            var navigationController = current.GetComponent<ParentSelectableNavigation>();
-            if (navigationController != null)
-                navigationControllers.Add(navigationController);
-        }
-
-        foreach (var navigationController in navigationControllers)
-        {
-            if (navigationController != null && navigationController.isActiveAndEnabled)
-                navigationController.RefreshNavigation();
-        }
+        DeactivateItemsLoadout();
     }
 
-    private void DeactivateSiblings()
+    public void DeactivateWeaponSkill()
     {
-        siblingActiveStates.Clear();
-
-        Transform parent = transform.parent;
-        if (parent == null) return;
-
-        foreach (Transform sibling in parent)
-        {
-            GameObject siblingObject = sibling.gameObject;
-            if (siblingObject == gameObject) continue;
-
-            siblingActiveStates[siblingObject] = siblingObject.activeSelf;
-            siblingObject.SetActive(false);
-        }
+        if (_weaponSkillLoadout != null)
+            _weaponSkillLoadout.gameObject.SetActive(false);
     }
 
-    private void RestoreSiblings()
+    public void ActivateItemsLoadout()
     {
-        foreach (var siblingState in siblingActiveStates)
-        {
-            if (siblingState.Key != null)
-                siblingState.Key.SetActive(siblingState.Value);
-        }
+        if (_itemLoadoutPanel != null)
+            _itemLoadoutPanel.gameObject.SetActive(true);
 
-        siblingActiveStates.Clear();
+        DeactivateWeaponSkill();
+    }
+
+    public void DeactivateItemsLoadout()
+    {
+        if (_itemLoadoutPanel != null)
+            _itemLoadoutPanel.gameObject.SetActive(false);
     }
 
     #endregion

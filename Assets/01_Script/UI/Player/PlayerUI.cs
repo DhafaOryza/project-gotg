@@ -215,7 +215,7 @@ public class PlayerUI : MonoBehaviour
     {
         if (shopUI != null && shopUI.gameObject.activeInHierarchy)
         {
-            SetSelectedObject(shopUI.FirstSelectedButton);
+            // SetSelectedObject(shopUI.FirstSelectedButton);
         }
         else if (preparationUI != null && preparationUI.gameObject.activeInHierarchy)
         {

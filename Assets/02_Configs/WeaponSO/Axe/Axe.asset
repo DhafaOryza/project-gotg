@@ -12,13 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 677930fb005b2ad45adac05ad88eda74, type: 3}
   m_Name: Axe
   m_EditorClassIdentifier: Assembly-CSharp::WeaponDataSO
-  isLocked: 1
+  isLocked: 0
   weaponType: 0
   weaponId: weapon_pitchfork
   displayName: Axe
   description: 
   baseDamage: 110
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: a5afc750a884e934a9a440667fa96415, type: 3}
   skills:
   - {fileID: 11400000, guid: 1ca33a1eb36dd304c98eabaa1c7e9de3, type: 2}
   - {fileID: 11400000, guid: 7c035efbdc0ed3e488f2a18ab6028510, type: 2}
