@@ -33,6 +33,15 @@ public class ItemManager : MonoBehaviour
 
     public bool IsFull => FindEmptySlot() < 0;
 
+    public bool IsUsingController
+    {
+        get
+        {
+            var playerController = GameManager.Instance?.playerController;
+            return playerController != null && playerController.IsUsingController;
+        }
+    }
+
     private void Awake()
     {
         EnsureSlotCount();
@@ -142,6 +151,29 @@ public class ItemManager : MonoBehaviour
     }
 
     public ItemDataSO GetItem(int index) => index >= 0 && index < chosenItems.Count ? chosenItems[index] : null;
+
+    /// <summary>
+    /// Returns the key bound to an item loadout slot. The slot index is resolved through
+    /// the active PlayerController so the UI does not need to know about input bindings.
+    /// </summary>
+    public KeyCode GetSlotKeyCode(int slotIndex)
+    {
+        if (slotIndex < 0 || slotIndex >= MaxSlots)
+            return KeyCode.None;
+
+        var playerController = GameManager.Instance?.playerController;
+        return playerController != null ? playerController.GetItemKeyCode(slotIndex) : KeyCode.None;
+    }
+
+    public bool EquipToFirstEmptySlot(ItemDataSO dataSO)
+    {
+        EnsureSlotCount();
+        int slotIndex = FindEmptySlot();
+        if (slotIndex < 0)
+            return false;
+
+        return EquipItems(slotIndex, dataSO);
+    }
 
     public bool UseItem(int slotIndex, PlayerBaseEntity user)
     {
@@ -261,7 +293,7 @@ public class ItemManager : MonoBehaviour
             runtimeData.Add(null);
     }
 
-    private int FindEmptySlot()
+    public int FindEmptySlot()
     {
         for (int i = 0; i < MaxSlots; i++)
             if (chosenItems[i] == null) return i;

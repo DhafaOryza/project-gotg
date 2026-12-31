@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -11,6 +12,9 @@ public class SetsUiElementToSelectOnInteraction : MonoBehaviour
     [Header("Visualization")]
     [SerializeField] private bool showVisualization;
     [SerializeField] private Color navigationColour = Color.cyan;
+
+    [Tooltip("Jumlah frame maksimal menunggu target aktif (mis. jika panel diaktifkan oleh listener onClick lain).")]
+    [SerializeField, Min(0)] private int maxWaitFrames = 10;
 
     void OnDrawGizmos()
     {
@@ -34,18 +38,71 @@ public class SetsUiElementToSelectOnInteraction : MonoBehaviour
 
     public void JumpToElement()
     {
-        if (eventSystem == null)
-        {
-            Debug.Log("This item has no Event System references yet.", this);
-        }
-
         if (elementToSelect == null)
-        {            
-            Debug.Log("This should jump where?", this);
+        {
+            Debug.LogWarning("This should jump where?", this);
             return;
         }
 
-        eventSystem.SetSelectedGameObject(elementToSelect.gameObject);
+        EventSystem es = ResolveEventSystem();
+        if (es == null)
+        {
+            Debug.LogWarning("This item has no Event System references yet.", this);
+            return;
+        }
+
+        // Jangan pindahkan seleksi langsung di dalam onClick. Listener onClick lain
+        // (mis. PreparePanel.ActivateItemsLoadout) bisa mengaktifkan panel setelah ini,
+        // sehingga target masih inactive dan OnSelect pada UIButton tidak terpanggil.
+        // Jalankan coroutine di EventSystem (persistent) agar tetap jalan walau
+        // tombol sumber dinonaktifkan.
+        if (es.isActiveAndEnabled)
+            es.StartCoroutine(SelectAfterFrame(es));
+        else
+            SelectTarget(es);
     }
 
+    private EventSystem ResolveEventSystem()
+    {
+        if (EventSystem.current != null)
+            return EventSystem.current;
+
+        if (eventSystem != null)
+            return eventSystem;
+
+        return FindFirstObjectByType<EventSystem>();
+    }
+
+    private IEnumerator SelectAfterFrame(EventSystem es)
+    {
+        // Tunggu sampai semua listener onClick selesai dan panel/target aktif.
+        yield return null;
+
+        int waited = 0;
+        while (elementToSelect != null &&
+               (!elementToSelect.gameObject.activeInHierarchy || !elementToSelect.IsInteractable()) &&
+               waited < maxWaitFrames)
+        {
+            waited++;
+            yield return null;
+        }
+
+        SelectTarget(es);
+    }
+
+    private void SelectTarget(EventSystem fallbackEventSystem)
+    {
+        if (elementToSelect == null)
+            return;
+
+        if (!elementToSelect.gameObject.activeInHierarchy || !elementToSelect.isActiveAndEnabled || !elementToSelect.IsInteractable())
+            return;
+
+        EventSystem es = EventSystem.current != null ? EventSystem.current : fallbackEventSystem;
+        if (es == null)
+            return;
+
+        es.SetSelectedGameObject(null);
+        es.SetSelectedGameObject(elementToSelect.gameObject);
+    }
 }

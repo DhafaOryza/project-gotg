@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
@@ -93,17 +94,39 @@ public class KeyButton : MonoBehaviour
         if (!MatchesSelectedCompositePart(context))
             return;
 
-        if (requireUIInputMode && PlayerUI.Instance != null && !PlayerUI.Instance.IsUIInputActive)
+        bool uiInputActive = PlayerUI.Instance != null && PlayerUI.Instance.IsUIInputActive;
+        if (requireUIInputMode && PlayerUI.Instance != null && !uiInputActive)
             return;
 
         if (currentButton == null || !currentButton.isActiveAndEnabled || !currentButton.interactable)
             return;
 
-        currentButton.onClick.Invoke();
+        // Kalau tombol ini sedang dipilih, PlayerUI.HandleUISubmit sudah mengeksekusi Submit untuknya.
+        // Jangan dieksekusi dua kali.
+        if (uiInputActive &&
+            EventSystem.current != null &&
+            EventSystem.current.currentSelectedGameObject == currentButton.gameObject)
+            return;
+
+        SubmitCurrentButton();
+    }
+
+    /// <summary>
+    /// Mengirim event Submit ke GameObject tombol, bukan sekadar memanggil onClick.
+    /// Dengan begitu Button.OnSubmit (yang men-trigger onClick) dan handler ISubmitHandler lain
+    /// seperti UIButton.OnSubmit ikut terpanggil.
+    /// </summary>
+    private void SubmitCurrentButton()
+    {
+        if (currentButton == null)
+            return;
+
+        var eventData = new BaseEventData(EventSystem.current);
+        ExecuteEvents.Execute(currentButton.gameObject, eventData, ExecuteEvents.submitHandler);
     }
 
 
-private bool MatchesSelectedCompositePart(InputAction.CallbackContext context)
+    private bool MatchesSelectedCompositePart(InputAction.CallbackContext context)
     {
         if (string.IsNullOrEmpty(compositePartName))
             return true;

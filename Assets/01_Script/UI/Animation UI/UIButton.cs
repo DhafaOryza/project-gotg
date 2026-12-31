@@ -1,23 +1,26 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.ProBuilder;
+using UnityEngine.UI;
 
 public enum SelectType
 {
     GameObject
 }
 
-public class UIButton : MonoBehaviour, 
-    IPointerEnterHandler, IPointerExitHandler, 
+[RequireComponent(typeof(Button))]
+public class UIButton : MonoBehaviour,
+    IPointerEnterHandler, IPointerExitHandler,
     ISelectHandler, IDeselectHandler,
-    IPointerDownHandler, IPointerUpHandler
+    IPointerDownHandler, IPointerUpHandler,
+    ISubmitHandler, ICancelHandler
 {
     [Header("Scale Settings")]
     [SerializeField] private Vector3 normalScale = Vector3.one;
     [SerializeField] private Vector3 hoveredScale = new Vector3(1.1f, 1.1f, 1f);
     [SerializeField] private Vector3 pressedScale = new Vector3(0.92f, 0.92f, 1f);
     [SerializeField] private float transitionSpeed = 16f;
+    [SerializeField] private float submitPressedHold = 0.1f;
 
     [Header("Select Settings")]
     [SerializeField] private SelectType selectType = SelectType.GameObject;
@@ -27,7 +30,32 @@ public class UIButton : MonoBehaviour,
     [SerializeField] private AudioClip hoverClip;
 
     private Coroutine scaleCoroutine;
+    private Coroutine submitCoroutine;
+    private Button button;
     private bool isHovered = false;
+
+    private void Awake()
+    {
+        button = GetComponent<Button>();
+    }
+
+    private void OnEnable()
+    {
+        // Jika objek ini sudah menjadi selected object saat diaktifkan (mis. panel
+        // baru dibuka), pastikan SelectObject langsung tampil.
+        if (SelectObject != null &&
+            EventSystem.current != null &&
+            EventSystem.current.currentSelectedGameObject == gameObject)
+        {
+            SelectObject.SetActive(true);
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (SelectObject != null)
+            SelectObject.SetActive(false);
+    }
 
     public void OnPointerEnter(PointerEventData eventData)
     {
@@ -72,6 +100,9 @@ public class UIButton : MonoBehaviour,
 
     private void StartScaleAnimation(Vector3 targetScale)
     {
+        if (!isActiveAndEnabled)
+            return;
+
         if (scaleCoroutine != null)
             StopCoroutine(scaleCoroutine);
 
@@ -98,5 +129,35 @@ public class UIButton : MonoBehaviour,
         if (audioManager == null) return;
 
         audioManager.PlaySfx(hoverClip);
+    }
+
+    public void OnSubmit(BaseEventData eventData)
+    {
+        if (button == null)
+            button = GetComponent<Button>();
+
+        if (!isActiveAndEnabled || button == null || !button.interactable)
+            return;
+
+        if (submitCoroutine != null)
+            StopCoroutine(submitCoroutine);
+
+        submitCoroutine = StartCoroutine(SubmitScaleRoutine());
+    }
+
+    private IEnumerator SubmitScaleRoutine()
+    {
+        StartScaleAnimation(pressedScale);
+
+        yield return new WaitForSecondsRealtime(submitPressedHold);
+
+        // Submit tidak punya event "release" seperti pointer, jadi kembalikan scale setelah jeda singkat.
+        StartScaleAnimation(isHovered ? hoveredScale : normalScale);
+        submitCoroutine = null;
+    }
+
+    public void OnCancel(BaseEventData eventData)
+    {
+        StartScaleAnimation(isHovered ? hoveredScale : normalScale);
     }
 }
